@@ -30,10 +30,15 @@ interface RoutineDownloadSheetProps {
   captureRef: RefObject<HTMLDivElement | null>;
   section: string;
   schedules: ClassSchedule[];
-  semesterName: string;
 }
 
-export function RoutineDownloadSheet({ captureRef, section, schedules, semesterName }: RoutineDownloadSheetProps) {
+function formatDayList(days: DayOfWeek[]) {
+  const labels = days.map((day) => DAY_LABELS[day]);
+  if (labels.length < 2) return labels[0] ?? '';
+  return `${labels.slice(0, -1).join(', ')} & ${labels.at(-1)}`;
+}
+
+export function RoutineDownloadSheet({ captureRef, section, schedules }: RoutineDownloadSheetProps) {
   const emptyDays = ROUTINE_DAYS.filter((day) => !schedules.some((schedule) => schedule.dayOfWeek === day));
 
   return (
@@ -42,10 +47,12 @@ export function RoutineDownloadSheet({ captureRef, section, schedules, semesterN
       aria-hidden="true"
       style={{
         position: 'fixed',
-        left: '-12000px',
+        left: '0',
         top: '0',
-        width: '1200px',
-        padding: '42px',
+        zIndex: -1,
+        pointerEvents: 'none',
+        width: '1312px',
+        padding: '46px',
         boxSizing: 'border-box',
         color: '#102f68',
         background: '#f8fcff',
@@ -59,21 +66,20 @@ export function RoutineDownloadSheet({ captureRef, section, schedules, semesterN
           </div>
           <div style={{ width: '1px', height: '82px', background: '#8dc2ff' }} />
           <div>
-            <h1 style={{ margin: 0, fontSize: '54px', lineHeight: 1.08, fontWeight: 750, letterSpacing: '-1.4px', color: '#0c2c67' }}>
+            <h1 style={{ margin: 0, fontSize: '60px', lineHeight: 1.08, fontWeight: 750, letterSpacing: '-1.4px', color: '#0c2c67' }}>
               Class Routine
             </h1>
-            <p style={{ margin: '8px 0 0', fontSize: '27px', color: '#4e78aa' }}>
+            <p style={{ margin: '8px 0 0', fontSize: '29px', color: '#4e78aa' }}>
               Northern University Bangladesh
             </p>
-            <p style={{ margin: '5px 0 0', fontSize: '15px', color: '#6683a7' }}>{semesterName}</p>
           </div>
         </div>
-        <div style={{ borderRadius: '999px', padding: '13px 27px', background: '#cbe5ff', color: '#123d7a', fontSize: '27px', fontWeight: 700 }}>
+        <div style={{ borderRadius: '999px', padding: '13px 27px', background: '#cbe5ff', color: '#123d7a', fontSize: '30px', fontWeight: 700 }}>
           Section {section}
         </div>
       </header>
 
-      <table style={{ width: '100%', borderSpacing: '0 10px', tableLayout: 'fixed', fontSize: '20px' }}>
+      <table style={{ width: '100%', borderSpacing: '0 10px', tableLayout: 'fixed', fontSize: '22px' }}>
         <colgroup>
           <col style={{ width: '19%' }} />
           <col style={{ width: '27%' }} />
@@ -84,7 +90,7 @@ export function RoutineDownloadSheet({ captureRef, section, schedules, semesterN
         <thead>
           <tr style={{ background: '#deefff', color: '#123d7a' }}>
             {['Day', 'Time', 'Course', 'Room', 'Faculty'].map((heading, index) => (
-              <th key={heading} style={{ padding: '18px 20px', textAlign: index === 0 ? 'left' : 'center', fontSize: '21px', fontWeight: 700, borderRadius: index === 0 ? '14px 0 0 14px' : index === 4 ? '0 14px 14px 0' : undefined }}>
+              <th key={heading} style={{ padding: '19px 21px', textAlign: index === 0 ? 'left' : 'center', fontSize: '24px', fontWeight: 700, borderRadius: index === 0 ? '14px 0 0 14px' : index === 4 ? '0 14px 14px 0' : undefined }}>
                 {heading}
               </th>
             ))}
@@ -103,7 +109,7 @@ export function RoutineDownloadSheet({ captureRef, section, schedules, semesterN
                   {index === 0 && (
                     <th
                       rowSpan={daySchedules.length}
-                      style={{ padding: '20px', textAlign: 'left', verticalAlign: 'middle', background: '#e0f0ff', color: '#123d7a', fontSize: '25px', fontWeight: 700, borderRadius: '15px 0 0 15px', border: '1px solid #d1e8ff', borderRight: 0 }}
+                      style={{ padding: '20px', textAlign: 'left', verticalAlign: 'middle', background: '#e0f0ff', color: '#123d7a', fontSize: '27px', fontWeight: 700, borderRadius: '15px 0 0 15px', border: '1px solid #d1e8ff', borderRight: 0 }}
                     >
                       {DAY_LABELS[day]}
                     </th>
@@ -129,14 +135,14 @@ export function RoutineDownloadSheet({ captureRef, section, schedules, semesterN
         })}
       </table>
 
-      <footer style={{ display: 'flex', alignItems: 'center', gap: '22px', marginTop: '7px', padding: '18px 30px', borderRadius: '16px', background: '#e5f2ff', color: '#17477f' }}>
-        <CalendarCheck2 size={44} strokeWidth={1.8} />
-        <div style={{ width: '1px', height: '54px', background: '#8dc2ff' }} />
+      <footer style={{ display: 'flex', alignItems: 'center', gap: '22px', marginTop: '7px', padding: '20px 32px', borderRadius: '16px', background: '#e5f2ff', color: '#17477f' }}>
+        <CalendarCheck2 size={48} strokeWidth={1.8} />
+        <div style={{ width: '1px', height: '58px', background: '#8dc2ff' }} />
         <div>
-          <div style={{ fontSize: '22px', fontWeight: 700 }}>
-            {emptyDays.length ? emptyDays.map((day) => DAY_LABELS[day]).join(', ') : 'All scheduled days'}
+          <div style={{ fontSize: '24px', fontWeight: 700 }}>
+            {emptyDays.length ? formatDayList(emptyDays) : 'All scheduled days'}
           </div>
-          <div style={{ marginTop: '4px', fontSize: '19px', color: '#4e78aa' }}>
+          <div style={{ marginTop: '4px', fontSize: '21px', color: '#4e78aa' }}>
             {emptyDays.length ? 'No classes.' : 'Have a great week.'}
           </div>
         </div>

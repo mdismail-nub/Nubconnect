@@ -614,7 +614,6 @@ export function ClassRoutinePage() {
           captureRef={downloadSheetRef}
           section={effectiveSection}
           schedules={filteredSchedules}
-          semesterName={activeSemester.name}
         />
       )}
 
