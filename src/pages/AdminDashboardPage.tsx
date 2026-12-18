@@ -741,12 +741,11 @@ export function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="page-heading flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">NUB Connect Admin</p>
-          <h1 className="mt-1.5 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
             Admin Console
           </h1>
           <p className="text-sm text-slate-600 mt-1.5">
-            Signed in as {firebaseUser.email} · Role:{' '}
+            Signed in as {firebaseUser.email}, Role:{' '}
             <Badge variant="default" className="uppercase">{userProfile?.role}</Badge>
           </p>
         </div>
@@ -775,7 +774,7 @@ export function AdminDashboardPage() {
       </div>
 
       {isAdmin && !bundle?.isFirestoreSeeded && (
-        <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="text-sm text-slate-800">
             <span className="font-semibold">Firestore initial sync pending:</span> Click{' '}
             <span className="font-semibold">Sync Source Documents to Firestore</span> to write the verified CSE Spring 2027 source records and conflict queues to the live database.
@@ -788,7 +787,7 @@ export function AdminDashboardPage() {
 
       {feedback && (
         <div
-          className={`rounded-xl border px-4 py-3 text-sm flex items-center justify-between gap-3 ${
+          className={`rounded-lg border px-4 py-3 text-sm flex items-center justify-between gap-3 ${
             feedback.type === 'ok'
               ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
               : 'border-red-200 bg-red-50 text-red-800'
@@ -802,14 +801,14 @@ export function AdminDashboardPage() {
       )}
 
       {adminError && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
           {adminError}
         </div>
       )}
 
       <Tabs value={tab} onValueChange={setTab} className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:items-start lg:gap-6">
         <aside className="mb-6 lg:sticky lg:top-24 lg:mb-0" aria-label="Admin sections">
-          <nav className="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 lg:flex-col lg:overflow-visible">
+          <nav className="flex gap-1 overflow-x-auto rounded-lg border border-slate-200 bg-white p-2 lg:flex-col lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
             {(
               [
                 { label: 'Overview', icon: LayoutDashboard, tab: 'overview', show: true },
@@ -865,7 +864,7 @@ export function AdminDashboardPage() {
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span className="flex-1 text-left">{item.label}</span>
                     {typeof item.badge === 'number' && item.badge > 0 && (
-                      <Badge variant="warning" className="px-1.5 py-0 text-[10px]">
+                      <Badge variant="warning" className="px-1.5 py-0 text-[11px]">
                         {item.badge}
                       </Badge>
                     )}
@@ -874,7 +873,7 @@ export function AdminDashboardPage() {
               })}
           </nav>
           {!isAdmin && (
-            <p className="mt-3 hidden rounded-xl border border-slate-200 bg-white p-3 text-xs leading-relaxed text-slate-500 lg:block">
+            <p className="mt-3 hidden rounded-lg border border-slate-200 bg-white p-3 text-xs leading-relaxed text-slate-500 lg:block">
               Room manager access: room management and booking requests. Full academic data
               management requires an administrator account.
             </p>
@@ -885,7 +884,7 @@ export function AdminDashboardPage() {
 
         {/* OVERVIEW TAB */}
         <TabsContent value="overview" className="space-y-6">
-          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+          <dl className="grid grid-cols-1 overflow-hidden rounded-lg border border-slate-200 bg-white sm:grid-cols-2 xl:grid-cols-3">
             {(
               [
                 {
@@ -936,73 +935,30 @@ export function AdminDashboardPage() {
                   hint: 'Awaiting manager or admin review',
                   show: true,
                 },
+                {
+                  label: 'Open Routine Reports',
+                  value: openReportsCount,
+                  hint: 'Student-submitted discrepancy reports',
+                  show: isAdmin,
+                },
               ] as Array<{ label: string; value: number; hint: string; show: boolean }>
             )
               .filter((stat) => stat.show)
               .map((stat) => (
-                <Card key={stat.label}>
-                  <CardHeader className="pb-2">
-                    <CardDescription>{stat.label}</CardDescription>
-                    <CardTitle className="text-3xl tabular-nums">{stat.value}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-xs text-slate-500">{stat.hint}</CardContent>
-                </Card>
+                <div
+                  key={stat.label}
+                  className="border-b border-slate-100 px-4 py-3 last:border-b-0 sm:[&:nth-last-child(-n+2)]:border-b-0 xl:[&:nth-last-child(-n+3)]:border-b-0"
+                >
+                  <dt className="text-xs font-medium text-slate-500">{stat.label}</dt>
+                  <dd className="mt-0.5 flex items-baseline gap-2">
+                    <span className="text-xl font-semibold tabular-nums text-slate-900">
+                      {stat.value}
+                    </span>
+                    <span className="text-xs text-slate-500">{stat.hint}</span>
+                  </dd>
+                </div>
               ))}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardDescription>Confirmed Bookable Rooms</CardDescription>
-                <CardTitle className="text-2xl font-mono tabular-nums">
-                  {confirmedRoomsCount} / {rooms.length}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="text-xs text-slate-500">
-                Rooms with verified capacity & availability
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-2">
-                <CardDescription>Pending Room Requests</CardDescription>
-                <CardTitle className="text-2xl font-mono tabular-nums">
-                  {pendingRequests.length}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="text-xs text-slate-500">
-                Awaiting room manager or admin review
-              </CardContent>
-            </Card>
-
-            {isAdmin && (
-              <>
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardDescription>Verification Queue</CardDescription>
-                    <CardTitle className="text-2xl font-mono tabular-nums">
-                      {pendingVerificationCount}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-xs text-slate-500">
-                    Conflicts, unmapped initials, flagged slots
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardDescription>Open Routine Reports</CardDescription>
-                    <CardTitle className="text-2xl font-mono tabular-nums">
-                      {openReportsCount}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-xs text-slate-500">
-                    Student-submitted discrepancy reports
-                  </CardContent>
-                </Card>
-              </>
-            )}
-          </div>
+          </dl>
 
           {isAdmin && conflictingCommencement.length > 0 && (
             <Card className="border-amber-200 bg-amber-50/40">
@@ -1060,7 +1016,7 @@ export function AdminDashboardPage() {
         {/* ROOMS & REQUESTS TAB */}
         <TabsContent value="rooms" className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-slate-900">
               Room Booking Requests & Reservations
             </h2>
             <Button
@@ -1095,12 +1051,10 @@ export function AdminDashboardPage() {
                       <div className="space-y-1 text-sm">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-semibold text-slate-900">Room {req.roomNumber}</span>
-                          <span className="text-slate-400">·</span>
                           <span className="font-mono text-xs tabular-nums">{req.date}</span>
                           <span className="font-mono text-xs tabular-nums">
                             {req.startTime}–{req.endTime}
                           </span>
-                          <span className="text-slate-400">·</span>
                           <span
                             className={`font-mono text-xs uppercase font-semibold ${
                               req.status === 'approved'
@@ -1117,7 +1071,7 @@ export function AdminDashboardPage() {
                         </div>
                         <p className="text-slate-700">{req.purpose}</p>
                         <p className="text-xs text-slate-500">
-                          Requester: {req.requesterName} ({req.requesterEmail}) · Participants: {req.expectedParticipants}
+                          Requester: {req.requesterName} ({req.requesterEmail}), Participants: {req.expectedParticipants}
                         </p>
                       </div>
 
@@ -1179,7 +1133,7 @@ export function AdminDashboardPage() {
                       >
                         <div>
                           <div className="font-medium text-slate-900">
-                            Room {res.roomNumber} · <span className="font-mono text-xs">{res.date}</span>{' '}
+                            Room {res.roomNumber}, <span className="font-mono text-xs">{res.date}</span>{' '}
                             <span className="font-mono text-xs">{res.startTime}–{res.endTime}</span>
                           </div>
                           <div className="text-xs text-slate-600">
@@ -1316,7 +1270,7 @@ export function AdminDashboardPage() {
                       return (
                         <div key={ev.id} className="rounded-lg border border-slate-200 bg-white p-4 space-y-2">
                           <div className="font-mono text-xs text-slate-500">
-                            {ev.sourceContext} · Page {ev.sourcePage}
+                            {ev.sourceContext}, Page {ev.sourcePage}
                           </div>
                           <div className="font-semibold text-slate-900">{ev.dateDisplay}</div>
                           <p className="text-xs text-slate-600">{ev.title}</p>
@@ -1360,7 +1314,7 @@ export function AdminDashboardPage() {
                       <div>
                         <div className="font-medium text-slate-900">{ev.title}</div>
                         <div className="text-xs text-slate-500">
-                          <span className="font-mono">{ev.dateDisplay}</span> · {EVENT_CATEGORY_LABELS[ev.category]} ·{' '}
+                          <span className="font-mono">{ev.dateDisplay}</span>, {EVENT_CATEGORY_LABELS[ev.category]}, {' '}
                           <span className="font-mono">
                             {ev.isPublished ? 'Published' : `Unpublished (${ev.verificationStatus})`}
                           </span>
@@ -1523,7 +1477,7 @@ export function AdminDashboardPage() {
                         <div className="space-y-1">
                           <div className="font-medium text-slate-900">
                             {rep.sectionLabel ? `Section ${rep.sectionLabel}` : 'General'}{' '}
-                            {rep.courseCode ? `· ${rep.courseCode}` : ''} ·{' '}
+                            {rep.courseCode ? `, ${rep.courseCode}` : ''}, {' '}
                             <span className="font-mono text-xs uppercase">{rep.status}</span>
                           </div>
                           <p className="text-slate-700">{rep.issueDescription}</p>
@@ -1617,7 +1571,7 @@ export function AdminDashboardPage() {
                               </td>
                               <td className="p-2.5 font-mono text-slate-600">{fac.advisorContext}</td>
                               <td className="p-2.5 text-slate-600 font-mono">
-                                {priv ? `${priv.personalPhone ?? '—'} · ${priv.personalEmail ?? '—'}` : '—'}
+                                {priv ? `${priv.personalPhone ?? '—'}, ${priv.personalEmail ?? '—'}` : '—'}
                               </td>
                               <td className="p-2.5 font-mono">
                                 {fac.publicContactVisible ? 'Authorized' : 'Hidden'}
@@ -1674,7 +1628,7 @@ export function AdminDashboardPage() {
                     <div key={rec.id} className="rounded-lg border border-slate-200 p-4 space-y-2 text-sm">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="font-medium text-slate-900">
-                          {rec.recordType} · <span className="font-mono text-xs">{rec.context}</span> ·{' '}
+                          {rec.recordType}, <span className="font-mono text-xs">{rec.context}</span>, {' '}
                           <span className="text-xs text-slate-500">
                             {rec.sourceDocument} (p. {rec.sourcePage ?? '—'})
                           </span>
@@ -1841,7 +1795,7 @@ export function AdminDashboardPage() {
                           )}
                         </div>
                         <span className="shrink-0 text-xs text-slate-500">
-                          {log.actorEmail} · {log.actorRole}
+                          {log.actorEmail}, {log.actorRole}
                         </span>
                       </li>
                     ))}
@@ -1901,7 +1855,7 @@ export function AdminDashboardPage() {
                         </p>
                         <p className="mt-0.5 text-xs text-slate-500">
                           Department: {sem.departmentId}
-                          {sem.lastUpdatedDisplay ? ` · Last updated ${sem.lastUpdatedDisplay}` : ''}
+                          {sem.lastUpdatedDisplay ? `, Last updated ${sem.lastUpdatedDisplay}` : ''}
                         </p>
                       </div>
                       <div className="flex gap-1.5">
@@ -1969,7 +1923,7 @@ export function AdminDashboardPage() {
                         <tr key={course.id}>
                           <td className="whitespace-nowrap py-2 pr-4 font-mono font-semibold text-slate-900">
                             {course.displayCode}
-                            {course.isLab ? ' · Lab' : ''}
+                            {course.isLab ? ', Lab' : ''}
                           </td>
                           <td className="py-2 pr-4 text-slate-600">{course.title ?? 'Coming Soon'}</td>
                           <td className="py-2 pr-4 text-slate-600">
@@ -2031,7 +1985,7 @@ export function AdminDashboardPage() {
                       <li key={src.id} className="py-2.5">
                         <span className="font-medium text-slate-900">{src.title}</span>{' '}
                         <span className="text-xs text-slate-500">
-                          {src.fileName} · {src.pageCount} pages
+                          {src.fileName}, {src.pageCount} pages
                         </span>
                       </li>
                     ))}
@@ -2387,7 +2341,7 @@ export function AdminDashboardPage() {
             <DialogTitle>Delete Class Slot?</DialogTitle>
             <DialogDescription>
               {deleteScheduleTarget
-                ? `${deleteScheduleTarget.courseCode} · Section ${deleteScheduleTarget.sectionLabel} · ${deleteScheduleTarget.dayOfWeek} ${deleteScheduleTarget.timeLabel} · Room ${deleteScheduleTarget.roomNumber} will be permanently removed from the routine.`
+                ? `${deleteScheduleTarget.courseCode}, Section ${deleteScheduleTarget.sectionLabel}, ${deleteScheduleTarget.dayOfWeek} ${deleteScheduleTarget.timeLabel}, Room ${deleteScheduleTarget.roomNumber} will be permanently removed from the routine.`
                 : ''}
             </DialogDescription>
           </DialogHeader>

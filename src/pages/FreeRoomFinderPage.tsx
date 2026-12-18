@@ -207,8 +207,8 @@ export function FreeRoomFinderPage() {
   if (loadingBundle) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-32 w-full rounded-xl" />
-        <Skeleton className="h-72 w-full rounded-xl" />
+        <Skeleton className="h-32 w-full rounded-lg" />
+        <Skeleton className="h-72 w-full rounded-lg" />
       </div>
     );
   }
@@ -230,8 +230,7 @@ export function FreeRoomFinderPage() {
   return (
     <div className="space-y-8">
       <div className="page-heading">
-        <p className="eyebrow">Space for focused work</p>
-        <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
           Free Room Finder
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -353,11 +352,11 @@ export function FreeRoomFinderPage() {
       {hasSearched && !searchValidationError && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-display text-lg font-bold text-slate-900">
+            <h2 className="text-lg font-semibold text-slate-900">
               Room Availability Results ({searchResults.length})
             </h2>
             <span className="text-xs text-slate-600 tabular-nums">
-              {date} · {startTime} - {endTime} · {parsedParticipants} participants
+              {date}, {startTime} - {endTime}, {parsedParticipants} participants
             </span>
           </div>
           <div className="flex flex-wrap gap-2" aria-label="Availability summary">
@@ -412,7 +411,7 @@ export function FreeRoomFinderPage() {
                 const StatusIcon = statusMeta.icon;
 
                 return (
-                  <Card key={res.room.id} className={`module-card flex flex-col justify-between ${statusMeta.cardCls}`}>
+                  <Card key={res.room.id} className={`flex flex-col justify-between ${statusMeta.cardCls}`}>
                     <CardHeader className="pb-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -420,7 +419,7 @@ export function FreeRoomFinderPage() {
                             Room {res.room.roomNumber}
                           </CardTitle>
                           <div className="text-xs text-slate-500 mt-0.5">
-                            {res.room.roomType} · {res.room.building ?? 'Building — Coming Soon'}
+                            {res.room.roomType}, {res.room.building ?? 'Building — Coming Soon'}
                           </div>
                         </div>
                         <Badge
@@ -489,7 +488,7 @@ export function FreeRoomFinderPage() {
 
       {/* My Room Requests Section */}
       <section className="space-y-3">
-        <h2 className="font-display text-lg font-bold text-slate-900">My Room Requests</h2>
+        <h2 className="text-lg font-semibold text-slate-900">My Room Requests</h2>
         {!firebaseUser ? (
           <Card>
             <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -509,7 +508,7 @@ export function FreeRoomFinderPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
@@ -528,7 +527,7 @@ export function FreeRoomFinderPage() {
                       {req.roomNumber}
                     </td>
                     <td className="py-3 px-4 font-mono text-xs text-slate-700 tabular-nums">
-                      {req.date} · {req.startTime} - {req.endTime}
+                      {req.date}, {req.startTime} - {req.endTime}
                     </td>
                     <td className="py-3 px-4 font-mono text-xs tabular-nums">
                       {req.expectedParticipants}

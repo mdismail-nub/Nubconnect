@@ -78,7 +78,7 @@ export function ClassCard({
   const faculty = facultyLabel(entry);
   return (
     <div
-      className={`rounded-xl border p-2.5 text-left ${
+      className={`rounded-md border p-2.5 text-left ${
         conflicting
           ? 'border-red-300 bg-red-50'
           : timing === 'now'
@@ -91,18 +91,18 @@ export function ClassCard({
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="font-mono text-xs font-bold text-slate-900">{entry.courseCode}</span>
         {entry.isLab && (
-          <Badge variant="default" className="px-1.5 py-0 text-[10px]">
+          <Badge variant="default" className="px-1.5 py-0 text-[11px]">
             <FlaskConical className="h-3 w-3" aria-hidden="true" /> Lab
           </Badge>
         )}
         {timing === 'now' && (
-          <Badge variant="success" className="px-1.5 py-0 text-[10px]">Now</Badge>
+          <Badge variant="success" className="px-1.5 py-0 text-[11px]">Now</Badge>
         )}
         {timing === 'up-next' && (
-          <Badge variant="warning" className="px-1.5 py-0 text-[10px]">Up next</Badge>
+          <Badge variant="warning" className="px-1.5 py-0 text-[11px]">Up next</Badge>
         )}
         {conflicting && (
-          <Badge variant="danger" className="px-1.5 py-0 text-[10px]">
+          <Badge variant="danger" className="px-1.5 py-0 text-[11px]">
             <AlertTriangle className="h-3 w-3" aria-hidden="true" /> Conflict
           </Badge>
         )}
@@ -110,7 +110,7 @@ export function ClassCard({
       {entry.courseTitle && !compact && (
         <p className="mt-1 text-xs leading-snug text-slate-700">{entry.courseTitle}</p>
       )}
-      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-600">
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600">
         <span className="inline-flex items-center gap-1 font-medium text-slate-800">
           <MapPin className="h-3 w-3" aria-hidden="true" /> Room {entry.roomNumber}
         </span>
@@ -144,7 +144,7 @@ export function WeeklyTimetable({
   );
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(23,32,51,0.05)]">
+    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
       <table className="w-full min-w-[920px] border-collapse text-left">
         <caption className="sr-only">Weekly class timetable, Saturday to Thursday</caption>
         <thead>
@@ -162,7 +162,7 @@ export function WeeklyTimetable({
               >
                 {DAY_LABELS[day]}
                 {day === today && (
-                  <Badge variant="default" className="ml-2 px-1.5 py-0 text-[10px]">Today</Badge>
+                  <Badge variant="default" className="ml-2 px-1.5 py-0 text-[11px]">Today</Badge>
                 )}
               </th>
             ))}
@@ -227,7 +227,7 @@ export function TimetableLegend({ showConflict }: { showConflict?: boolean }) {
         <span className="h-2.5 w-2.5 rounded-sm border border-emerald-300 bg-emerald-50" /> Happening now
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <Badge variant="warning" className="px-1.5 py-0 text-[10px]">Up next</Badge> Next class today
+        <Badge variant="warning" className="px-1.5 py-0 text-[11px]">Up next</Badge> Next class today
       </span>
       {showConflict && (
         <span className="inline-flex items-center gap-1.5">

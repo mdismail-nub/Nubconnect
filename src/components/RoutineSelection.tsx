@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, CalendarDays } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { parseSectionLabel, semesterOrdinal } from '../lib/personalRoutine';
 import { sortSectionLabels } from '../lib/routine';
@@ -106,20 +105,11 @@ export function RoutineSelectionCard({ compact = false }: { compact?: boolean })
   };
 
   return (
-    <div className="w-full rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_8px_30px_rgba(23,32,51,0.08)] sm:p-7">
-      <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-          <CalendarDays className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div>
-          <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
-            Find Your Class Routine
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Select your department and section to view your class schedule.
-          </p>
-        </div>
-      </div>
+    <div className="w-full rounded-lg border border-slate-200 bg-white p-5 sm:p-7">
+      <h2 className="text-lg font-semibold text-slate-900">Find Your Class Routine</h2>
+      <p className="mt-1 text-sm text-slate-600">
+        Select your department, semester, and section to view your class schedule.
+      </p>
 
       <div className={`mt-6 grid grid-cols-1 gap-4 ${compact ? '' : 'sm:grid-cols-3'}`}>
         <div className="space-y-1.5">
@@ -143,7 +133,7 @@ export function RoutineSelectionCard({ compact = false }: { compact?: boolean })
                 .map((d) => (
                   <span key={d.id} className="inline-flex items-center gap-1">
                     {d.code}
-                    <Badge variant="warning" className="px-1.5 py-0 text-[10px]">Upcoming</Badge>
+                    <Badge variant="warning" className="px-1.5 py-0 text-[11px]">Upcoming</Badge>
                   </span>
                 ))}
             </p>
@@ -212,10 +202,10 @@ export function RoutineSelectionCard({ compact = false }: { compact?: boolean })
         </p>
       ) : (
         <p className="mt-5 text-sm text-slate-500">
-          {department?.name} · {term?.name}
-          {term?.lastUpdatedDisplay ? ` · Last updated ${term.lastUpdatedDisplay}` : ''}
+          {department?.name}, {term?.name}
+          {term?.lastUpdatedDisplay ? `, Last updated ${term.lastUpdatedDisplay}` : ''}
           {hasStoredSelection && selectedSectionLabel === effectiveSection
-            ? ' · Your saved selection'
+            ? ', Your saved selection'
             : ''}
         </p>
       )}
@@ -226,7 +216,7 @@ export function RoutineSelectionCard({ compact = false }: { compact?: boolean })
         onClick={handleContinue}
         disabled={!hasRoutine}
       >
-        View My Routine <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        View My Routine
       </Button>
     </div>
   );

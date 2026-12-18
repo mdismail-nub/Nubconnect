@@ -7,7 +7,7 @@ import {
   Info,
   Save,
   Search,
-  Sparkles,
+  CalendarRange,
   Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -200,8 +200,8 @@ export function PersonalRoutinePage() {
   if (!authReady || loadingBundle) {
     return (
       <div className="space-y-6" aria-label="Loading personalized routine">
-        <Skeleton className="h-28 w-full rounded-2xl" />
-        <Skeleton className="h-96 w-full rounded-2xl" />
+        <Skeleton className="h-28 w-full rounded-lg" />
+        <Skeleton className="h-96 w-full rounded-lg" />
       </div>
     );
   }
@@ -210,12 +210,10 @@ export function PersonalRoutinePage() {
     return (
       <Card className="mx-auto max-w-2xl">
         <CardHeader>
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-            <Sparkles className="h-5 w-5" aria-hidden="true" />
-          </span>
+          <CalendarRange className="h-6 w-6 text-blue-700" aria-hidden="true" />
           <CardTitle className="pt-2">Your Personalized Routine</CardTitle>
           <CardDescription>
-            Northern University Bangladesh follows an open-credit system, so your real timetable may
+            Northern University Bangladesh follows an open-credit system, so your timetable may
             mix courses from several semesters. Sign in with Google, pick the courses you actually
             take, and NUB Connect builds one weekly routine — with conflict warnings if two classes
             overlap.
@@ -250,8 +248,7 @@ export function PersonalRoutinePage() {
   return (
     <div className="space-y-6">
       <div className="page-heading">
-        <p className="eyebrow">Open-credit friendly</p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
           My Personalized Routine
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -347,7 +344,7 @@ export function PersonalRoutinePage() {
             )}
             {grouped.map((group) => (
               <fieldset key={group.semesterLabel}>
-                <legend className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+                <legend className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-800">
                   {group.semesterLabel} Semester
                   <Badge variant="secondary">{group.courses.length} courses</Badge>
                 </legend>
@@ -363,7 +360,7 @@ export function PersonalRoutinePage() {
                     return (
                       <li
                         key={course.id}
-                        className={`rounded-xl border p-3 ${
+                        className={`rounded-lg border p-3 ${
                           selected ? 'border-blue-300 bg-blue-50' : 'border-slate-200 bg-white'
                         }`}
                       >
@@ -379,7 +376,7 @@ export function PersonalRoutinePage() {
                               <span className="font-mono text-sm font-bold text-slate-900">
                                 {course.displayCode}
                               </span>
-                              {course.isLab && <Badge className="px-1.5 py-0 text-[10px]">Lab</Badge>}
+                              {course.isLab && <Badge className="px-1.5 py-0 text-[11px]">Lab</Badge>}
                               {course.credits ? (
                                 <span className="text-xs text-slate-500">
                                   {course.credits} credit{course.credits === 1 ? '' : 's'}
@@ -417,7 +414,7 @@ export function PersonalRoutinePage() {
                                 >
                                   {options.map((option) => (
                                     <option key={option.sectionLabel} value={option.sectionLabel}>
-                                      Section {option.sectionLabel} ·{' '}
+                                      Section {option.sectionLabel}, {' '}
                                       {option.entries
                                         .map((en) => DAY_LABELS[en.dayOfWeek].slice(0, 3))
                                         .join(', ')}
@@ -442,16 +439,16 @@ export function PersonalRoutinePage() {
           <Card>
             <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="font-display text-lg font-semibold text-slate-900">
+                <p className="text-lg font-semibold text-slate-900">
                   {effectiveSelections.length} course
                   {effectiveSelections.length === 1 ? '' : 's'} selected
-                  {totalCredits > 0 ? ` · ${totalCredits} credits` : ''}
+                  {totalCredits > 0 ? `, ${totalCredits} credits` : ''}
                 </p>
                 <p className="text-sm text-slate-500">
                   {routineSchedules.length} published class
                   {routineSchedules.length === 1 ? '' : 'es'} per week
                   {routine.conflicts.length > 0
-                    ? ` · ${routine.conflicts.length} conflict${routine.conflicts.length === 1 ? '' : 's'}`
+                    ? `, ${routine.conflicts.length} conflict${routine.conflicts.length === 1 ? '' : 's'}`
                     : ''}
                 </p>
               </div>
@@ -501,7 +498,7 @@ export function PersonalRoutinePage() {
           {feedback && (
             <p
               role="status"
-              className={`flex items-start gap-2 rounded-xl border px-4 py-3 text-sm ${
+              className={`flex items-start gap-2 rounded-lg border px-4 py-3 text-sm ${
                 feedback.type === 'ok'
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                   : 'border-red-200 bg-red-50 text-red-700'
@@ -517,10 +514,10 @@ export function PersonalRoutinePage() {
           {routine.conflicts.length > 0 && (
             <section
               role="alert"
-              className="rounded-2xl border border-red-300 bg-red-50 p-5"
+              className="rounded-lg border border-red-300 bg-red-50 p-5"
               aria-label="Timetable conflicts"
             >
-              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-red-800">
+              <h2 className="flex items-center gap-2 text-base font-semibold text-red-800">
                 <AlertTriangle className="h-5 w-5" aria-hidden="true" />
                 Timetable Conflict{routine.conflicts.length === 1 ? '' : 's'} — Action Needed
               </h2>
@@ -546,7 +543,7 @@ export function PersonalRoutinePage() {
           )}
 
           {routine.unmatched.length > 0 && (
-            <p className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               No published schedule yet for{' '}
               {routine.unmatched.map((s) => s.displayCode).join(', ')} in the chosen section.
@@ -557,8 +554,8 @@ export function PersonalRoutinePage() {
           {effectiveSelections.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center">
-                <Sparkles className="mx-auto h-8 w-8 text-blue-500" aria-hidden="true" />
-                <p className="mt-3 font-display text-lg font-semibold text-slate-900">
+                <CalendarRange className="mx-auto h-8 w-8 text-blue-500" aria-hidden="true" />
+                <p className="mt-3 text-lg font-semibold text-slate-900">
                   No courses selected yet
                 </p>
                 <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-slate-500">
@@ -570,7 +567,7 @@ export function PersonalRoutinePage() {
           ) : routineSchedules.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center">
-                <p className="font-display text-lg font-semibold text-slate-900">
+                <p className="text-lg font-semibold text-slate-900">
                   No published classes for your selection yet
                 </p>
                 <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-slate-500">

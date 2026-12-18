@@ -151,8 +151,8 @@ export function AcademicCalendarPage() {
   if (loadingBundle) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <Skeleton className="h-96 w-full rounded-xl" />
+        <Skeleton className="h-24 w-full rounded-lg" />
+        <Skeleton className="h-96 w-full rounded-lg" />
       </div>
     );
   }
@@ -192,15 +192,14 @@ export function AcademicCalendarPage() {
       {/* Header */}
       <div className="page-heading flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <p className="eyebrow">Dates and milestones</p>
-          <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
             Academic Calendar
           </h1>
           <p className="text-sm text-slate-600">
             {activeDept.name}
             {currentSemester && (
               <>
-                {' · '}
+                {', '}
                 <span className="font-medium text-slate-800">{currentSemester.name}</span>
               </>
             )}
@@ -215,7 +214,7 @@ export function AcademicCalendarPage() {
 
       {/* Pending Commencement Date Conflict Notice */}
       {pendingConflicts.length > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 space-y-1">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 space-y-1">
           <div className="font-semibold">
             Date Verification Pending: Class Commencement Date
           </div>
@@ -229,7 +228,7 @@ export function AcademicCalendarPage() {
 
       {/* Upcoming events */}
       <section aria-label="Upcoming academic events" className="space-y-3">
-        <h2 className="font-display text-lg font-bold text-slate-900">Upcoming Events</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Upcoming Events</h2>
         {upcomingEvents.length === 0 ? (
           <Card>
             <CardContent className="p-5 text-sm text-slate-500">
@@ -237,22 +236,27 @@ export function AcademicCalendarPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <ul className="divide-y divide-slate-200 border-y border-slate-200">
             {upcomingEvents.map((ev) => (
-              <button
-                key={ev.id}
-                type="button"
-                onClick={() => setSelectedEvent(ev)}
-                className="module-card rounded-2xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-blue-200 hover:bg-blue-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              >
-                <Badge variant={CATEGORY_STYLES[ev.category].badge}>
-                  {EVENT_CATEGORY_LABELS[ev.category]}
-                </Badge>
-                <p className="mt-2.5 text-sm font-semibold leading-snug text-slate-900">{ev.title}</p>
-                <p className="mt-1.5 text-xs tabular-nums text-slate-500">{ev.dateDisplay}</p>
-              </button>
+              <li key={ev.id}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedEvent(ev)}
+                  className="flex w-full flex-col gap-1 py-3 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:flex-row sm:items-baseline sm:gap-4"
+                >
+                  <span className="w-36 shrink-0 text-xs font-medium tabular-nums text-slate-600">
+                    {ev.dateDisplay}
+                  </span>
+                  <span className="min-w-0 flex-1 text-sm font-semibold text-slate-900">
+                    {ev.title}
+                  </span>
+                  <Badge variant={CATEGORY_STYLES[ev.category].badge}>
+                    {EVENT_CATEGORY_LABELS[ev.category]}
+                  </Badge>
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </section>
 
@@ -289,7 +293,7 @@ export function AcademicCalendarPage() {
                 onClick={() => setCategoryFilter(cat.id)}
                 className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   categoryFilter === cat.id
-                    ? 'bg-white text-slate-900 shadow-sm'
+                    ? 'bg-white text-slate-900'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -380,13 +384,13 @@ export function AcademicCalendarPage() {
                           type="button"
                           onClick={() => setSelectedEvent(ev)}
                           title={ev.title}
-                          className={`w-full text-left text-[10px] leading-tight truncate rounded px-1 py-0.5 font-medium cursor-pointer ${CATEGORY_STYLES[ev.category].chip}`}
+                          className={`w-full text-left text-[11px] leading-tight truncate rounded px-1 py-0.5 font-medium cursor-pointer ${CATEGORY_STYLES[ev.category].chip}`}
                         >
                           {ev.title}
                         </button>
                       ))}
                       {dayEvents.length > 2 && (
-                        <div className="text-[10px] text-slate-500 px-1">
+                        <div className="text-[11px] text-slate-500 px-1">
                           +{dayEvents.length - 2} more
                         </div>
                       )}
@@ -451,7 +455,7 @@ export function AcademicCalendarPage() {
               <DialogHeader>
                 <DialogTitle>{selectedEvent.title}</DialogTitle>
                 <DialogDescription>
-                  {EVENT_CATEGORY_LABELS[selectedEvent.category]} · {selectedEvent.dateDisplay}
+                  {EVENT_CATEGORY_LABELS[selectedEvent.category]}, {selectedEvent.dateDisplay}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3 text-sm">
