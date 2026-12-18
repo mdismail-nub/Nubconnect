@@ -21,6 +21,7 @@ import {
   Skeleton,
 } from '../components/ui/primitives';
 
+const TINTS = ['bg-blue-50 text-blue-700','bg-emerald-50 text-emerald-700','bg-amber-50 text-amber-700','bg-rose-50 text-rose-600','bg-indigo-50 text-indigo-600'];
 const moduleCards = [
   {
     id: 'routine' as const,
@@ -117,10 +118,10 @@ export function HomePage() {
   if (loadingBundle) {
     return (
       <div className="space-y-8" aria-label="Loading academic information">
-        <Skeleton className="mx-auto h-80 w-full max-w-3xl rounded-lg" />
+        <Skeleton className="h-96 w-full rounded-[2.5rem]" />
         <div className="space-y-3">
           {moduleCards.map((card) => (
-            <Skeleton key={card.id} className="h-14 w-full rounded-lg" />
+            <Skeleton key={card.id} className="h-14 w-full rounded-3xl" />
           ))}
         </div>
       </div>
@@ -144,21 +145,26 @@ export function HomePage() {
   return (
     <div className="space-y-12">
       {/* Entry: routine selection first, in an open two-column layout */}
-      <section className="grid grid-cols-1 items-start gap-8 border-b border-slate-200 pb-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-12">
-        <div className="pt-2">
-          <h1 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight text-slate-900">
-            Class routines and student services for Northern University Bangladesh
+      <section className="pastel-hero grid grid-cols-1 items-center gap-10 rounded-[2.5rem] p-6 shadow-soft sm:p-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:p-14">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-widest text-blue-700">Northern University Bangladesh</p>
+          <h1 className="mt-4 max-w-xl text-4xl font-extrabold leading-[1.05] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+            Your university, in one place.
           </h1>
-          <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-600">
-            Select your department, semester, and section to see your published timetable. The
-            same account also gives you faculty contact details, confirmed free rooms, and the
-            academic calendar.
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
+            Class routines, faculty contacts, free rooms, and academic dates, without the search.
           </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button size="lg" onClick={() => document.getElementById('routine-selection')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
+              View Routine
+            </Button>
+            <Button size="lg" variant="outline" className="border-white bg-white/80 shadow-soft" onClick={() => setActivePage('faculty')}>
+              Explore Faculty
+            </Button>
+          </div>
           {hasStoredSelection && selectedSectionLabel && (
-            <p className="mt-4 text-sm text-slate-500">
-              Your saved section is{' '}
-              <span className="font-semibold text-slate-800">{selectedSectionLabel}</span>. You can
-              change it in the selection form.
+            <p className="mt-6 text-sm text-slate-600">
+              Saved section <span className="font-bold text-slate-900">{selectedSectionLabel}</span>. Change it in the form.
             </p>
           )}
         </div>
@@ -166,7 +172,7 @@ export function HomePage() {
       </section>
 
       {!isDeptAvailable && activeDept && (
-        <section className="rounded-lg border border-amber-200 bg-amber-50 p-5" role="status">
+        <section className="rounded-3xl border border-amber-100 bg-amber-50 p-6 shadow-soft" role="status">
           <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-slate-900">
             {activeDept.name}
             <Badge variant="warning">Upcoming</Badge>
@@ -181,65 +187,51 @@ export function HomePage() {
         </section>
       )}
 
-      {/* Services as a structured list, not identical icon cards */}
-      <section aria-label="NUB Connect services">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900">Services</h2>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="px-0 text-blue-700 hover:bg-transparent"
-            onClick={() => setActivePage('explore')}
-          >
-            Explore all features
-          </Button>
+      <section id="features" aria-label="NUB Connect features" className="scroll-mt-28">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">Features</h2>
+            <p className="mt-2 text-base text-slate-600">Everything students ask for, in one place.</p>
+          </div>
+          <Button variant="outline" onClick={() => setActivePage('explore')}>Explore all features</Button>
         </div>
-        <ul className="mt-3 divide-y divide-slate-200 border-y border-slate-200">
-          {moduleCards.map((item) => {
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {moduleCards.map((item, i) => {
             const Icon = item.icon;
             return (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (item.id === 'my-routine' && !firebaseUser) void signIn();
-                    else setActivePage(item.id);
-                  }}
-                  className="flex w-full items-center gap-4 py-4 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                >
-                  <Icon className="h-5 w-5 shrink-0 text-blue-700" aria-hidden="true" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-slate-900">{item.title}</span>
-                    <span className="mt-0.5 block text-sm leading-relaxed text-slate-600">
-                      {item.description}
-                    </span>
-                  </span>
-                  <span className="hidden shrink-0 text-sm font-medium text-blue-700 sm:block">
-                    {item.id === 'my-routine' && !firebaseUser ? 'Sign in to create' : item.action}
-                  </span>
-                </button>
-              </li>
+              <article key={item.id} className="flex flex-col rounded-[2rem] border border-slate-100 bg-white p-6 shadow-soft transition duration-200 hover:-translate-y-1 hover:shadow-lift">
+                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${TINTS[i % TINTS.length]}`}>
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 text-lg font-bold text-slate-900">{item.title}</h3>
+                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-slate-600">{item.description}</p>
+                <Button variant="secondary" className="mt-5 self-start" onClick={() => {
+                  if (item.id === 'my-routine' && !firebaseUser) void signIn();
+                  else setActivePage(item.id);
+                }}>
+                  {item.id === 'my-routine' && !firebaseUser ? 'Sign in to create' : item.action}
+                </Button>
+              </article>
             );
           })}
-          <li className="flex items-center gap-4 py-4" aria-disabled="true">
-            <span className="min-w-0 flex-1 pl-9">
-              <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700">
-                Marketplace, Resources and Services
-                <Badge variant="warning">Coming Soon</Badge>
-              </span>
-              <span className="mt-0.5 block text-sm leading-relaxed text-slate-500">
-                Student Marketplace, Study Resources, and Student Services are planned for future
-                releases and are not available yet.
-              </span>
+          <article className="flex flex-col rounded-[2rem] border border-dashed border-slate-200 bg-slate-50 p-6" aria-disabled="true">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-soft">
+              <CalendarDays className="h-6 w-6" aria-hidden="true" />
             </span>
-          </li>
-        </ul>
+            <h3 className="mt-5 flex flex-wrap items-center gap-2 text-lg font-bold text-slate-700">
+              Marketplace, Resources, Services <Badge variant="warning">Coming Soon</Badge>
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
+              Student Marketplace, Study Resources, and Student Services are planned and not available yet.
+            </p>
+          </article>
+        </div>
       </section>
 
       {/* Today and upcoming events as plain lists */}
-      <section className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
+          <h2 className="text-xl font-bold tracking-tight text-slate-900">
             Today&apos;s Classes
           </h2>
           <p className="mt-1 text-sm text-slate-500">
@@ -283,18 +275,17 @@ export function HomePage() {
             </ul>
           )}
           <Button
-            variant="ghost"
             size="sm"
-            className="mt-3 px-0 text-blue-700 hover:bg-transparent"
+            className="mt-4" variant="secondary"
             onClick={() => setActivePage('routine')}
           >
             Open full timetable
           </Button>
         </div>
 
-        <div>
+        <div className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+            <h2 className="text-xl font-bold tracking-tight text-slate-900">
               Upcoming Academic Events
             </h2>
             <Button

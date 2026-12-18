@@ -192,7 +192,7 @@ export function AcademicCalendarPage() {
       {/* Header */}
       <div className="page-heading flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             Academic Calendar
           </h1>
           <p className="text-sm text-slate-600">
@@ -285,7 +285,7 @@ export function AcademicCalendarPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-fit">
+          <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-slate-100 p-1 w-fit">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
@@ -459,7 +459,7 @@ export function AcademicCalendarPage() {
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3 text-sm">
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-1.5 text-xs">
+                <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3.5 space-y-1.5 text-xs">
                   <div>
                     <span className="text-slate-500">Start Date:</span>{' '}
                     <span className="font-mono text-slate-900">{selectedEvent.startDate}</span>

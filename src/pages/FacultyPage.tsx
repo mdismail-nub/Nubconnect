@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Building2, Mail, MapPin, Phone, Search } from 'lucide-react';
+import { Building2, Mail, MapPin, Phone, Search, User } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { filterFacultyDirectory, toPublicSafeFaculty } from '../lib/faculty';
 import type { FacultyPublic } from '../types/academic';
@@ -17,6 +17,7 @@ import {
   DialogTitle,
   Input,
   Label,
+  Badge,
   NativeSelect,
   Skeleton,
 } from '../components/ui/primitives';
@@ -65,57 +66,67 @@ function ContactRow({
   );
 }
 
+const CARD_GRADIENTS = [
+  'linear-gradient(125deg,#b9d2f2 0%,#f2b879 52%,#e8a7bd 100%)',
+  'linear-gradient(125deg,#bfe3cf 0%,#f6d9a8 55%,#f3b8c6 100%)',
+  'linear-gradient(125deg,#c7d8f5 0%,#bfe3cf 55%,#f6cfae 100%)',
+  'linear-gradient(125deg,#f3c6d3 0%,#f6d9a8 55%,#bcd3f2 100%)',
+];
+
 function FacultyCard({
   fac,
   departmentName,
+  index,
   onView,
 }: {
   fac: FacultyPublic;
   departmentName: string;
+  index: number;
   onView: () => void;
 }) {
   const email = fac.publicContactVisible ? fac.officialEmail : undefined;
   const phone = fac.publicContactVisible ? fac.publicPhone : undefined;
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white">
-      {/* Solid navy band with overlapping circular photo */}
-      <div className="faculty-card-header relative h-14 shrink-0" aria-hidden="true" />
-      <div className="relative flex flex-1 flex-col px-5 pb-5">
-        <div className="-mt-8 mb-3 flex items-end justify-between gap-3">
-          {fac.photoUrl ? (
-            <img
-              src={fac.photoUrl}
-              alt={`Photo of ${fac.fullName}`}
-              className="h-16 w-16 rounded-full border-4 border-white object-cover"
-              loading="lazy"
-            />
-          ) : (
-            <span
-              aria-hidden="true"
-              className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-blue-700 text-lg font-semibold text-white"
-            >
-              {initialsAvatar(fac)}
-            </span>
-          )}
-          <span className="mb-1 shrink-0 font-mono text-xs font-semibold text-slate-500">
-            {fac.initials}
+    <article
+      className="flex flex-col rounded-[2.25rem] p-3 shadow-soft transition duration-200 hover:-translate-y-1 hover:shadow-lift"
+      style={{ background: CARD_GRADIENTS[index % CARD_GRADIENTS.length] }}
+    >
+      <div className="relative mt-12 flex flex-1 flex-col rounded-[1.9rem] rounded-tr-[3.25rem] bg-white px-5 pb-5 shadow-soft">
+        {fac.photoUrl ? (
+          <img
+            src={fac.photoUrl}
+            alt={`Photo of ${fac.fullName}`}
+            className="absolute -top-10 left-5 h-24 w-24 rounded-full border-4 border-white object-cover shadow-soft"
+            loading="lazy"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="absolute -top-10 left-5 flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-blue-700 text-2xl font-extrabold text-white shadow-soft"
+          >
+            {initialsAvatar(fac)}
           </span>
+        )}
+
+        <div className="min-h-[3.5rem] pl-28 pt-4">
+          <h3 className="text-xl font-bold leading-tight tracking-tight text-slate-900">
+            {fac.fullName}
+          </h3>
+          <p className="mt-0.5 font-mono text-xs font-semibold text-slate-400">{fac.initials}</p>
         </div>
 
-        <h3 className="text-base font-semibold leading-snug text-slate-900">
-          {fac.fullName}
-        </h3>
-        <p className="mt-1 text-sm text-slate-600">
-          {fac.designation ?? <span className="text-slate-400">Designation — Coming Soon</span>}
-        </p>
-        <p className="mt-1.5 text-xs text-slate-500">
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          <Badge variant="default">{fac.designation ?? 'Designation Coming Soon'}</Badge>
+          <Badge variant="warning">{departmentName}</Badge>
+        </div>
+
+        <p className="mt-3 text-sm leading-relaxed text-slate-600">
           {CONTEXT_LABELS[fac.advisorContext]}
           {fac.idRange ? `, advising IDs ${fac.idRange}` : ''}
         </p>
 
         <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
-          <ContactRow icon={Building2} label="Department" value={departmentName} />
           <ContactRow icon={Mail} label="Email" value={email} />
           <ContactRow icon={Phone} label="Phone" value={phone} />
           <ContactRow
@@ -125,11 +136,11 @@ function FacultyCard({
           />
         </div>
 
-        <div className="mt-auto flex gap-2 pt-5">
+        <div className="mt-auto flex items-center gap-2.5 pt-5">
           {phone ? (
             <a
               href={`tel:${phone.replace(/[^+\d]/g, '')}`}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
               aria-label={`Call ${fac.fullName}`}
             >
               <Phone className="h-4 w-4" aria-hidden="true" /> Call
@@ -138,31 +149,38 @@ function FacultyCard({
             <span
               aria-disabled="true"
               title="Public phone number not authorized yet"
-              className="inline-flex h-10 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-md bg-slate-100 px-4 text-sm font-semibold text-slate-400"
+              className="inline-flex h-12 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-full bg-slate-100 px-5 text-sm font-semibold text-slate-400"
             >
-              <Phone className="h-4 w-4" aria-hidden="true" /> Call
+              <Phone className="h-4 w-4" aria-hidden="true" /> Coming Soon
             </span>
           )}
           {email ? (
             <a
               href={`mailto:${email}`}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+              className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
               aria-label={`Email ${fac.fullName}`}
+              title={`Email ${fac.fullName}`}
             >
-              <Mail className="h-4 w-4" aria-hidden="true" /> Email
+              <Mail className="h-5 w-5" aria-hidden="true" />
             </a>
           ) : (
             <span
               aria-disabled="true"
               title="Public email not authorized yet"
-              className="inline-flex h-10 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-400"
+              className="inline-flex h-12 w-12 shrink-0 cursor-not-allowed items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-300"
             >
-              <Mail className="h-4 w-4" aria-hidden="true" /> Email
+              <Mail className="h-5 w-5" aria-hidden="true" />
             </span>
           )}
-          <Button variant="ghost" size="sm" className="h-10 shrink-0" onClick={onView}>
-            Profile
-          </Button>
+          <button
+            type="button"
+            onClick={onView}
+            aria-label={`View profile of ${fac.fullName}`}
+            title="View profile"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          >
+            <User className="h-5 w-5" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </article>
@@ -212,10 +230,10 @@ export function FacultyPage() {
   if (loadingBundle) {
     return (
       <div className="space-y-6" aria-label="Loading faculty directory">
-        <Skeleton className="h-28 w-full rounded-lg" />
+        <Skeleton className="h-28 w-full rounded-[2rem]" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-80 w-full rounded-lg" />
+            <Skeleton key={i} className="h-96 w-full rounded-[2.25rem]" />
           ))}
         </div>
       </div>
@@ -262,7 +280,7 @@ export function FacultyPage() {
   return (
     <div className="space-y-6">
       <div className="page-heading">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
           Faculty Directory
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -350,12 +368,13 @@ export function FacultyPage() {
           </CardHeader>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {filteredFaculty.map((fac) => (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {filteredFaculty.map((fac, index) => (
             <FacultyCard
               key={fac.id}
               fac={fac}
               departmentName={activeDept.name}
+              index={index}
               onView={() => setSelectedFaculty(fac)}
             />
           ))}
@@ -380,7 +399,7 @@ export function FacultyPage() {
               </DialogHeader>
 
               <div className="space-y-4 text-sm">
-                <div className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <div className="space-y-2.5 rounded-3xl border border-slate-100 bg-slate-50 p-5">
                   <ContactRow icon={Building2} label="Department" value={activeDept.name} />
                   <div className="text-sm">
                     <span className="text-slate-500">Designation: </span>
@@ -407,7 +426,7 @@ export function FacultyPage() {
                     {selectedPhone && (
                       <a
                         href={`tel:${selectedPhone.replace(/[^+\d]/g, '')}`}
-                        className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-700 px-3.5 text-sm font-semibold text-white hover:bg-blue-800"
+                        className="inline-flex h-9 items-center gap-2 rounded-full bg-slate-950 px-4 text-sm font-semibold text-white hover:bg-blue-800"
                       >
                         <Phone className="h-4 w-4" aria-hidden="true" /> Call
                       </a>
@@ -415,7 +434,7 @@ export function FacultyPage() {
                     {selectedEmail && (
                       <a
                         href={`mailto:${selectedEmail}`}
-                        className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                        className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50"
                       >
                         <Mail className="h-4 w-4" aria-hidden="true" /> Email
                       </a>
@@ -433,7 +452,7 @@ export function FacultyPage() {
                       {selectedFaculty.initials}.
                     </p>
                   ) : (
-                    <ul className="max-h-56 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200">
+                    <ul className="max-h-56 divide-y divide-slate-100 overflow-y-auto rounded-2xl border border-slate-100">
                       {facultyCourses.map((c) => (
                         <li
                           key={c.id}

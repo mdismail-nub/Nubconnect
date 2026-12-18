@@ -741,7 +741,7 @@ export function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="page-heading flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             Admin Console
           </h1>
           <p className="text-sm text-slate-600 mt-1.5">
@@ -808,7 +808,7 @@ export function AdminDashboardPage() {
 
       <Tabs value={tab} onValueChange={setTab} className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:items-start lg:gap-6">
         <aside className="mb-6 lg:sticky lg:top-24 lg:mb-0" aria-label="Admin sections">
-          <nav className="flex gap-1 overflow-x-auto rounded-lg border border-slate-200 bg-white p-2 lg:flex-col lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+          <nav className="flex gap-1 overflow-x-auto rounded-3xl border border-slate-100 bg-white shadow-soft p-2 lg:flex-col lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
             {(
               [
                 { label: 'Overview', icon: LayoutDashboard, tab: 'overview', show: true },
@@ -873,7 +873,7 @@ export function AdminDashboardPage() {
               })}
           </nav>
           {!isAdmin && (
-            <p className="mt-3 hidden rounded-lg border border-slate-200 bg-white p-3 text-xs leading-relaxed text-slate-500 lg:block">
+            <p className="mt-3 hidden rounded-3xl border border-slate-100 bg-white shadow-soft p-3 text-xs leading-relaxed text-slate-500 lg:block">
               Room manager access: room management and booking requests. Full academic data
               management requires an administrator account.
             </p>
@@ -884,7 +884,7 @@ export function AdminDashboardPage() {
 
         {/* OVERVIEW TAB */}
         <TabsContent value="overview" className="space-y-6">
-          <dl className="grid grid-cols-1 overflow-hidden rounded-lg border border-slate-200 bg-white sm:grid-cols-2 xl:grid-cols-3">
+          <dl className="grid grid-cols-1 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-soft sm:grid-cols-2 xl:grid-cols-3">
             {(
               [
                 {
@@ -1046,7 +1046,7 @@ export function AdminDashboardPage() {
                   {allRequests.map((req) => (
                     <div
                       key={req.id}
-                      className="rounded-lg border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                      className="rounded-2xl border border-slate-100 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                     >
                       <div className="space-y-1 text-sm">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1268,7 +1268,7 @@ export function AdminDashboardPage() {
                     {conflictingCommencement.map((ev) => {
                       const other = conflictingCommencement.find((x) => x.id !== ev.id);
                       return (
-                        <div key={ev.id} className="rounded-lg border border-slate-200 bg-white p-4 space-y-2">
+                        <div key={ev.id} className="rounded-3xl border border-slate-100 bg-white shadow-soft p-4 space-y-2">
                           <div className="font-mono text-xs text-slate-500">
                             {ev.sourceContext}, Page {ev.sourcePage}
                           </div>
@@ -1473,7 +1473,7 @@ export function AdminDashboardPage() {
                 ) : (
                   <div className="space-y-3">
                     {routineReports.map((rep) => (
-                      <div key={rep.id} className="rounded-lg border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+                      <div key={rep.id} className="rounded-2xl border border-slate-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
                         <div className="space-y-1">
                           <div className="font-medium text-slate-900">
                             {rep.sectionLabel ? `Section ${rep.sectionLabel}` : 'General'}{' '}
@@ -1625,7 +1625,7 @@ export function AdminDashboardPage() {
                     return rec.verificationStatus === verificationFilter;
                   })
                   .map((rec) => (
-                    <div key={rec.id} className="rounded-lg border border-slate-200 p-4 space-y-2 text-sm">
+                    <div key={rec.id} className="rounded-2xl border border-slate-100 p-4 space-y-2 text-sm">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="font-medium text-slate-900">
                           {rec.recordType}, <span className="font-mono text-xs">{rec.context}</span>, {' '}

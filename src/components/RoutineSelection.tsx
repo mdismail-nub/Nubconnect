@@ -105,8 +105,8 @@ export function RoutineSelectionCard({ compact = false }: { compact?: boolean })
   };
 
   return (
-    <div className="w-full rounded-lg border border-slate-200 bg-white p-5 sm:p-7">
-      <h2 className="text-lg font-semibold text-slate-900">Find Your Class Routine</h2>
+    <div id="routine-selection" className="w-full scroll-mt-28 rounded-[2rem] border border-white bg-white p-6 shadow-lift sm:p-8">
+      <h2 className="text-xl font-bold tracking-tight text-slate-900">Find Your Class Routine</h2>
       <p className="mt-1 text-sm text-slate-600">
         Select your department, semester, and section to view your class schedule.
       </p>
@@ -193,7 +193,7 @@ export function RoutineSelectionCard({ compact = false }: { compact?: boolean })
       )}
 
       {!hasRoutine ? (
-        <p role="status" className="mt-5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
+        <p role="status" className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
           {!isActiveDept
             ? `${department?.name ?? 'This department'} is upcoming on NUB Connect. Its routine will appear here once published.`
             : term && !term.routinePublished
@@ -212,7 +212,7 @@ export function RoutineSelectionCard({ compact = false }: { compact?: boolean })
 
       <Button
         size="lg"
-        className="mt-5 w-full sm:w-auto"
+        className="mt-6 w-full"
         onClick={handleContinue}
         disabled={!hasRoutine}
       >

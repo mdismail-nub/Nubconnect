@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Menu, ShieldCheck, User, X } from 'lucide-react';
 import { useApp, type ActivePage } from '../context/AppContext';
 import { updateOwnProfile } from '../services/firestoreService';
+import { Brand, Wordmark } from './Brand';
 import {
   Button,
   Dialog,
@@ -14,12 +15,14 @@ import {
   NativeSelect,
 } from './ui/primitives';
 
-const NAV_ITEMS: Array<{ id: ActivePage; label: string }> = [
+type NavItem = { id: ActivePage | 'features'; label: string };
+const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home' },
-  { id: 'routine', label: 'Class Routine' },
   { id: 'faculty', label: 'Faculty' },
-  { id: 'rooms', label: 'Free Rooms' },
-  { id: 'calendar', label: 'Academic Calendar' },
+  { id: 'routine', label: 'Routine' },
+  { id: 'rooms', label: 'Free Room Finder' },
+  { id: 'features', label: 'Features' },
+  { id: 'calendar', label: 'Calendar' },
   { id: 'explore', label: 'Explore' },
 ];
 
@@ -86,53 +89,51 @@ export function Layout({ children }: { children: React.ReactNode }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleFeatures = () => {
+    setMobileMenuOpen(false);
+    setActivePage('home');
+    window.setTimeout(() => {
+      document.getElementById('features')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
+  const navButtonClass = (isCurrent: boolean) =>
+    `relative inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full px-3.5 py-2 text-sm transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+      isCurrent
+        ? 'bg-emerald-100 font-semibold text-emerald-900'
+        : 'font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+    }`;
+
   return (
     <div className="app-shell min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* 3-Zone Top Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white no-print">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <header className="sticky top-3 z-40 px-3 sm:px-5 no-print">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 rounded-full border border-white bg-white/95 py-2 pl-4 pr-2 shadow-lift backdrop-blur sm:pl-5">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => handleNavigate('home')}
-            className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded-md px-1 py-1 cursor-pointer"
+            className="shrink-0 whitespace-nowrap rounded-full px-1 py-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
-            <svg
-              aria-hidden="true"
-              className="h-7 w-7 text-blue-700 shrink-0"
-              viewBox="0 0 28 28"
-              fill="none"
-            >
-              <rect x="2" y="2" width="24" height="24" rx="6" className="fill-blue-700" />
-              <path
-                d="M8 20V8h2.6l5.8 7.8V8H19v12h-2.5l-5.9-7.9V20H8z"
-                className="fill-white"
-              />
-            </svg>
-            <span className="text-lg font-semibold tracking-tight text-slate-900">
-              NUB Connect
-            </span>
+            <Brand />
           </button>
 
           {/* Zone 2: 5 Single-Line Navigation Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden xl:flex items-center gap-0.5 text-sm font-medium"
+            className="hidden xl:flex items-center gap-0.5"
           >
             {NAV_ITEMS.map((item) => {
-              const isCurrent = activePage === item.id;
+              const isCurrent = item.id !== 'features' && activePage === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => handleNavigate(item.id)}
+                  onClick={() => (item.id === 'features' ? handleFeatures() : handleNavigate(item.id))}
                   aria-current={isCurrent ? 'page' : undefined}
-                  className={`whitespace-nowrap shrink-0 rounded-md px-3 py-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
-                    isCurrent
-                      ? 'bg-blue-50 text-blue-800 font-semibold'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
+                  className={navButtonClass(isCurrent)}
                 >
+                  {isCurrent && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
                   {item.label}
                 </button>
               );
@@ -179,7 +180,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="xl:hidden inline-flex items-center justify-center h-10 w-10 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+              className="xl:hidden inline-flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -188,21 +189,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="xl:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+          <div className="mx-auto mt-2 max-w-7xl space-y-3 rounded-[2rem] border border-white bg-white p-4 shadow-lift xl:hidden">
             <nav aria-label="Mobile navigation" className="flex flex-col space-y-1">
               {NAV_ITEMS.map((item) => {
-                const isCurrent = activePage === item.id;
+                const isCurrent = item.id !== 'features' && activePage === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => handleNavigate(item.id)}
-                    className={`w-full text-left px-3 py-2.5 rounded-md text-sm font-medium ${
-                      isCurrent
-                        ? 'bg-blue-50 text-blue-700 font-semibold'
-                        : 'text-slate-700 hover:bg-slate-50'
+                    onClick={() => (item.id === 'features' ? handleFeatures() : handleNavigate(item.id))}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    className={`flex w-full items-center gap-2 rounded-full px-4 py-3 text-left text-sm transition ${
+                      isCurrent ? 'bg-emerald-100 font-semibold text-emerald-900' : 'font-medium text-slate-700 hover:bg-slate-100'
                     }`}
                   >
+                    {isCurrent && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
                     {item.label}
                   </button>
                 );
@@ -211,9 +212,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => handleNavigate('my-routine')}
-                  className={`w-full text-left px-3 py-2.5 rounded-md text-sm font-medium ${
+                  className={`w-full text-left px-3 py-2.5 rounded-full px-4 py-3 text-sm font-medium ${
                     activePage === 'my-routine'
-                      ? 'bg-blue-50 text-blue-700 font-semibold'
+                      ? 'bg-emerald-100 text-emerald-900 font-semibold'
                       : 'text-slate-700 hover:bg-slate-50'
                   }`}
                 >
@@ -224,9 +225,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => handleNavigate('admin')}
-                  className={`w-full text-left px-3 py-2.5 rounded-md text-sm font-medium ${
+                  className={`w-full text-left px-3 py-2.5 rounded-full px-4 py-3 text-sm font-medium ${
                     activePage === 'admin'
-                      ? 'bg-blue-50 text-blue-700 font-semibold'
+                      ? 'bg-emerald-100 text-emerald-900 font-semibold'
                       : 'text-slate-700 hover:bg-slate-50'
                   }`}
                 >
@@ -251,17 +252,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 print-full-width">
+      <main className="print-full-width mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         {children}
       </main>
 
       {/* Institutional Footer */}
-      <footer className="mt-6 border-t border-slate-200 bg-white no-print">
+      <footer className="pastel-band mt-10 no-print">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1">
-            <div className="text-sm font-bold text-slate-900">
-              NUB Connect, Northern University Bangladesh
-            </div>
+            <Brand wordmarkClassName="text-xl" />
+            <div className="pt-1 text-sm font-semibold text-slate-900">Northern University Bangladesh</div>
             <p className="text-xs text-slate-600">
               Class routines, faculty contacts, free rooms, and academic dates for Northern University Bangladesh students. The initial release covers the Department of Computer Science and Engineering (CSE).
             </p>
@@ -274,7 +274,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleNavigate(item.id)}
+                onClick={() => (item.id === 'features' ? handleFeatures() : handleNavigate(item.id))}
                 className="hover:text-slate-900 hover:underline cursor-pointer"
               >
                 {item.label}
@@ -288,6 +288,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <Dialog open={profileOpen} onOpenChange={setProfileOpen}>
         <DialogContent>
           <DialogHeader>
+            <Wordmark className="mb-2 text-xl" />
             <DialogTitle>
               {firebaseUser ? 'Account & Profile' : 'Sign in to NUB Connect'}
             </DialogTitle>
@@ -299,7 +300,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </DialogHeader>
 
           {authError && (
-            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
               {authError}
             </div>
           )}
@@ -320,7 +321,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
           ) : (
             <form onSubmit={handleSaveProfile} className="space-y-4">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 space-y-1">
+              <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-600 space-y-1">
                 <div>
                   <span className="font-medium text-slate-900">Email:</span> {firebaseUser.email}
                 </div>
@@ -369,7 +370,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
               {profileFeedback && (
                 <div
-                  className={`rounded-lg border px-3 py-2 text-sm ${
+                  className={`rounded-2xl border px-3 py-2 text-sm ${
                     profileFeedback.type === 'ok'
                       ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                       : 'border-red-200 bg-red-50 text-red-700'
