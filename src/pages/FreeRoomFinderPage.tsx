@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Clock, DoorOpen, HelpCircle, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, DoorOpen, HelpCircle, Users, XCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
   evaluateRoomAvailability,
@@ -15,8 +15,15 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Badge,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
   Input,
   Label,
+  NativeSelect,
   Skeleton,
 } from '../components/ui/primitives';
 
@@ -54,6 +61,7 @@ export function FreeRoomFinderPage() {
   );
   const [submittingRoomId, setSubmittingRoomId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<string | null>(null);
 
   const parsedParticipants = Number(expectedParticipants);
 
@@ -182,6 +190,7 @@ export function FreeRoomFinderPage() {
 
   const handleCancelRequest = async (reqId: string) => {
     setCancellingId(reqId);
+    setCancelTarget(null);
     try {
       await cancelOwnRoomRequest(reqId);
       await refreshMyRequests();
@@ -220,12 +229,12 @@ export function FreeRoomFinderPage() {
 
   return (
     <div className="space-y-8">
-      <div className="page-heading space-y-1">
+      <div className="page-heading">
         <p className="eyebrow">Space for focused work</p>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
           Free Room Finder
         </h1>
-        <p className="text-sm text-slate-600">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
           Availability is computed against both the CSE class routine and authoritative room
           reservations. Rooms without verified capacity or administrative confirmation show
           &ldquo;Availability not confirmed&rdquo;.
@@ -291,18 +300,18 @@ export function FreeRoomFinderPage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="room-type-filter">Room Type</Label>
-                <select
+                <NativeSelect
                   id="room-type-filter"
                   value={roomTypeFilter}
                   onChange={(e) => setRoomTypeFilter(e.target.value)}
-                  className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
                 >
                   <option value="all">All Rooms & Labs</option>
                   <option value="Classroom">Classroom</option>
                   <option value="Computer Lab">Computer Lab</option>
                   <option value="EEE Lab">EEE Lab</option>
                   <option value="Physics Lab">Physics Lab</option>
-                </select>
+                  <option value="Other">Other</option>
+                </NativeSelect>
               </div>
             </div>
 
@@ -347,9 +356,20 @@ export function FreeRoomFinderPage() {
             <h2 className="font-display text-lg font-bold text-slate-900">
               Room Availability Results ({searchResults.length})
             </h2>
-            <span className="font-mono text-xs text-slate-600 tabular-nums">
+            <span className="text-xs text-slate-600 tabular-nums">
               {date} · {startTime} - {endTime} · {parsedParticipants} participants
             </span>
+          </div>
+          <div className="flex flex-wrap gap-2" aria-label="Availability summary">
+            <Badge variant="success">
+              {searchResults.filter((r) => r.status === 'available').length} Available
+            </Badge>
+            <Badge variant="danger">
+              {searchResults.filter((r) => r.status === 'occupied' || r.status === 'capacity_exceeded').length} Occupied / Full
+            </Badge>
+            <Badge variant="warning">
+              {searchResults.filter((r) => r.status === 'availability_not_confirmed').length} Availability Not Confirmed
+            </Badge>
           </div>
 
           {searchResults.length === 0 ? (
@@ -382,7 +402,7 @@ export function FreeRoomFinderPage() {
                     cardCls: 'border-slate-200 bg-white',
                   },
                   availability_not_confirmed: {
-                    label: 'Availability not confirmed',
+                    label: 'Availability Not Confirmed',
                     icon: HelpCircle,
                     cls: 'text-amber-700',
                     cardCls: 'border-slate-200 bg-slate-50/50',
@@ -392,33 +412,42 @@ export function FreeRoomFinderPage() {
                 const StatusIcon = statusMeta.icon;
 
                 return (
-                  <Card key={res.room.id} className={`flex flex-col justify-between rounded-3xl shadow-sm transition-shadow hover:shadow-md ${statusMeta.cardCls}`}>
+                  <Card key={res.room.id} className={`module-card flex flex-col justify-between ${statusMeta.cardCls}`}>
                     <CardHeader className="pb-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <CardTitle className="font-mono text-base">
+                          <CardTitle className="text-lg">
                             Room {res.room.roomNumber}
                           </CardTitle>
                           <div className="text-xs text-slate-500 mt-0.5">
-                            {res.room.roomType}
-                            {res.room.building ? ` · ${res.room.building}` : ''}
+                            {res.room.roomType} · {res.room.building ?? 'Building — Coming Soon'}
                           </div>
                         </div>
-                        <div className={`flex items-center gap-1 text-xs font-semibold text-right shrink-0 ${statusMeta.cls}`}>
-                          <StatusIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                          <span>{statusMeta.label}</span>
-                        </div>
+                        <Badge
+                          variant={
+                            res.status === 'available'
+                              ? 'success'
+                              : res.status === 'availability_not_confirmed'
+                                ? 'warning'
+                                : 'danger'
+                          }
+                          className="shrink-0"
+                        >
+                          <StatusIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                          {statusMeta.label}
+                        </Badge>
                       </div>
                     </CardHeader>
 
                     <CardContent className="space-y-3 text-xs text-slate-600">
                       <div className="space-y-1">
-                        <div>
-                          <span className="text-slate-500">Verified Capacity:</span>{' '}
-                          <span className="font-mono font-medium text-slate-900 tabular-nums">
+                        <div className="flex items-center gap-1.5">
+                          <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                          <span className="text-slate-500">Capacity:</span>{' '}
+                          <span className="font-medium text-slate-900 tabular-nums">
                             {res.room.capacityVerified && res.room.verifiedCapacity
-                              ? `${res.room.verifiedCapacity} seats`
-                              : 'Not verified'}
+                              ? `${res.room.verifiedCapacity} seats (verified)`
+                              : 'Coming Soon'}
                           </span>
                         </div>
                         <div className="text-slate-700">{res.reason}</div>
@@ -532,7 +561,7 @@ export function FreeRoomFinderPage() {
                           variant="outline"
                           size="sm"
                           disabled={cancellingId === req.id}
-                          onClick={() => void handleCancelRequest(req.id)}
+                          onClick={() => setCancelTarget(req.id)}
                         >
                           {cancellingId === req.id ? 'Cancelling...' : 'Cancel'}
                         </Button>
@@ -545,6 +574,29 @@ export function FreeRoomFinderPage() {
           </div>
         )}
       </section>
+
+      <Dialog open={Boolean(cancelTarget)} onOpenChange={(open) => !open && setCancelTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancel Room Request?</DialogTitle>
+            <DialogDescription>
+              This will withdraw your pending booking request. You can submit a new request later.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setCancelTarget(null)}>
+              Keep Request
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={Boolean(cancellingId)}
+              onClick={() => cancelTarget && void handleCancelRequest(cancelTarget)}
+            >
+              {cancellingId ? 'Cancelling…' : 'Cancel Request'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

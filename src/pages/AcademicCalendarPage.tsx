@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
@@ -7,6 +7,7 @@ import {
   filterAcademicEvents,
   findConflictingCalendarEvents,
   getEventsForMonth,
+  getUpcomingEvents,
 } from '../lib/calendar';
 import type { AcademicEvent, EventCategory } from '../types/academic';
 import {
@@ -21,6 +22,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  Badge,
   Input,
   Label,
   Skeleton,
@@ -43,6 +45,17 @@ const MONTH_NAMES = [
 
 const WEEKDAY_HEADERS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+export const CATEGORY_STYLES: Record<
+  EventCategory,
+  { chip: string; dot: string; badge: 'default' | 'success' | 'warning' | 'danger' | 'secondary' }
+> = {
+  registration: { chip: 'bg-blue-100 text-blue-900 hover:bg-blue-200', dot: 'bg-blue-500', badge: 'default' },
+  examination: { chip: 'bg-red-100 text-red-900 hover:bg-red-200', dot: 'bg-red-500', badge: 'danger' },
+  holiday: { chip: 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200', dot: 'bg-emerald-500', badge: 'success' },
+  deadline: { chip: 'bg-amber-100 text-amber-900 hover:bg-amber-200', dot: 'bg-amber-500', badge: 'warning' },
+  academic_activity: { chip: 'bg-slate-100 text-slate-800 hover:bg-slate-200', dot: 'bg-slate-400', badge: 'secondary' },
+};
+
 const CATEGORIES: Array<{ id: EventCategory | 'all'; label: string }> = [
   { id: 'all', label: 'All Events' },
   { id: 'registration', label: 'Registration' },
@@ -64,10 +77,11 @@ export function AcademicCalendarPage() {
 
   const [categoryFilter, setCategoryFilter] = useState<EventCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [currentMonth, setCurrentMonth] = useState<{ year: number; month: number }>({
-    year: 2027,
-    month: 0, // January 2027
+  const [currentMonth, setCurrentMonth] = useState<{ year: number; month: number }>(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() };
   });
+  const monthInitialized = useRef(false);
   const [selectedEvent, setSelectedEvent] = useState<AcademicEvent | null>(null);
 
   const departments = bundle?.departments ?? [];
@@ -90,6 +104,27 @@ export function AcademicCalendarPage() {
       }),
     [deptEvents, categoryFilter, searchQuery],
   );
+
+  const todayIso = useMemo(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }, []);
+
+  const upcomingEvents = useMemo(
+    () => getUpcomingEvents(deptEvents, todayIso, 5),
+    [deptEvents, todayIso],
+  );
+
+  // Open on the month of the next upcoming event when the current month is empty.
+  useEffect(() => {
+    if (monthInitialized.current || deptEvents.length === 0) return;
+    monthInitialized.current = true;
+    const next = getUpcomingEvents(deptEvents, todayIso, 1)[0];
+    if (next) {
+      const [year, month] = next.startDate.split('-').map(Number);
+      if (year && month) setCurrentMonth({ year, month: month - 1 });
+    }
+  }, [deptEvents, todayIso]);
 
   const pendingConflicts = useMemo(
     () => findConflictingCalendarEvents(deptEvents),
@@ -158,20 +193,24 @@ export function AcademicCalendarPage() {
       <div className="page-heading flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
           <p className="eyebrow">Dates and milestones</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
             Academic Calendar
           </h1>
           <p className="text-sm text-slate-600">
-            {activeDept.name} ·{' '}
-            <span className="font-mono tabular-nums font-medium text-slate-800">
-              {currentSemester?.name ?? 'Spring 2027'}
-            </span>
+            {activeDept.name}
+            {currentSemester && (
+              <>
+                {' · '}
+                <span className="font-medium text-slate-800">{currentSemester.name}</span>
+              </>
+            )}
           </p>
         </div>
-        <div className="text-xs text-slate-500">
-          Source: CSE Registration Package (Spring 2027) · Updated{' '}
-          {currentSemester?.lastUpdatedDisplay ?? 'Spring 2027'}
-        </div>
+        {currentSemester?.lastUpdatedDisplay && (
+          <div className="text-xs text-slate-500">
+            Last updated {currentSemester.lastUpdatedDisplay}
+          </div>
+        )}
       </div>
 
       {/* Pending Commencement Date Conflict Notice */}
@@ -187,6 +226,35 @@ export function AcademicCalendarPage() {
           </p>
         </div>
       )}
+
+      {/* Upcoming events */}
+      <section aria-label="Upcoming academic events" className="space-y-3">
+        <h2 className="font-display text-lg font-bold text-slate-900">Upcoming Events</h2>
+        {upcomingEvents.length === 0 ? (
+          <Card>
+            <CardContent className="p-5 text-sm text-slate-500">
+              No upcoming verified events. Published dates will appear here.
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {upcomingEvents.map((ev) => (
+              <button
+                key={ev.id}
+                type="button"
+                onClick={() => setSelectedEvent(ev)}
+                className="module-card rounded-2xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-blue-200 hover:bg-blue-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              >
+                <Badge variant={CATEGORY_STYLES[ev.category].badge}>
+                  {EVENT_CATEGORY_LABELS[ev.category]}
+                </Badge>
+                <p className="mt-2.5 text-sm font-semibold leading-snug text-slate-900">{ev.title}</p>
+                <p className="mt-1.5 text-xs tabular-nums text-slate-500">{ev.dateDisplay}</p>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Search & Category Filter Bar */}
       <Card>
@@ -227,6 +295,14 @@ export function AcademicCalendarPage() {
               >
                 {cat.label}
               </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-500" aria-label="Category legend">
+            {(Object.keys(CATEGORY_STYLES) as EventCategory[]).map((cat) => (
+              <span key={cat} className="inline-flex items-center gap-1.5">
+                <span className={`h-2.5 w-2.5 rounded-full ${CATEGORY_STYLES[cat].dot}`} aria-hidden="true" />
+                {EVENT_CATEGORY_LABELS[cat]}
+              </span>
             ))}
           </div>
         </CardContent>
@@ -280,20 +356,22 @@ export function AcademicCalendarPage() {
                 const dayEvents = monthEvents.filter(
                   (ev) => ev.startDate <= iso && ev.endDate >= iso,
                 );
-                const hasDeadline = dayEvents.some((ev) => ev.category === 'deadline');
+                const isToday = iso === todayIso;
                 return (
                   <div
                     key={iso}
+                    aria-current={isToday ? 'date' : undefined}
                     className={`min-h-[72px] rounded-lg border p-1.5 flex flex-col gap-1 ${
-                      hasDeadline
-                        ? 'border-amber-300 bg-amber-50/40'
+                      isToday
+                        ? 'border-blue-700 bg-blue-50 ring-1 ring-blue-700'
                         : dayEvents.length > 0
                           ? 'border-blue-200 bg-blue-50/30'
                           : 'border-slate-200 bg-white'
                     }`}
                   >
-                    <span className="font-mono text-[11px] font-medium text-slate-700 tabular-nums">
+                    <span className={`text-[11px] tabular-nums ${isToday ? 'font-bold text-blue-800' : 'font-medium text-slate-700'}`}>
                       {dayNum}
+                      {isToday && <span className="ml-1 font-semibold">Today</span>}
                     </span>
                     <div className="space-y-0.5 overflow-hidden">
                       {dayEvents.slice(0, 2).map((ev) => (
@@ -302,13 +380,7 @@ export function AcademicCalendarPage() {
                           type="button"
                           onClick={() => setSelectedEvent(ev)}
                           title={ev.title}
-                          className={`w-full text-left text-[10px] leading-tight truncate rounded px-1 py-0.5 font-medium cursor-pointer ${
-                            ev.category === 'deadline'
-                              ? 'bg-amber-100 text-amber-900 hover:bg-amber-200'
-                              : ev.category === 'examination'
-                                ? 'bg-blue-100 text-blue-900 hover:bg-blue-200'
-                                : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
-                          }`}
+                          className={`w-full text-left text-[10px] leading-tight truncate rounded px-1 py-0.5 font-medium cursor-pointer ${CATEGORY_STYLES[ev.category].chip}`}
                         >
                           {ev.title}
                         </button>
@@ -329,7 +401,7 @@ export function AcademicCalendarPage() {
         {/* Chronological Event List */}
         <Card className="lg:col-span-5">
           <CardHeader className="pb-4 border-b border-slate-100">
-            <CardTitle>Spring 2027 Schedule</CardTitle>
+            <CardTitle>{currentSemester?.name ?? 'Academic'} Schedule</CardTitle>
             <CardDescription>Verified dates and academic deadlines</CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
@@ -340,25 +412,17 @@ export function AcademicCalendarPage() {
             ) : (
               <ul className="divide-y divide-slate-100 max-h-[540px] overflow-y-auto pr-1">
                 {verifiedEvents.map((ev) => (
-                  <li key={ev.id} className="py-4">
+                  <li key={ev.id} className={`py-4 ${ev.endDate < todayIso ? 'opacity-55' : ''}`}>
                     <button
                       type="button"
                       onClick={() => setSelectedEvent(ev)}
                       className="w-full text-left group space-y-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded-md p-1 -m-1"
                     >
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span
-                          className={`font-medium ${
-                            ev.category === 'deadline'
-                              ? 'text-amber-700'
-                              : ev.category === 'examination'
-                                ? 'text-blue-700'
-                                : 'text-slate-500'
-                          }`}
-                        >
+                        <Badge variant={CATEGORY_STYLES[ev.category].badge}>
                           {EVENT_CATEGORY_LABELS[ev.category]}
-                        </span>
-                        <span className="font-mono tabular-nums text-slate-700 font-medium">
+                        </Badge>
+                        <span className="tabular-nums text-slate-700 font-medium">
                           {ev.dateDisplay}
                         </span>
                       </div>
@@ -403,7 +467,7 @@ export function AcademicCalendarPage() {
                   <div>
                     <span className="text-slate-500">Source Booklet:</span>{' '}
                     <span className="text-slate-900">
-                      {selectedEvent.sourceDocument ?? 'CSE Registration Package'}
+                      {selectedEvent.sourceDocument ?? 'Coming Soon'}
                       {selectedEvent.sourcePage ? ` (Page ${selectedEvent.sourcePage})` : ''}
                     </span>
                   </div>

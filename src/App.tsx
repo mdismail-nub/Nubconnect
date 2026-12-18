@@ -11,6 +11,8 @@ import { ClassRoutinePage } from './pages/ClassRoutinePage';
 import { FacultyPage } from './pages/FacultyPage';
 import { FreeRoomFinderPage } from './pages/FreeRoomFinderPage';
 import { HomePage } from './pages/HomePage';
+import { ExplorePage } from './pages/ExplorePage';
+import { PersonalRoutinePage } from './pages/PersonalRoutinePage';
 
 function PageRouter() {
   const { activePage } = useApp();
@@ -26,6 +28,10 @@ function PageRouter() {
       return <AcademicCalendarPage />;
     case 'rooms':
       return <FreeRoomFinderPage />;
+    case 'explore':
+      return <ExplorePage />;
+    case 'my-routine':
+      return <PersonalRoutinePage />;
     case 'admin':
       return <AdminDashboardPage />;
     default:

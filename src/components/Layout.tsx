@@ -18,8 +18,9 @@ const NAV_ITEMS: Array<{ id: ActivePage; label: string }> = [
   { id: 'home', label: 'Home' },
   { id: 'routine', label: 'Class Routine' },
   { id: 'faculty', label: 'Faculty' },
+  { id: 'rooms', label: 'Free Rooms' },
   { id: 'calendar', label: 'Academic Calendar' },
-  { id: 'rooms', label: 'Free Room Finder' },
+  { id: 'explore', label: 'Explore' },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -44,7 +45,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [savingProfile, setSavingProfile] = useState(false);
 
   const departments = bundle?.departments ?? [];
-  const activeDept = departments.find((d) => d.id === selectedDepartmentId) ?? departments[0];
   const isPrivileged = userProfile?.role === 'admin' || userProfile?.role === 'room_manager';
 
   const openProfileDialog = () => {
@@ -89,7 +89,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-shell min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* 3-Zone Top Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-slate-50/90 backdrop-blur-md no-print">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md no-print">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-[4.5rem] flex items-center justify-between gap-4">
           {/* Zone 1: Brand Wordmark */}
           <button
@@ -117,7 +117,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {/* Zone 2: 5 Single-Line Navigation Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden xl:flex items-center gap-1 rounded-full bg-slate-50 p-1 text-sm font-medium"
+            className="hidden xl:flex items-center gap-0.5 text-sm font-medium"
           >
             {NAV_ITEMS.map((item) => {
               const isCurrent = activePage === item.id;
@@ -127,10 +127,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => handleNavigate(item.id)}
                   aria-current={isCurrent ? 'page' : undefined}
-                  className={`whitespace-nowrap shrink-0 rounded-full px-3 py-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
+                  className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
                     isCurrent
-                      ? 'bg-white text-blue-800 font-semibold shadow-sm'
-                      : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
+                      ? 'bg-blue-50 text-blue-800 font-semibold'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
                   {item.label}
@@ -141,6 +141,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
           {/* Zone 3: 1 Primary Action */}
           <div className="flex items-center gap-2 shrink-0">
+            {isPrivileged && (
+              <Button
+                variant={activePage === 'admin' ? 'default' : 'outline'}
+                size="sm"
+                className="hidden lg:inline-flex"
+                onClick={() => handleNavigate('admin')}
+              >
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                <span>Admin Console</span>
+              </Button>
+            )}
             {firebaseUser ? (
               <Button
                 variant="outline"
@@ -159,7 +170,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 onClick={() => setProfileOpen(true)}
                 className="hidden sm:inline-flex"
               >
-                Get Started
+                Sign In
               </Button>
             )}
 
@@ -196,6 +207,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   </button>
                 );
               })}
+              {firebaseUser && (
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('my-routine')}
+                  className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium ${
+                    activePage === 'my-routine'
+                      ? 'bg-blue-50 text-blue-700 font-semibold'
+                      : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  My Personalized Routine
+                </button>
+              )}
               {isPrivileged && (
                 <button
                   type="button"
@@ -226,49 +250,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
         )}
       </header>
 
-      {/* Workspace Department & Role Context Sub-Bar */}
-      <div className="border-b border-slate-200/70 bg-white/60 no-print">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-600">
-            <span className="font-medium text-slate-900">Northern University Bangladesh</span>
-            <span aria-hidden="true" className="hidden sm:inline">·</span>
-            <label htmlFor="global-dept-select" className="sr-only">
-              Select department
-            </label>
-            <select
-              id="global-dept-select"
-              value={selectedDepartmentId}
-              onChange={(e) => setSelectedDepartmentId(e.target.value)}
-              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs sm:text-sm font-medium text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
-            >
-              {departments.map((dept) => (
-                <option key={dept.id} value={dept.id}>
-                  {dept.code} — {dept.status === 'active' ? dept.name : `${dept.shortName} (Upcoming)`}
-                </option>
-              ))}
-            </select>
-            {activeDept && activeDept.status === 'upcoming' && (
-              <span className="text-amber-700 font-medium">
-                Upcoming release — only CSE is currently available
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-3">
-            {isPrivileged && (
-              <Button
-                variant={activePage === 'admin' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => handleNavigate('admin')}
-              >
-                <ShieldCheck className="h-4 w-4" />
-                <span>Admin Console</span>
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
-
       {/* Main Content */}
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 print-full-width">
         {children}
@@ -285,7 +266,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               Your University, One Platform. Initial release for the Department of Computer Science and Engineering (CSE).
             </p>
             <p className="text-xs text-slate-500">
-              Planned roadmap: Study Resources · Student Marketplace · CGPA Calculator · Announcements
+              Coming soon: Student Marketplace · Study Resources · Student Services
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600">
@@ -410,6 +391,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   Sign Out
                 </Button>
                 <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      handleNavigate('my-routine');
+                    }}
+                  >
+                    My Routine
+                  </Button>
                   {isPrivileged && (
                     <Button
                       type="button"

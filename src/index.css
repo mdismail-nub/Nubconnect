@@ -1,88 +1,125 @@
 @import "tailwindcss";
 
+/*
+ * NUB Connect design system
+ * Primary #243B70 · Secondary #5276B9 · Background #F7F8FC · Surface #FFFFFF
+ * Text #172033 / #687386 · Border #E7EAF0
+ * Success #16865B · Warning #D99A35 · Danger #D94B4B
+ * Existing pages use slate/blue/emerald/amber/red utility scales; those scales
+ * are remapped here so every page inherits one consistent identity.
+ */
 @theme inline {
-  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'DM Sans', system-ui, -apple-system, sans-serif;
-  --color-background: #f3f6ef;
-  --color-foreground: #17251d;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-mono: 'Inter', system-ui, -apple-system, sans-serif;
+  --color-background: #f7f8fc;
+  --color-foreground: #172033;
   --color-card: #ffffff;
-  --color-card-foreground: #17251d;
-  --color-primary: #31644e;
+  --color-card-foreground: #172033;
+  --color-primary: #243b70;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #e8efe6;
-  --color-secondary-foreground: #24392c;
-  --color-muted: #edf1e9;
-  --color-muted-foreground: #64736a;
-  --color-accent: #ddf36b;
-  --color-accent-foreground: #17251d;
-  --color-border: #dce4d9;
-  --color-ring: #31644e;
-  --color-slate-50: #f3f6ef;
-  --color-slate-100: #e9efe6;
-  --color-slate-200: #dce4d9;
-  --color-slate-300: #c9d5ca;
-  --color-slate-400: #9aa99d;
-  --color-slate-500: #748379;
-  --color-slate-600: #5e6e63;
-  --color-slate-700: #405247;
-  --color-slate-800: #293b30;
-  --color-slate-900: #17251d;
-  --color-slate-950: #111b15;
-  --color-blue-50: #edf4ed;
-  --color-blue-100: #dcebdd;
-  --color-blue-200: #bdd7c2;
-  --color-blue-300: #99bfa0;
-  --color-blue-400: #6f9f7c;
-  --color-blue-500: #4b8060;
-  --color-blue-600: #3d7054;
-  --color-blue-700: #31644e;
-  --color-blue-800: #284f3e;
-  --color-blue-900: #203e32;
-  --color-blue-950: #13271e;
-  --color-emerald-50: #edf4ed;
-  --color-emerald-100: #dcebdd;
-  --color-emerald-200: #bdd7c2;
-  --color-emerald-700: #31644e;
-  --color-emerald-800: #284f3e;
-  --color-amber-50: #f6f7e9;
-  --color-amber-100: #edf1cf;
-  --color-amber-200: #e2e9aa;
-  --color-amber-700: #526335;
-  --color-amber-800: #394a28;
+  --color-secondary: #eef2f9;
+  --color-secondary-foreground: #243b70;
+  --color-muted: #f0f2f7;
+  --color-muted-foreground: #687386;
+  --color-accent: #5276b9;
+  --color-accent-foreground: #ffffff;
+  --color-border: #e7eaf0;
+  --color-ring: #5276b9;
+
+  --color-slate-50: #f7f8fc;
+  --color-slate-100: #eef1f6;
+  --color-slate-200: #e7eaf0;
+  --color-slate-300: #cfd6e2;
+  --color-slate-400: #98a2b5;
+  --color-slate-500: #687386;
+  --color-slate-600: #4d586e;
+  --color-slate-700: #38445c;
+  --color-slate-800: #232f47;
+  --color-slate-900: #172033;
+  --color-slate-950: #101828;
+
+  --color-blue-50: #eef2f9;
+  --color-blue-100: #dce6f4;
+  --color-blue-200: #b9cbe6;
+  --color-blue-300: #8fabd4;
+  --color-blue-400: #6c8dc2;
+  --color-blue-500: #5276b9;
+  --color-blue-600: #3a5a94;
+  --color-blue-700: #243b70;
+  --color-blue-800: #1e3160;
+  --color-blue-900: #18274c;
+  --color-blue-950: #101a33;
+
+  --color-emerald-50: #e9f5ef;
+  --color-emerald-100: #d2ebdd;
+  --color-emerald-200: #a9d8bf;
+  --color-emerald-300: #74bf9a;
+  --color-emerald-400: #3fa377;
+  --color-emerald-500: #1f9163;
+  --color-emerald-600: #16865b;
+  --color-emerald-700: #12704c;
+  --color-emerald-800: #0f5a3e;
+  --color-emerald-900: #0b4630;
+
+  --color-amber-50: #fbf4e6;
+  --color-amber-100: #f6e7c8;
+  --color-amber-200: #eed09a;
+  --color-amber-300: #e4b968;
+  --color-amber-400: #dda544;
+  --color-amber-500: #d99a35;
+  --color-amber-600: #b87e24;
+  --color-amber-700: #96661c;
+  --color-amber-800: #755017;
+
+  --color-red-50: #fceeee;
+  --color-red-100: #f8d9d9;
+  --color-red-200: #f1b3b3;
+  --color-red-300: #e78585;
+  --color-red-400: #df5f5f;
+  --color-red-500: #d94b4b;
+  --color-red-600: #c23a3a;
+  --color-red-700: #a32e2e;
+  --color-red-800: #822525;
 }
 
 @layer base {
   :root {
     color-scheme: light;
-    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'DM Sans', system-ui, -apple-system, sans-serif;
-    --app-paper: #f3f6ef;
-    --app-ink: #17251d;
-    --app-leaf: #31644e;
-    --app-mist: #e9efe6;
-    --app-lime: #ddf36b;
+    --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --app-bg: #f7f8fc;
+    --app-surface: #ffffff;
+    --app-ink: #172033;
+    --app-muted: #687386;
+    --app-primary: #243b70;
+    --app-secondary: #5276b9;
+    --app-border: #e7eaf0;
+    --app-success: #16865b;
+    --app-warning: #d99a35;
+    --app-danger: #d94b4b;
   }
 
   html {
-    background: var(--app-paper);
+    background: var(--app-bg);
+    scroll-behavior: smooth;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--app-paper);
+    background-color: var(--app-bg);
     color: var(--app-ink);
     overflow-x: hidden;
-    line-height: 1.5;
+    line-height: 1.55;
+    font-size: 16px;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.01em;
   }
 
   code, pre, .font-mono {
-    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 
@@ -90,18 +127,21 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  :focus-visible {
+    outline: 2px solid var(--app-secondary);
+    outline-offset: 2px;
+  }
+
   ::selection {
-    background: var(--app-lime);
+    background: #dce6f4;
     color: var(--app-ink);
   }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
+.tabular-nums { font-variant-numeric: tabular-nums; }
 
 .eyebrow {
-  color: var(--app-leaf);
+  color: var(--app-secondary);
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -109,62 +149,33 @@
   text-transform: uppercase;
 }
 
-.home-hero {
-  background-color: var(--app-mist);
-}
-
-.home-hero-wash {
-  background: linear-gradient(180deg, rgb(243 246 239 / 96%) 0%, rgb(243 246 239 / 78%) 31%, rgb(243 246 239 / 12%) 70%, rgb(23 37 29 / 12%) 100%);
-}
-
-.module-card {
-  box-shadow: 0 3px 12px rgb(23 37 29 / 4%);
-}
-
-.tint-blue { background-color: #edf4ed; }
-.tint-lilac { background-color: #f0f3e9; }
-.tint-mint { background-color: #e8efe6; }
-.tint-sand { background-color: #f1f3e7; }
-
 .page-heading {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: 1.75rem;
-  background: linear-gradient(115deg, #ffffff 0%, #f3f6ef 100%);
+  border: 1px solid var(--app-border);
+  border-radius: 1rem;
+  background: var(--app-surface);
   padding: 1.5rem;
 }
-
 @media (min-width: 640px) {
-  .page-heading {
-    padding: 2rem 2.25rem;
-  }
+  .page-heading { padding: 2rem 2.25rem; }
 }
 
-.app-shell main {
-  padding-top: 2.5rem;
-  padding-bottom: 3.5rem;
+.module-card { box-shadow: 0 1px 2px rgb(23 32 51 / 4%); }
+.tint-blue { background-color: #eef2f9; }
+.tint-lilac { background-color: #f1f0fa; }
+.tint-mint { background-color: #e9f5ef; }
+.tint-sand { background-color: #fbf4e6; }
+
+/* Faculty card header — soft gradient adapted from the supplied reference */
+.faculty-card-header {
+  background:
+    radial-gradient(120% 160% at 78% 0%, rgb(249 178 92 / 55%) 0%, rgb(249 178 92 / 0%) 55%),
+    linear-gradient(115deg, #b9cbe6 0%, #d9c7dd 45%, #f2c9b8 75%, #f6d9a8 100%);
 }
 
-.app-shell header {
-  box-shadow: 0 1px 0 rgb(23 37 29 / 3%);
-}
-
-.app-shell footer {
-  background: #fff;
-}
-
-@media (max-width: 640px) {
-  .app-shell main {
-    padding-top: 1.5rem;
-    padding-bottom: 2.5rem;
-  }
-
-  .home-hero {
-    min-height: 31rem;
-    background-position: 54% center;
-  }
+.skeleton-pulse { animation: skeleton-pulse 1.6s ease-in-out infinite; }
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -177,15 +188,8 @@
 }
 
 @media print {
-  header,
-  footer,
-  .no-print {
-    display: none !important;
-  }
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-  }
+  header, footer, .no-print { display: none !important; }
+  body { background: #ffffff !important; color: #000000 !important; }
   .print-full-width {
     max-width: 100% !important;
     padding: 0 !important;

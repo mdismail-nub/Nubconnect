@@ -30,9 +30,10 @@ export function toPublicSafeFaculty(faculty: FacultyPublic): FacultyPublic {
   if (faculty.publicContactVisible) {
     return faculty;
   }
+  // Contact details are public only when explicitly authorized.
   return {
     ...faculty,
     publicPhone: undefined,
-    officialEmail: faculty.officialEmail,
+    officialEmail: undefined,
   };
 }

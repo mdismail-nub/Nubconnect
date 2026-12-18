@@ -385,3 +385,106 @@ test('extracted PDF seed data preserves integrity, PII isolation, and conflicts'
   assert.equal(ROOMS_SEED.every((r) => r.availabilityConfirmed === false && r.capacityVerified === false), true);
 });
 
+import {
+  buildPersonalRoutine,
+  groupCoursesBySemester,
+  parseSectionLabel,
+  sectionsForCourse,
+  semesterOrdinal,
+} from './personalRoutine';
+import type { Course, SelectedCourse } from '../types/academic';
+
+function makeSchedule(overrides: Partial<ClassSchedule>): ClassSchedule {
+  return {
+    id: 'sched-1',
+    departmentId: 'cse',
+    semesterId: 'spring-2027',
+    sectionLabel: '6B',
+    courseCode: 'CSE2319',
+    isLab: false,
+    roomId: 'room-401',
+    roomNumber: '401',
+    dayOfWeek: 'SATURDAY',
+    slotIndex: 3,
+    startTime: '11:00',
+    endTime: '12:20',
+    timeLabel: '11:00 AM - 12:20 PM',
+    isPublished: true,
+    verificationStatus: 'verified',
+    ...overrides,
+  };
+}
+
+test('personalized routine keeps conflicting classes and reports the overlap', () => {
+  const schedules = [
+    makeSchedule({ id: 'a', courseCode: 'CSE2319', sectionLabel: '6B' }),
+    makeSchedule({ id: 'b', courseCode: 'CSE3170', sectionLabel: '7C', roomNumber: '415' }),
+    makeSchedule({
+      id: 'c',
+      courseCode: 'MATH2103',
+      sectionLabel: '5B',
+      dayOfWeek: 'SUNDAY',
+      slotIndex: 2,
+      startTime: '09:30',
+      endTime: '10:50',
+      timeLabel: '9:30 AM - 10:50 AM',
+    }),
+    // Unpublished entry must never enter a personalized routine.
+    makeSchedule({ id: 'd', courseCode: 'CSE2319', sectionLabel: '6B', isPublished: false }),
+  ];
+  const selections: SelectedCourse[] = [
+    { courseId: 'c1', courseCode: 'CSE 2319', displayCode: 'CSE 2319', sectionLabel: '6B' },
+    { courseId: 'c2', courseCode: 'CSE3170', displayCode: 'CSE 3170', sectionLabel: '7C' },
+    { courseId: 'c3', courseCode: 'MATH2103', displayCode: 'MATH 2103', sectionLabel: '5B' },
+    { courseId: 'c4', courseCode: 'CSE9999', displayCode: 'CSE 9999', sectionLabel: '6B' },
+  ];
+
+  const routine = buildPersonalRoutine(schedules, selections);
+  // Both overlapping Saturday classes stay in the routine.
+  assert.equal(routine.entries.length, 3);
+  assert.equal(routine.conflicts.length, 1);
+  assert.equal(routine.conflicts[0].dayOfWeek, 'SATURDAY');
+  assert.deepEqual([...routine.conflictingScheduleIds].sort(), ['a', 'b']);
+  // Course with no published entry in the chosen section is reported, not dropped silently.
+  assert.equal(routine.unmatched.length, 1);
+  assert.equal(routine.unmatched[0].courseCode, 'CSE9999');
+
+  const sections = sectionsForCourse(schedules, 'CSE 2319');
+  assert.deepEqual(sections.map((s) => s.sectionLabel), ['6B']);
+});
+
+test('section labels and course semester grouping follow the open-credit model', () => {
+  assert.deepEqual(parseSectionLabel('6B'), { semester: 6, letter: 'B' });
+  assert.deepEqual(parseSectionLabel('10H'), { semester: 10, letter: 'H' });
+  assert.equal(parseSectionLabel('Special'), null);
+  assert.equal(semesterOrdinal(1), '1st');
+  assert.equal(semesterOrdinal(6), '6th');
+  assert.equal(semesterOrdinal(11), '11th');
+
+  const course = (code: string, label: string): Course => ({
+    id: `course-${code}`,
+    departmentId: 'cse',
+    semesterId: 'spring-2027',
+    code,
+    displayCode: code,
+    packageContext: 'ID_HOLDER_41',
+    packageSemesterLabel: label,
+    isLab: false,
+    verificationStatus: 'verified',
+  });
+  const groups = groupCoursesBySemester([course('CSE3170', '7th'), course('CSE2319', '6th')]);
+  assert.deepEqual(groups.map((g) => g.semesterLabel), ['6th', '7th']);
+});
+import { buildImagePdf } from './pdf';
+
+test('timetable PDF export produces a valid landscape document structure', () => {
+  // Minimal JPEG-like payload; the writer embeds bytes verbatim (DCTDecode).
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0xff, 0xd9]);
+  const pdf = buildImagePdf(jpeg, 1400, 900, 'Class Routine (Section 6B)');
+  const text = new TextDecoder('latin1').decode(pdf);
+  assert.ok(text.startsWith('%PDF-1.4'));
+  assert.ok(text.includes('/MediaBox [0 0 842 595]')); // A4 landscape
+  assert.ok(text.includes('/Filter /DCTDecode'));
+  assert.ok(text.trimEnd().endsWith('%%EOF'));
+  assert.ok(text.includes('startxref'));
+});

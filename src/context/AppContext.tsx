@@ -12,10 +12,35 @@ import type { RoomRequest, UserProfile } from '../types/academic';
 export type ActivePage =
   | 'home'
   | 'routine'
+  | 'my-routine'
   | 'faculty'
   | 'calendar'
   | 'rooms'
+  | 'explore'
   | 'admin';
+
+export interface RoutineSelection {
+  departmentId: string;
+  semesterId: string;
+  sectionLabel: string;
+}
+
+const SELECTION_STORAGE_KEY = 'nubconnect.routine-selection.v1';
+
+function loadStoredSelection(): Partial<RoutineSelection> {
+  try {
+    const raw = window.localStorage.getItem(SELECTION_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Partial<RoutineSelection>;
+    return {
+      departmentId: typeof parsed.departmentId === 'string' ? parsed.departmentId : undefined,
+      semesterId: typeof parsed.semesterId === 'string' ? parsed.semesterId : undefined,
+      sectionLabel: typeof parsed.sectionLabel === 'string' ? parsed.sectionLabel : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
 
 interface AppContextValue {
   activePage: ActivePage;
@@ -24,6 +49,12 @@ interface AppContextValue {
   setSelectedDepartmentId: (id: string) => void;
   selectedSemesterId: string;
   setSelectedSemesterId: (id: string) => void;
+  selectedSectionLabel: string;
+  setSelectedSectionLabel: (label: string) => void;
+  /** True when the student has a remembered routine selection. */
+  hasStoredSelection: boolean;
+  saveRoutineSelection: (selection: RoutineSelection) => void;
+  updateLocalProfile: (partial: Partial<UserProfile>) => void;
   authReady: boolean;
   firebaseUser: FirebaseUser | null;
   userProfile: UserProfile | null;
@@ -42,8 +73,19 @@ const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [activePage, setActivePage] = useState<ActivePage>('home');
-  const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>('cse');
-  const [selectedSemesterId, setSelectedSemesterId] = useState<string>('spring-2027');
+  const [storedSelection] = useState<Partial<RoutineSelection>>(loadStoredSelection);
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>(
+    storedSelection.departmentId ?? 'cse',
+  );
+  const [selectedSemesterId, setSelectedSemesterId] = useState<string>(
+    storedSelection.semesterId ?? 'spring-2027',
+  );
+  const [selectedSectionLabel, setSelectedSectionLabel] = useState<string>(
+    storedSelection.sectionLabel ?? '',
+  );
+  const [hasStoredSelection, setHasStoredSelection] = useState<boolean>(
+    Boolean(storedSelection.sectionLabel),
+  );
 
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
@@ -129,12 +171,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const saveRoutineSelection = useCallback((selection: RoutineSelection) => {
+    setSelectedDepartmentId(selection.departmentId);
+    setSelectedSemesterId(selection.semesterId);
+    setSelectedSectionLabel(selection.sectionLabel);
+    setHasStoredSelection(true);
+    try {
+      window.localStorage.setItem(SELECTION_STORAGE_KEY, JSON.stringify(selection));
+    } catch {
+      // Persistence is a convenience; selection still applies for this session.
+    }
+  }, []);
+
+  const updateLocalProfile = useCallback((partial: Partial<UserProfile>) => {
+    setUserProfile((prev) => (prev ? { ...prev, ...partial } : prev));
+  }, []);
+
   const signOutUser = async () => {
     setAuthError(null);
     await logOut();
     setUserProfile(null);
     setMyRoomRequests([]);
-    if (activePage === 'admin') {
+    if (activePage === 'admin' || activePage === 'my-routine') {
       setActivePage('home');
     }
   };
@@ -148,6 +206,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setSelectedDepartmentId,
         selectedSemesterId,
         setSelectedSemesterId,
+        selectedSectionLabel,
+        setSelectedSectionLabel,
+        hasStoredSelection,
+        saveRoutineSelection,
+        updateLocalProfile,
         authReady,
         firebaseUser,
         userProfile,

@@ -67,6 +67,10 @@ export interface FacultyPublic {
   designation?: string;
   officialEmail?: string;
   publicPhone?: string;
+  /** Desk/office number, shown publicly only when verified and provided. */
+  deskNumber?: string;
+  /** Verified faculty photograph URL, when available. */
+  photoUrl?: string;
   publicContactVisible: boolean;
   advisorContext: 'ID_HOLDER_41' | 'PROGRAM_ID_42' | 'ROUTINE_ONLY' | 'ADMIN_ADDED';
   idRange?: string;
@@ -146,6 +150,19 @@ export interface AcademicEvent {
   verifiedBy?: string;
 }
 
+/** One course a student selected for their personalized (open-credit) routine. */
+export interface SelectedCourse {
+  courseId: string;
+  courseCode: string;
+  displayCode: string;
+  title?: string;
+  /** Study-semester label the course belongs to, e.g. "6th". */
+  semesterLabel?: string;
+  /** Section the student attends for this course, e.g. "6B". */
+  sectionLabel: string;
+  isLab?: boolean;
+}
+
 export interface UserProfile {
   uid: string;
   email: string;
@@ -154,6 +171,10 @@ export interface UserProfile {
   departmentId?: string;
   role: UserRole;
   isActive: boolean;
+  /** True once the student completed the academic-profile step. */
+  profileCompleted?: boolean;
+  /** Saved personalized-routine course selections (open-credit system). */
+  selectedCourses?: SelectedCourse[];
 }
 
 export interface RoomRequest {
