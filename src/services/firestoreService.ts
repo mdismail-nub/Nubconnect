@@ -33,6 +33,7 @@ import type {
   RoomReservation,
   RoutineReport,
   Section,
+  SelectedCourse,
   Semester,
   UserProfile,
   UserRole,
@@ -229,6 +230,43 @@ export async function updateOwnProfile(
       displayName: updates.displayName.trim(),
       ...(updates.studentId !== undefined ? { studentId: updates.studentId.trim() } : {}),
       ...(updates.departmentId ? { departmentId: updates.departmentId } : {}),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+/**
+ * Save the student's academic profile + personalized-routine selections on
+ * their own users/{uid} document. Role/isActive are never written here, and
+ * Firestore rules only allow the owner to change these fields.
+ */
+export async function savePersonalRoutineProfile(
+  uid: string,
+  updates: {
+    displayName: string;
+    studentId?: string;
+    departmentId: string;
+    selectedCourses: SelectedCourse[];
+  },
+): Promise<void> {
+  const path = `users/${uid}`;
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      displayName: updates.displayName.trim(),
+      studentId: (updates.studentId ?? '').trim(),
+      departmentId: updates.departmentId,
+      profileCompleted: true,
+      selectedCourses: updates.selectedCourses.map((course) => ({
+        courseId: course.courseId,
+        courseCode: course.courseCode,
+        displayCode: course.displayCode,
+        ...(course.title ? { title: course.title } : {}),
+        ...(course.semesterLabel ? { semesterLabel: course.semesterLabel } : {}),
+        sectionLabel: course.sectionLabel,
+        isLab: Boolean(course.isLab),
+      })),
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
@@ -694,10 +732,13 @@ export async function upsertFacultyRecord(params: {
   actorEmail: string;
 }): Promise<void> {
   const pubRef = doc(db, 'faculty', params.faculty.id);
+  const facultyData = Object.fromEntries(
+    Object.entries(params.faculty).filter(([, value]) => value !== undefined),
+  );
   try {
     if (params.isNew) {
       await setDoc(pubRef, {
-        ...params.faculty,
+        ...facultyData,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -705,7 +746,7 @@ export async function upsertFacultyRecord(params: {
       await setDoc(
         pubRef,
         {
-          ...params.faculty,
+          ...facultyData,
           updatedAt: serverTimestamp(),
         },
         { merge: true },

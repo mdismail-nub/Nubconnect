@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Building2, Mail, MapPin, Phone, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { filterFacultyDirectory, toPublicSafeFaculty } from '../lib/faculty';
 import type { FacultyPublic } from '../types/academic';
 import {
+  Badge,
   Button,
   Card,
   CardContent,
@@ -22,11 +23,152 @@ import {
 } from '../components/ui/primitives';
 
 const CONTEXT_LABELS: Record<FacultyPublic['advisorContext'], string> = {
-  ID_HOLDER_41: 'Advisor List — ID Holder-41',
-  PROGRAM_ID_42: 'Advisor List — Program ID 42',
-  ROUTINE_ONLY: 'Class Routine',
+  ID_HOLDER_41: 'Advisor · ID Holder-41',
+  PROGRAM_ID_42: 'Advisor · Program ID 42',
+  ROUTINE_ONLY: 'Class Routine Faculty',
   ADMIN_ADDED: 'Department Faculty',
 };
+
+type ContextFilter = 'all' | FacultyPublic['advisorContext'];
+
+function initialsAvatar(fac: FacultyPublic): string {
+  const fromName = fac.fullName
+    .replace(/^(Md\.|Dr\.|Mr\.|Mrs\.|Ms\.)\s+/i, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('');
+  return fromName || fac.initials.slice(0, 2).toUpperCase();
+}
+
+function ContactRow({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: typeof Mail;
+  label: string;
+  value?: string;
+}) {
+  return (
+    <div className="flex items-start gap-2.5 text-sm">
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+      <span className="min-w-0">
+        <span className="sr-only">{label}: </span>
+        {value ? (
+          <span className="break-all font-medium text-slate-800">{value}</span>
+        ) : (
+          <span className="text-slate-400">Coming Soon</span>
+        )}
+      </span>
+    </div>
+  );
+}
+
+function FacultyCard({
+  fac,
+  departmentName,
+  onView,
+}: {
+  fac: FacultyPublic;
+  departmentName: string;
+  onView: () => void;
+}) {
+  const email = fac.publicContactVisible ? fac.officialEmail : undefined;
+  const phone = fac.publicContactVisible ? fac.publicPhone : undefined;
+
+  return (
+    <article className="module-card flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white">
+      {/* Soft gradient header with overlapping circular photo (reference-inspired) */}
+      <div className="faculty-card-header relative h-24 shrink-0" aria-hidden="true" />
+      <div className="relative flex flex-1 flex-col px-5 pb-5">
+        <div className="-mt-10 mb-3 flex items-end justify-between gap-3">
+          {fac.photoUrl ? (
+            <img
+              src={fac.photoUrl}
+              alt={`Photo of ${fac.fullName}`}
+              className="h-20 w-20 rounded-full border-4 border-white object-cover shadow-sm"
+              loading="lazy"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-blue-700 font-display text-xl font-bold text-white shadow-sm"
+            >
+              {initialsAvatar(fac)}
+            </span>
+          )}
+          <Badge variant="secondary" className="mb-1 shrink-0">
+            {fac.initials}
+          </Badge>
+        </div>
+
+        <h3 className="font-display text-lg font-bold leading-snug text-slate-900">
+          {fac.fullName}
+        </h3>
+        <p className="mt-1 text-sm text-slate-600">
+          {fac.designation ?? <span className="text-slate-400">Designation — Coming Soon</span>}
+        </p>
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <Badge variant="default">{CONTEXT_LABELS[fac.advisorContext]}</Badge>
+          {fac.idRange && <Badge variant="outline">Advising IDs {fac.idRange}</Badge>}
+        </div>
+
+        <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+          <ContactRow icon={Building2} label="Department" value={departmentName} />
+          <ContactRow icon={Mail} label="Email" value={email} />
+          <ContactRow icon={Phone} label="Phone" value={phone} />
+          <ContactRow
+            icon={MapPin}
+            label="Desk number"
+            value={fac.deskNumber ? `Desk ${fac.deskNumber}` : undefined}
+          />
+        </div>
+
+        <div className="mt-auto flex gap-2 pt-5">
+          {phone ? (
+            <a
+              href={`tel:${phone.replace(/[^+\d]/g, '')}`}
+              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+              aria-label={`Call ${fac.fullName}`}
+            >
+              <Phone className="h-4 w-4" aria-hidden="true" /> Call
+            </a>
+          ) : (
+            <span
+              aria-disabled="true"
+              title="Public phone number not authorized yet"
+              className="inline-flex h-10 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-slate-100 px-4 text-sm font-semibold text-slate-400"
+            >
+              <Phone className="h-4 w-4" aria-hidden="true" /> Call
+            </span>
+          )}
+          {email ? (
+            <a
+              href={`mailto:${email}`}
+              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+              aria-label={`Email ${fac.fullName}`}
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" /> Email
+            </a>
+          ) : (
+            <span
+              aria-disabled="true"
+              title="Public email not authorized yet"
+              className="inline-flex h-10 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-400"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" /> Email
+            </span>
+          )}
+          <Button variant="ghost" size="sm" className="h-10 shrink-0" onClick={onView}>
+            Profile
+          </Button>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export function FacultyPage() {
   const {
@@ -39,7 +181,7 @@ export function FacultyPage() {
   } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [contextFilter, setContextFilter] = useState<'all' | 'ID_HOLDER_41' | 'PROGRAM_ID_42'>('all');
+  const [contextFilter, setContextFilter] = useState<ContextFilter>('all');
   const [selectedFaculty, setSelectedFaculty] = useState<FacultyPublic | null>(null);
 
   const departments = bundle?.departments ?? [];
@@ -51,30 +193,31 @@ export function FacultyPage() {
       search: searchQuery,
       departmentId: selectedDepartmentId,
     }).map(toPublicSafeFaculty);
-
     if (contextFilter === 'all') return base;
     return base.filter((f) => f.advisorContext === contextFilter);
   }, [bundle, searchQuery, selectedDepartmentId, contextFilter]);
 
   const facultyCourses = useMemo(() => {
     if (!selectedFaculty || !bundle) return [];
-    return bundle.schedules.filter(
-      (s) =>
-        s.isPublished &&
-        s.verificationStatus === 'verified' &&
-        (s.facultyId === selectedFaculty.id ||
-          (s.facultyInitials && s.facultyInitials === selectedFaculty.initials)),
-    );
+    return bundle.schedules
+      .filter(
+        (s) =>
+          s.isPublished &&
+          s.verificationStatus === 'verified' &&
+          (s.facultyId === selectedFaculty.id ||
+            (s.facultyInitials && s.facultyInitials === selectedFaculty.initials)),
+      )
+      .sort((a, b) => a.dayOfWeek.localeCompare(b.dayOfWeek) || a.slotIndex - b.slotIndex);
   }, [selectedFaculty, bundle]);
 
   if (loadingBundle) {
     return (
-      <div className="space-y-6">
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <Skeleton className="h-32 w-full rounded-xl" />
-          <Skeleton className="h-32 w-full rounded-xl" />
-          <Skeleton className="h-32 w-full rounded-xl" />
+      <div className="space-y-6" aria-label="Loading faculty directory">
+        <Skeleton className="h-28 w-full rounded-2xl" />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-80 w-full rounded-3xl" />
+          ))}
         </div>
       </div>
     );
@@ -82,13 +225,13 @@ export function FacultyPage() {
 
   if (bundleError) {
     return (
-      <Card>
+      <Card className="mx-auto max-w-2xl">
         <CardHeader>
           <CardTitle>Unable to load faculty directory</CardTitle>
           <CardDescription>{bundleError}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button onClick={() => void refreshBundle()}>Retry</Button>
+          <Button onClick={() => void refreshBundle()}>Try again</Button>
         </CardContent>
       </Card>
     );
@@ -96,9 +239,9 @@ export function FacultyPage() {
 
   if (activeDept?.status !== 'active') {
     return (
-      <Card>
+      <Card className="mx-auto max-w-2xl">
         <CardHeader>
-          <CardTitle>Faculty Directory Unavailable</CardTitle>
+          <CardTitle>Faculty Directory Coming Soon</CardTitle>
           <CardDescription>
             {activeDept?.name ?? 'This department'} has not published verified faculty records yet.
           </CardDescription>
@@ -110,31 +253,38 @@ export function FacultyPage() {
     );
   }
 
+  const selectedEmail = selectedFaculty?.publicContactVisible
+    ? selectedFaculty.officialEmail
+    : undefined;
+  const selectedPhone = selectedFaculty?.publicContactVisible
+    ? selectedFaculty.publicPhone
+    : undefined;
+
   return (
     <div className="space-y-6">
-      <div className="page-heading space-y-1">
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+      <div className="page-heading">
+        <p className="eyebrow">Northern University Bangladesh</p>
+        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           Faculty Directory
         </h1>
-        <p className="text-sm text-slate-600">
-          Verified faculty and advisor records for {activeDept.name}. Personal phone numbers are
-          withheld unless explicitly authorized for public contact.
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+          Verified faculty and advisor records for {activeDept.name}. Contact details appear only
+          when authorized for public visibility; anything unavailable shows as Coming Soon.
         </p>
       </div>
 
-      {/* Search & Filters */}
       <Card>
-        <CardContent className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-          <div className="md:col-span-2 space-y-1.5">
-            <Label htmlFor="faculty-search">Search by Name or Initials</Label>
+        <CardContent className="grid grid-cols-1 items-end gap-4 p-4 sm:p-5 md:grid-cols-4">
+          <div className="space-y-1.5 md:col-span-2">
+            <Label htmlFor="faculty-search">Search Faculty</Label>
             <div className="relative">
               <Search
                 aria-hidden="true"
-                className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+                className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
               />
               <Input
                 id="faculty-search"
-                placeholder="e.g. Sanjida Akter, SAK, MTR, ADD..."
+                placeholder="Search by name or initials…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9"
@@ -150,37 +300,41 @@ export function FacultyPage() {
               onChange={(e) => setSelectedDepartmentId(e.target.value)}
             >
               {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.code} {d.status === 'upcoming' ? '(Upcoming)' : ''}
+                <option key={d.id} value={d.id} disabled={d.status !== 'active'}>
+                  {d.code} — {d.shortName}
+                  {d.status === 'upcoming' ? ' (Upcoming)' : ''}
                 </option>
               ))}
             </NativeSelect>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="faculty-context">Advisor Context</Label>
+            <Label htmlFor="faculty-context">Record Type</Label>
             <NativeSelect
               id="faculty-context"
               value={contextFilter}
-              onChange={(e) =>
-                setContextFilter(e.target.value as 'all' | 'ID_HOLDER_41' | 'PROGRAM_ID_42')
-              }
+              onChange={(e) => setContextFilter(e.target.value as ContextFilter)}
             >
               <option value="all">All Verified Records</option>
               <option value="ID_HOLDER_41">ID Holder-41 Advisors</option>
               <option value="PROGRAM_ID_42">Program ID 42 Advisors</option>
+              <option value="ROUTINE_ONLY">Class Routine Faculty</option>
+              <option value="ADMIN_ADDED">Department Faculty</option>
             </NativeSelect>
           </div>
         </CardContent>
       </Card>
 
-      <div className="flex items-center justify-between text-xs text-slate-500">
-        <span className="tabular-nums">Showing {filteredFaculty.length} verified faculty records</span>
+      <div className="flex items-center justify-between text-sm text-slate-500">
+        <span className="tabular-nums">
+          Showing {filteredFaculty.length} verified faculty record
+          {filteredFaculty.length === 1 ? '' : 's'}
+        </span>
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="text-blue-700 hover:underline font-medium cursor-pointer"
+            className="font-medium text-blue-700 hover:underline"
           >
             Clear search
           </button>
@@ -192,74 +346,25 @@ export function FacultyPage() {
           <CardHeader>
             <CardTitle>No matching faculty found</CardTitle>
             <CardDescription>
-              No verified faculty matched "{searchQuery}". Try searching by a different name or
-              routine acronym.
+              No verified faculty matched &ldquo;{searchQuery}&rdquo;. Try a different name or
+              routine initials.
             </CardDescription>
           </CardHeader>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {filteredFaculty.map((fac) => (
-            <Card
+            <FacultyCard
               key={fac.id}
-              className="flex flex-col justify-between rounded-3xl transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
-            >
-              <CardHeader className="pb-3">
-                <div className="flex items-start gap-3">
-                  <div aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 font-display text-sm font-bold text-blue-800 ring-1 ring-blue-100">
-                    {fac.initials.slice(0, 2).toUpperCase()}
-                  </div>
-                  <div className="min-w-0 space-y-1">
-                    <CardTitle className="truncate text-base">{fac.fullName}</CardTitle>
-                    <div className="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono font-semibold text-blue-700">{fac.initials}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{CONTEXT_LABELS[fac.advisorContext]}</span>
-                    </div>
-                  </div>
-                </div>
-              </CardHeader>
-
-              <CardContent className="space-y-3 text-xs text-slate-600">
-                {fac.designation && (
-                  <div>
-                    <span className="text-slate-500">Designation:</span>{' '}
-                    <span className="text-slate-900 font-medium">{fac.designation}</span>
-                  </div>
-                )}
-                {fac.idRange && (
-                  <div className="font-mono tabular-nums">
-                    <span className="font-sans text-slate-500">Advising ID Range:</span>{' '}
-                    {fac.idRange}
-                  </div>
-                )}
-                {fac.publicContactVisible && (fac.officialEmail || fac.publicPhone) ? (
-                  <div className="space-y-0.5 text-slate-800">
-                    {fac.officialEmail && <div>Email: {fac.officialEmail}</div>}
-                    {fac.publicPhone && <div className="font-mono">Phone: {fac.publicPhone}</div>}
-                  </div>
-                ) : (
-                  <div className="text-slate-400">
-                    Public contact hidden pending authorization
-                  </div>
-                )}
-
-                <div className="pt-1">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setSelectedFaculty(fac)}
-                  >
-                    View Profile
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+              fac={fac}
+              departmentName={activeDept.name}
+              onView={() => setSelectedFaculty(fac)}
+            />
           ))}
         </div>
       )}
 
-      {/* Faculty Detail Modal */}
+      {/* Faculty detail (preserved timetable + source) */}
       <Dialog
         open={Boolean(selectedFaculty)}
         onOpenChange={(open) => {
@@ -272,88 +377,91 @@ export function FacultyPage() {
               <DialogHeader>
                 <DialogTitle>{selectedFaculty.fullName}</DialogTitle>
                 <DialogDescription>
-                  Initials: {selectedFaculty.initials} · {CONTEXT_LABELS[selectedFaculty.advisorContext]}
+                  {selectedFaculty.initials} · {CONTEXT_LABELS[selectedFaculty.advisorContext]}
                 </DialogDescription>
               </DialogHeader>
 
               <div className="space-y-4 text-sm">
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2">
-                  <div>
-                    <span className="text-slate-500">Department:</span>{' '}
-                    <span className="font-medium text-slate-900">{activeDept.name}</span>
+                <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <ContactRow icon={Building2} label="Department" value={activeDept.name} />
+                  <div className="text-sm">
+                    <span className="text-slate-500">Designation: </span>
+                    <span className="font-medium text-slate-900">
+                      {selectedFaculty.designation ?? 'Coming Soon'}
+                    </span>
                   </div>
-                  {selectedFaculty.designation && (
-                    <div>
-                      <span className="text-slate-500">Designation:</span>{' '}
-                      <span className="font-medium text-slate-900">
-                        {selectedFaculty.designation}
-                      </span>
-                    </div>
-                  )}
                   {selectedFaculty.idRange && (
-                    <div>
-                      <span className="text-slate-500">Student Advising ID Range:</span>{' '}
-                      <span className="font-mono tabular-nums text-slate-900">
-                        {selectedFaculty.idRange}
-                      </span>
+                    <div className="text-sm">
+                      <span className="text-slate-500">Student Advising ID Range: </span>
+                      <span className="tabular-nums text-slate-900">{selectedFaculty.idRange}</span>
                     </div>
                   )}
-                  {selectedFaculty.publicContactVisible && selectedFaculty.officialEmail && (
-                    <div>
-                      <span className="text-slate-500">Official Email:</span>{' '}
-                      <span className="text-slate-900">{selectedFaculty.officialEmail}</span>
-                    </div>
-                  )}
-                  {selectedFaculty.publicContactVisible && selectedFaculty.publicPhone && (
-                    <div>
-                      <span className="text-slate-500">Authorized Phone:</span>{' '}
-                      <span className="font-mono text-slate-900">
-                        {selectedFaculty.publicPhone}
-                      </span>
-                    </div>
-                  )}
-                  {!selectedFaculty.publicContactVisible && (
-                    <div className="text-xs text-slate-500">
-                      Contact details are private unless explicitly authorized for publication by an
-                      administrator.
-                    </div>
-                  )}
+                  <ContactRow icon={Mail} label="Email" value={selectedEmail} />
+                  <ContactRow icon={Phone} label="Phone" value={selectedPhone} />
+                  <ContactRow
+                    icon={MapPin}
+                    label="Desk number"
+                    value={
+                      selectedFaculty.deskNumber ? `Desk ${selectedFaculty.deskNumber}` : undefined
+                    }
+                  />
+                  <div className="flex gap-2 pt-1">
+                    {selectedPhone && (
+                      <a
+                        href={`tel:${selectedPhone.replace(/[^+\d]/g, '')}`}
+                        className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-700 px-3.5 text-sm font-semibold text-white hover:bg-blue-800"
+                      >
+                        <Phone className="h-4 w-4" aria-hidden="true" /> Call
+                      </a>
+                    )}
+                    {selectedEmail && (
+                      <a
+                        href={`mailto:${selectedEmail}`}
+                        className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                      >
+                        <Mail className="h-4 w-4" aria-hidden="true" /> Email
+                      </a>
+                    )}
+                  </div>
                 </div>
 
                 <div className="space-y-2">
                   <h4 className="font-display text-sm font-semibold text-slate-900">
-                    Assigned Spring 2027 Timetable Slots ({facultyCourses.length})
+                    Published Timetable Slots ({facultyCourses.length})
                   </h4>
                   {facultyCourses.length === 0 ? (
                     <p className="text-xs text-slate-500">
-                      No published class slots currently linked to initials {selectedFaculty.initials}.
+                      No published class slots currently linked to initials{' '}
+                      {selectedFaculty.initials}.
                     </p>
                   ) : (
-                    <ul className="divide-y divide-slate-100 max-h-56 overflow-y-auto border border-slate-200 rounded-lg">
+                    <ul className="max-h-56 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200">
                       {facultyCourses.map((c) => (
                         <li
                           key={c.id}
-                          className="px-3 py-2 text-xs flex items-center justify-between gap-2"
+                          className="flex items-center justify-between gap-2 px-3 py-2 text-xs"
                         >
-                          <div>
+                          <span>
                             <span className="font-mono font-semibold text-slate-900">
                               {c.courseCode}
                             </span>{' '}
                             <span className="text-slate-600">Sec {c.sectionLabel}</span>
-                          </div>
-                          <div className="font-mono text-slate-600 tabular-nums">
-                            {c.dayOfWeek.slice(0, 3)} · {c.timeLabel} · Rm {c.roomNumber}
-                          </div>
+                          </span>
+                          <span className="tabular-nums text-slate-600">
+                            {c.dayOfWeek.slice(0, 3)} · {c.timeLabel} · Room {c.roomNumber}
+                          </span>
                         </li>
                       ))}
                     </ul>
                   )}
                 </div>
 
-                <div className="text-xs text-slate-500 pt-2 border-t border-slate-100">
-                  Source: {selectedFaculty.sourceDocument ?? 'CSE Registration Package'}
-                  {selectedFaculty.sourcePage ? ` (Page ${selectedFaculty.sourcePage})` : ''}
-                </div>
+                {selectedFaculty.sourceDocument && (
+                  <p className="border-t border-slate-100 pt-2 text-xs text-slate-500">
+                    Source: {selectedFaculty.sourceDocument}
+                    {selectedFaculty.sourcePage ? ` (Page ${selectedFaculty.sourcePage})` : ''}
+                  </p>
+                )}
               </div>
             </>
           )}

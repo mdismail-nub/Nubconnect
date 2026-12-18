@@ -1,13 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  BookOpen,
+  Building2,
   Calendar,
+  CalendarRange,
   Check,
+  ClipboardList,
   Database,
   DoorOpen,
   FileCheck,
+  GraduationCap,
+  LayoutDashboard,
+  Layers,
   Plus,
   RefreshCw,
+  ScrollText,
+  Settings,
   Shield,
   Trash2,
   Users,
@@ -57,6 +66,7 @@ import type {
   UserRole,
 } from '../types/academic';
 import {
+  Badge,
   Button,
   Card,
   CardContent,
@@ -74,8 +84,6 @@ import {
   Skeleton,
   Tabs,
   TabsContent,
-  TabsList,
-  TabsTrigger,
   Textarea,
 } from '../components/ui/primitives';
 
@@ -96,6 +104,8 @@ export function AdminDashboardPage() {
   const isPrivileged = userProfile?.role === 'admin' || userProfile?.role === 'room_manager';
 
   const [tab, setTab] = useState<string>('overview');
+  const [catalogFocus, setCatalogFocus] = useState<string>('departments');
+  const [deleteScheduleTarget, setDeleteScheduleTarget] = useState<ClassSchedule | null>(null);
   const [loadingAdmin, setLoadingAdmin] = useState(false);
   const [adminError, setAdminError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -171,6 +181,8 @@ export function AdminDashboardPage() {
   const [facDesignation, setFacDesignation] = useState('');
   const [facEmail, setFacEmail] = useState('');
   const [facPublicPhone, setFacPublicPhone] = useState('');
+  const [facDeskNumber, setFacDeskNumber] = useState('');
+  const [facPhotoUrl, setFacPhotoUrl] = useState('');
   const [facPublicVisible, setFacPublicVisible] = useState(false);
   const [facActive, setFacActive] = useState(true);
   const [facStatus, setFacStatus] = useState<'pending' | 'verified' | 'flagged'>('verified');
@@ -657,6 +669,8 @@ export function AdminDashboardPage() {
       setFacDesignation(existing.designation ?? '');
       setFacEmail(existing.officialEmail ?? '');
       setFacPublicPhone(existing.publicPhone ?? '');
+      setFacDeskNumber(existing.deskNumber ?? '');
+      setFacPhotoUrl(existing.photoUrl ?? '');
       setFacPublicVisible(existing.publicContactVisible);
       setFacActive(existing.isActive);
       setFacStatus(existing.verificationStatus);
@@ -667,6 +681,8 @@ export function AdminDashboardPage() {
       setFacDesignation('');
       setFacEmail('');
       setFacPublicPhone('');
+      setFacDeskNumber('');
+      setFacPhotoUrl('');
       setFacPublicVisible(false);
       setFacActive(true);
       setFacStatus('verified');
@@ -691,6 +707,8 @@ export function AdminDashboardPage() {
       designation: facDesignation.trim() || undefined,
       officialEmail: facEmail.trim() || undefined,
       publicPhone: facPublicPhone.trim() || undefined,
+      deskNumber: facDeskNumber.trim() || undefined,
+      photoUrl: facPhotoUrl.trim() || undefined,
       publicContactVisible: facPublicVisible,
       advisorContext: existing?.advisorContext ?? 'ADMIN_ADDED',
       idRange: existing?.idRange,
@@ -723,11 +741,13 @@ export function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="page-heading flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Administration & Verification Console
+          <p className="eyebrow">NUB Connect Admin</p>
+          <h1 className="mt-1.5 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+            Admin Console
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Signed in as {firebaseUser.email} · Role: <span className="font-mono uppercase">{userProfile?.role}</span>
+          <p className="text-sm text-slate-600 mt-1.5">
+            Signed in as {firebaseUser.email} · Role:{' '}
+            <Badge variant="default" className="uppercase">{userProfile?.role}</Badge>
           </p>
         </div>
 
@@ -787,19 +807,149 @@ export function AdminDashboardPage() {
         </div>
       )}
 
-      <Tabs value={tab} onValueChange={setTab} className="space-y-6">
-        <TabsList className="flex flex-wrap h-auto gap-1 w-full justify-start">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="rooms">Rooms & Requests ({pendingRequests.length})</TabsTrigger>
-          {isAdmin && <TabsTrigger value="calendar">Calendar & Conflicts</TabsTrigger>}
-          {isAdmin && <TabsTrigger value="routine">Routine & Reports</TabsTrigger>}
-          {isAdmin && <TabsTrigger value="faculty">Faculty Directory</TabsTrigger>}
-          {isAdmin && <TabsTrigger value="verification">Data Verification ({pendingVerificationCount})</TabsTrigger>}
-          {isAdmin && <TabsTrigger value="users">Users & Audit Logs</TabsTrigger>}
-        </TabsList>
+      <Tabs value={tab} onValueChange={setTab} className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <aside className="mb-6 lg:sticky lg:top-24 lg:mb-0" aria-label="Admin sections">
+          <nav className="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 lg:flex-col lg:overflow-visible">
+            {(
+              [
+                { label: 'Overview', icon: LayoutDashboard, tab: 'overview', show: true },
+                { label: 'Departments', icon: Building2, tab: 'catalog', focus: 'departments', show: isAdmin },
+                { label: 'Semesters', icon: CalendarRange, tab: 'catalog', focus: 'semesters', show: isAdmin },
+                { label: 'Sections', icon: Layers, tab: 'catalog', focus: 'sections', show: isAdmin },
+                { label: 'Courses', icon: BookOpen, tab: 'catalog', focus: 'courses', show: isAdmin },
+                { label: 'Class Routines', icon: ClipboardList, tab: 'routine', show: isAdmin },
+                { label: 'Faculty Management', icon: GraduationCap, tab: 'faculty', show: isAdmin },
+                { label: 'Room Management', icon: DoorOpen, tab: 'rooms', focus: 'room-management', show: true },
+                { label: 'Room Requests', icon: ClipboardList, tab: 'rooms', focus: 'room-requests', show: true, badge: pendingRequests.length },
+                { label: 'Academic Calendar', icon: Calendar, tab: 'calendar', show: isAdmin },
+                { label: 'Data Verification', icon: FileCheck, tab: 'verification', show: isAdmin, badge: pendingVerificationCount },
+                { label: 'User Management', icon: Users, tab: 'users', focus: 'user-management', show: isAdmin },
+                { label: 'Audit Logs', icon: ScrollText, tab: 'users', focus: 'audit-logs', show: isAdmin },
+                { label: 'Settings', icon: Settings, tab: 'settings', show: isAdmin },
+              ] as Array<{
+                label: string;
+                icon: typeof LayoutDashboard;
+                tab: string;
+                focus?: string;
+                show: boolean;
+                badge?: number;
+              }>
+            )
+              .filter((item) => item.show)
+              .map((item) => {
+                const Icon = item.icon;
+                const isCurrent =
+                  tab === item.tab && (!item.focus || catalogFocus === item.focus || item.tab === 'rooms' || item.tab === 'users');
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    aria-current={isCurrent ? 'page' : undefined}
+                    onClick={() => {
+                      setTab(item.tab);
+                      if (item.focus) {
+                        setCatalogFocus(item.focus);
+                        window.setTimeout(() => {
+                          document
+                            .getElementById(`admin-${item.focus}`)
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 80);
+                      }
+                    }}
+                    className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:w-full ${
+                      isCurrent
+                        ? 'bg-blue-50 font-semibold text-blue-800'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="flex-1 text-left">{item.label}</span>
+                    {typeof item.badge === 'number' && item.badge > 0 && (
+                      <Badge variant="warning" className="px-1.5 py-0 text-[10px]">
+                        {item.badge}
+                      </Badge>
+                    )}
+                  </button>
+                );
+              })}
+          </nav>
+          {!isAdmin && (
+            <p className="mt-3 hidden rounded-xl border border-slate-200 bg-white p-3 text-xs leading-relaxed text-slate-500 lg:block">
+              Room manager access: room management and booking requests. Full academic data
+              management requires an administrator account.
+            </p>
+          )}
+        </aside>
+
+        <div className="min-w-0 space-y-6">
 
         {/* OVERVIEW TAB */}
         <TabsContent value="overview" className="space-y-6">
+          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+            {(
+              [
+                {
+                  label: 'Departments',
+                  value: bundle?.departments.length ?? 0,
+                  hint: `${bundle?.departments.filter((d) => d.status === 'active').length ?? 0} active`,
+                  show: true,
+                },
+                {
+                  label: 'Published Routines',
+                  value: bundle?.semesters.filter((sem) => sem.routinePublished).length ?? 0,
+                  hint: `${schedules.filter((x) => x.isPublished && x.verificationStatus === 'verified').length} published class entries`,
+                  show: true,
+                },
+                {
+                  label: 'Total Courses',
+                  value: bundle?.courses.length ?? 0,
+                  hint: `${bundle?.courses.filter((c) => c.verificationStatus === 'verified').length ?? 0} verified`,
+                  show: true,
+                },
+                {
+                  label: 'Verified Faculty',
+                  value: faculty.filter((f) => f.verificationStatus === 'verified' && f.isActive).length,
+                  hint: `${faculty.length} faculty records`,
+                  show: true,
+                },
+                {
+                  label: 'Registered Students',
+                  value: users.filter((u) => u.role === 'student').length,
+                  hint: `${users.length} user accounts`,
+                  show: isAdmin,
+                },
+                {
+                  label: 'Available Room Records',
+                  value: confirmedRoomsCount,
+                  hint: `of ${rooms.length} rooms confirmed bookable`,
+                  show: true,
+                },
+                {
+                  label: 'Pending Verification',
+                  value: pendingVerificationCount,
+                  hint: 'Conflicts, unmapped initials, flagged slots',
+                  show: isAdmin,
+                },
+                {
+                  label: 'Pending Room Requests',
+                  value: pendingRequests.length,
+                  hint: 'Awaiting manager or admin review',
+                  show: true,
+                },
+              ] as Array<{ label: string; value: number; hint: string; show: boolean }>
+            )
+              .filter((stat) => stat.show)
+              .map((stat) => (
+                <Card key={stat.label}>
+                  <CardHeader className="pb-2">
+                    <CardDescription>{stat.label}</CardDescription>
+                    <CardTitle className="text-3xl tabular-nums">{stat.value}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-xs text-slate-500">{stat.hint}</CardContent>
+                </Card>
+              ))}
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Card>
               <CardHeader className="pb-2">
@@ -925,7 +1075,7 @@ export function AdminDashboardPage() {
             </Button>
           </div>
 
-          <Card>
+          <Card id="admin-room-requests" className="scroll-mt-28">
             <CardHeader>
               <CardTitle className="text-base">Student Booking Requests</CardTitle>
               <CardDescription>
@@ -1054,7 +1204,7 @@ export function AdminDashboardPage() {
           </Card>
 
           {/* Room Inventory & Capacity Confirmation */}
-          <Card>
+          <Card id="admin-room-management" className="scroll-mt-28">
             <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <CardTitle className="text-base">Room Inventory & Capacity Verification</CardTitle>
@@ -1343,21 +1493,8 @@ export function AdminDashboardPage() {
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                onClick={async () => {
-                                  if (!firebaseUser?.email) return;
-                                  setBusyAction(true);
-                                  try {
-                                    await deleteClassSchedule({
-                                      scheduleId: s.id,
-                                      summary: `Deleted ${s.courseCode} (${s.sectionLabel}) on ${s.dayOfWeek} Room ${s.roomNumber}.`,
-                                      actorUid: firebaseUser.uid,
-                                      actorEmail: firebaseUser.email,
-                                    });
-                                    await Promise.all([refreshBundle(), loadAdminData()]);
-                                  } finally {
-                                    setBusyAction(false);
-                                  }
-                                }}
+                                aria-label={`Delete ${s.courseCode} slot`}
+                                onClick={() => setDeleteScheduleTarget(s)}
                               >
                                 <Trash2 className="h-3.5 w-3.5 text-red-700" />
                               </Button>
@@ -1615,7 +1752,7 @@ export function AdminDashboardPage() {
         {/* USERS & AUDIT LOGS TAB */}
         {isAdmin && (
           <TabsContent value="users" className="space-y-6">
-            <Card>
+            <Card id="admin-user-management" className="scroll-mt-28">
               <CardHeader>
                 <CardTitle className="text-base">User Roles & Access Control</CardTitle>
                 <CardDescription>
@@ -1673,8 +1810,260 @@ export function AdminDashboardPage() {
                 )}
               </CardContent>
             </Card>
+
+            <Card id="admin-audit-logs" className="scroll-mt-28">
+              <CardHeader>
+                <CardTitle className="text-base">Audit Logs</CardTitle>
+                <CardDescription>
+                  Immutable administrative action history recorded in Firestore. Entries cannot be
+                  edited or deleted.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {loadingAdmin ? (
+                  <Skeleton className="h-24 w-full" />
+                ) : auditLogs.length === 0 ? (
+                  <p className="text-sm text-slate-500">No audit entries recorded yet.</p>
+                ) : (
+                  <ul className="divide-y divide-slate-100 text-sm">
+                    {auditLogs.map((log) => (
+                      <li
+                        key={log.id}
+                        className="flex flex-col justify-between gap-1 py-2.5 sm:flex-row sm:items-center"
+                      >
+                        <div>
+                          <Badge variant="default" className="mr-2">
+                            {log.action}
+                          </Badge>
+                          <span className="text-slate-900">{log.summary}</span>
+                          {log.reason && (
+                            <span className="block text-xs text-slate-500">Reason: {log.reason}</span>
+                          )}
+                        </div>
+                        <span className="shrink-0 text-xs text-slate-500">
+                          {log.actorEmail} · {log.actorRole}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
         )}
+
+        {/* CATALOG: DEPARTMENTS / SEMESTERS / SECTIONS / COURSES */}
+        {isAdmin && (
+          <TabsContent value="catalog" className="space-y-6">
+            <Card id="admin-departments" className="scroll-mt-28">
+              <CardHeader>
+                <CardTitle className="text-base">Departments ({bundle?.departments.length ?? 0})</CardTitle>
+                <CardDescription>
+                  Departments are managed through source-document sync. Upcoming departments stay
+                  inactive until their verified records are published.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="divide-y divide-slate-100">
+                  {(bundle?.departments ?? []).map((dept) => (
+                    <li key={dept.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">
+                          {dept.code} — {dept.name}
+                        </p>
+                        {dept.description && (
+                          <p className="mt-0.5 max-w-xl text-xs text-slate-500">{dept.description}</p>
+                        )}
+                      </div>
+                      <Badge variant={dept.status === 'active' ? 'success' : 'warning'}>
+                        {dept.status === 'active' ? 'Active' : 'Upcoming'}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card id="admin-semesters" className="scroll-mt-28">
+              <CardHeader>
+                <CardTitle className="text-base">Semesters / Academic Terms</CardTitle>
+                <CardDescription>
+                  Routine publish state is controlled from Class Routines.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="divide-y divide-slate-100">
+                  {(bundle?.semesters ?? []).map((sem) => (
+                    <li key={sem.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">
+                          {sem.name} <span className="font-normal text-slate-500">({sem.code})</span>
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          Department: {sem.departmentId}
+                          {sem.lastUpdatedDisplay ? ` · Last updated ${sem.lastUpdatedDisplay}` : ''}
+                        </p>
+                      </div>
+                      <div className="flex gap-1.5">
+                        {sem.isCurrent && <Badge variant="default">Current</Badge>}
+                        <Badge variant={sem.isPublished ? 'success' : 'secondary'}>
+                          {sem.isPublished ? 'Published' : 'Unpublished'}
+                        </Badge>
+                        <Badge variant={sem.routinePublished ? 'success' : 'warning'}>
+                          Routine {sem.routinePublished ? 'Published' : 'Unpublished'}
+                        </Badge>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card id="admin-sections" className="scroll-mt-28">
+              <CardHeader>
+                <CardTitle className="text-base">
+                  Sections ({bundle?.sections.filter((x) => x.isPublished).length ?? 0} published)
+                </CardTitle>
+                <CardDescription>
+                  Section labels encode study semester and letter (for example 6B, 10H).
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-wrap gap-1.5">
+                  {sortSectionLabels(
+                    (bundle?.sections ?? []).filter((x) => x.isPublished).map((x) => x.label),
+                  ).map((label) => (
+                    <Badge key={label} variant="secondary">
+                      Section {label}
+                    </Badge>
+                  ))}
+                  {(bundle?.sections ?? []).length === 0 && (
+                    <p className="text-sm text-slate-500">No sections loaded.</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card id="admin-courses" className="scroll-mt-28">
+              <CardHeader>
+                <CardTitle className="text-base">Courses ({bundle?.courses.length ?? 0})</CardTitle>
+                <CardDescription>
+                  Verified courses power the personalized routine builder. Unverified courses stay
+                  hidden from students.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="max-h-[420px] overflow-auto">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead className="sticky top-0 bg-white">
+                      <tr className="border-b border-slate-200 text-xs text-slate-500">
+                        <th className="py-2 pr-4 font-medium">Code</th>
+                        <th className="py-2 pr-4 font-medium">Title</th>
+                        <th className="py-2 pr-4 font-medium">Semester</th>
+                        <th className="py-2 pr-4 font-medium">Credits</th>
+                        <th className="py-2 font-medium">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {(bundle?.courses ?? []).slice(0, 200).map((course) => (
+                        <tr key={course.id}>
+                          <td className="whitespace-nowrap py-2 pr-4 font-mono font-semibold text-slate-900">
+                            {course.displayCode}
+                            {course.isLab ? ' · Lab' : ''}
+                          </td>
+                          <td className="py-2 pr-4 text-slate-600">{course.title ?? 'Coming Soon'}</td>
+                          <td className="py-2 pr-4 text-slate-600">
+                            {course.packageSemesterLabel ?? '—'}
+                          </td>
+                          <td className="py-2 pr-4 tabular-nums text-slate-600">
+                            {course.credits ?? '—'}
+                          </td>
+                          <td className="py-2">
+                            <Badge
+                              variant={course.verificationStatus === 'verified' ? 'success' : 'warning'}
+                            >
+                              {course.verificationStatus}
+                            </Badge>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        )}
+
+        {/* SETTINGS */}
+        {isAdmin && (
+          <TabsContent value="settings" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Source Documents & Sync</CardTitle>
+                <CardDescription>
+                  Verified source records are synced into Firestore from the registration package and
+                  class routine documents. Syncing never publishes unverified or conflicting records.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Badge variant={bundle?.isFirestoreSeeded ? 'success' : 'warning'}>
+                    {bundle?.isFirestoreSeeded ? 'Firestore synced' : 'Initial sync pending'}
+                  </Badge>
+                  <Button
+                    size="sm"
+                    variant={bundle?.isFirestoreSeeded ? 'outline' : 'default'}
+                    onClick={() => void handleSyncSourceDocs()}
+                    disabled={syncingSeed}
+                  >
+                    <Database className="h-4 w-4" aria-hidden="true" />
+                    {syncingSeed
+                      ? 'Syncing…'
+                      : bundle?.isFirestoreSeeded
+                        ? 'Re-Sync Source Documents'
+                        : 'Sync Source Documents to Firestore'}
+                  </Button>
+                </div>
+                {(bundle?.dataSources ?? []).length > 0 && (
+                  <ul className="divide-y divide-slate-100 text-sm">
+                    {(bundle?.dataSources ?? []).map((src) => (
+                      <li key={src.id} className="py-2.5">
+                        <span className="font-medium text-slate-900">{src.title}</span>{' '}
+                        <span className="text-xs text-slate-500">
+                          {src.fileName} · {src.pageCount} pages
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Access & Security</CardTitle>
+                <CardDescription>
+                  Permissions are enforced by Firestore security rules, not only by this interface.
+                  Students can never assign themselves admin or room-manager roles.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2 text-sm text-slate-600">
+                <p>
+                  Your role: <Badge variant="default" className="uppercase">{userProfile?.role}</Badge>
+                </p>
+                <p>
+                  Manage roles from User Management. Every administrative action is written to the
+                  immutable audit log.
+                </p>
+                <Button size="sm" variant="outline" onClick={() => setTab('users')}>
+                  Open User Management
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        )}
+        </div>
       </Tabs>
 
       {/* Edit Room Modal */}
@@ -1988,6 +2377,57 @@ export function AdminDashboardPage() {
         </DialogContent>
       </Dialog>
 
+      {/* Delete schedule confirmation */}
+      <Dialog
+        open={Boolean(deleteScheduleTarget)}
+        onOpenChange={(open) => !open && setDeleteScheduleTarget(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Class Slot?</DialogTitle>
+            <DialogDescription>
+              {deleteScheduleTarget
+                ? `${deleteScheduleTarget.courseCode} · Section ${deleteScheduleTarget.sectionLabel} · ${deleteScheduleTarget.dayOfWeek} ${deleteScheduleTarget.timeLabel} · Room ${deleteScheduleTarget.roomNumber} will be permanently removed from the routine.`
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setDeleteScheduleTarget(null)}>
+              Keep Slot
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={busyAction}
+              onClick={async () => {
+                if (!firebaseUser?.email || !deleteScheduleTarget) return;
+                const target = deleteScheduleTarget;
+                setBusyAction(true);
+                try {
+                  await deleteClassSchedule({
+                    scheduleId: target.id,
+                    summary: `Deleted ${target.courseCode} (${target.sectionLabel}) on ${target.dayOfWeek} Room ${target.roomNumber}.`,
+                    actorUid: firebaseUser.uid,
+                    actorEmail: firebaseUser.email,
+                  });
+                  setDeleteScheduleTarget(null);
+                  await Promise.all([refreshBundle(), loadAdminData()]);
+                  setFeedback({ type: 'ok', text: `Deleted ${target.courseCode} class slot.` });
+                } catch (err) {
+                  setFeedback({
+                    type: 'err',
+                    text: err instanceof Error ? err.message : 'Unable to delete class slot.',
+                  });
+                } finally {
+                  setBusyAction(false);
+                }
+              }}
+            >
+              {busyAction ? 'Deleting…' : 'Delete Slot'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Faculty Editor Modal */}
       <Dialog open={facultyModalOpen} onOpenChange={setFacultyModalOpen}>
         <DialogContent>
@@ -2022,6 +2462,31 @@ export function AdminDashboardPage() {
                 <Input id="fac-phone" value={facPublicPhone} onChange={(e) => setFacPublicPhone(e.target.value)} />
               </div>
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label htmlFor="fac-desk">Desk Number (Optional)</Label>
+                <Input
+                  id="fac-desk"
+                  placeholder="Leave empty if unknown"
+                  value={facDeskNumber}
+                  onChange={(e) => setFacDeskNumber(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="fac-photo">Photo URL (Optional)</Label>
+                <Input
+                  id="fac-photo"
+                  type="url"
+                  placeholder="https://…"
+                  value={facPhotoUrl}
+                  onChange={(e) => setFacPhotoUrl(e.target.value)}
+                />
+              </div>
+            </div>
+            <p className="text-xs text-slate-500">
+              Desk number and photo are public directory fields. Leave them empty when unverified —
+              students will see &ldquo;Coming Soon&rdquo;.
+            </p>
             <div className="space-y-1">
               <Label htmlFor="fac-status">Verification Status</Label>
               <NativeSelect

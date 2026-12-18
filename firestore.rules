@@ -119,7 +119,7 @@ service cloud.firestore {
 
     function isValidFacultyPublic(data) {
       return data.keys().hasAll(['id', 'departmentId', 'fullName', 'initials', 'publicContactVisible', 'advisorContext', 'verificationStatus', 'isActive'])
-        && data.keys().hasOnly(['id', 'departmentId', 'fullName', 'initials', 'designation', 'officialEmail', 'publicPhone', 'publicContactVisible', 'advisorContext', 'idRange', 'verificationStatus', 'isActive', 'sourceDocument', 'sourcePage', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'departmentId', 'fullName', 'initials', 'designation', 'officialEmail', 'publicPhone', 'deskNumber', 'photoUrl', 'publicContactVisible', 'advisorContext', 'idRange', 'verificationStatus', 'isActive', 'sourceDocument', 'sourcePage', 'createdAt', 'updatedAt'])
         && isValidId(data.id)
         && isValidId(data.departmentId)
         && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 160
@@ -127,6 +127,8 @@ service cloud.firestore {
         && isOptString(data, 'designation', 160)
         && isOptString(data, 'officialEmail', 160)
         && isOptString(data, 'publicPhone', 40)
+        && isOptString(data, 'deskNumber', 64)
+        && isOptString(data, 'photoUrl', 1024)
         && data.publicContactVisible is bool
         && data.advisorContext in ['ID_HOLDER_41', 'PROGRAM_ID_42', 'ROUTINE_ONLY', 'ADMIN_ADDED']
         && isOptString(data, 'idRange', 100)
@@ -214,16 +216,40 @@ service cloud.firestore {
         && isOptString(data, 'verifiedBy', 128);
     }
 
+    // One personalized-routine course selection stored on the student profile.
+    // Only the shape is validated here; selections never grant any permission.
+    function isValidSelectedCourse(course) {
+      return course is map
+        && course.keys().hasAll(['courseId', 'courseCode', 'displayCode', 'sectionLabel'])
+        && course.keys().hasOnly(['courseId', 'courseCode', 'displayCode', 'title', 'semesterLabel', 'sectionLabel', 'isLab'])
+        && course.courseId is string && course.courseId.size() >= 1 && course.courseId.size() <= 128
+        && course.courseCode is string && course.courseCode.size() >= 2 && course.courseCode.size() <= 32
+        && course.displayCode is string && course.displayCode.size() >= 2 && course.displayCode.size() <= 32
+        && course.sectionLabel is string && course.sectionLabel.size() >= 1 && course.sectionLabel.size() <= 24
+        && isOptString(course, 'title', 200)
+        && isOptString(course, 'semesterLabel', 32)
+        && (!('isLab' in course) || course.isLab is bool);
+    }
+
+    function isValidSelectedCourses(data) {
+      return !('selectedCourses' in data)
+        || (data.selectedCourses is list
+          && data.selectedCourses.size() <= 40
+          && (data.selectedCourses.size() == 0 || isValidSelectedCourse(data.selectedCourses[0])));
+    }
+
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'isActive'])
-        && data.keys().hasOnly(['uid', 'email', 'displayName', 'studentId', 'departmentId', 'role', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'studentId', 'departmentId', 'role', 'isActive', 'profileCompleted', 'selectedCourses', 'createdAt', 'updatedAt'])
         && data.uid == userId
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 128
         && isOptString(data, 'studentId', 32)
         && isOptString(data, 'departmentId', 64)
         && data.role in ['student', 'room_manager', 'admin']
-        && data.isActive is bool;
+        && data.isActive is bool
+        && (!('profileCompleted' in data) || data.profileCompleted is bool)
+        && isValidSelectedCourses(data);
     }
 
     function isValidRoomRequest(data) {
@@ -434,7 +460,7 @@ service cloud.firestore {
             request.auth.uid == userId
             && incoming().role == existing().role
             && incoming().isActive == existing().isActive
-            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'studentId', 'departmentId', 'updatedAt'])
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'studentId', 'departmentId', 'profileCompleted', 'selectedCourses', 'updatedAt'])
           )
         );
       allow delete: if isAdmin() && isValidId(userId);

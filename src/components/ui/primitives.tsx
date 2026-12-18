@@ -8,7 +8,7 @@ import { cn } from '../../lib/utils';
 
 // Button
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 shrink-0 cursor-pointer',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 shrink-0 cursor-pointer',
   {
     variants: {
       variant: {
@@ -52,7 +52,7 @@ export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('rounded-3xl border border-slate-200/80 bg-white text-slate-900 shadow-[0_8px_30px_rgba(23,37,29,0.04)]', className)}
+      className={cn('rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-[0_1px_2px_rgba(23,32,51,0.05)]', className)}
       {...props}
     />
   ),
@@ -146,7 +146,7 @@ Label.displayName = 'Label';
 
 // Skeleton
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-md bg-slate-100', className)} {...props} />;
+  return <div aria-hidden="true" className={cn('skeleton-pulse rounded-md bg-slate-100', className)} {...props} />;
 }
 
 // Dialog
@@ -239,3 +239,29 @@ export const TabsTrigger = React.forwardRef<
 TabsTrigger.displayName = 'TabsTrigger';
 
 export const TabsContent = TabsPrimitive.Content;
+
+// Badge
+const badgeVariants = cva(
+  'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
+  {
+    variants: {
+      variant: {
+        default: 'bg-blue-50 text-blue-700',
+        secondary: 'bg-slate-100 text-slate-600',
+        success: 'bg-emerald-50 text-emerald-700',
+        warning: 'bg-amber-50 text-amber-700',
+        danger: 'bg-red-50 text-red-700',
+        outline: 'border border-slate-200 bg-white text-slate-600',
+      },
+    },
+    defaultVariants: { variant: 'default' },
+  },
+);
+
+export interface BadgeProps
+  extends React.HTMLAttributes<HTMLSpanElement>,
+    VariantProps<typeof badgeVariants> {}
+
+export function Badge({ className, variant, ...props }: BadgeProps) {
+  return <span className={cn(badgeVariants({ variant, className }))} {...props} />;
+}

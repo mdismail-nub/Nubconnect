@@ -1,19 +1,35 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { toPng } from 'html-to-image';
-import { AlertCircle, Download, Printer } from 'lucide-react';
-import { RoutineDownloadSheet } from './RoutineDownloadSheet';
+import React, { useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  ChevronRight,
+  FileDown,
+  ImageDown,
+  Printer,
+  Sparkles,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { publishedSectionLabels } from '../components/RoutineSelection';
+import { RoutineExportDialog, type ExportFormat } from '../components/RoutineExportDialog';
+import {
+  ClassCard,
+  DAY_LABELS,
+  TimetableLegend,
+  WeeklyTimetable,
+  classTimings,
+  facultyLabel,
+  todayRoutineDay,
+} from '../components/Timetable';
 import {
   filterSchedules,
   getDailyRoutineChronological,
   ROUTINE_DAYS,
-  ROUTINE_SLOTS,
-  sortSectionLabels,
 } from '../lib/routine';
+import { parseSectionLabel, semesterOrdinal } from '../lib/personalRoutine';
 import { ROUTINE_SPECIAL_NOTE } from '../data/routineSeed';
 import { submitRoutineReport } from '../services/firestoreService';
 import type { ClassSchedule, DayOfWeek } from '../types/academic';
 import {
+  Badge,
   Button,
   Card,
   CardContent,
@@ -32,15 +48,6 @@ import {
   Textarea,
 } from '../components/ui/primitives';
 
-const DAY_LABELS: Record<DayOfWeek, string> = {
-  SATURDAY: 'Saturday',
-  SUNDAY: 'Sunday',
-  MONDAY: 'Monday',
-  TUESDAY: 'Tuesday',
-  WEDNESDAY: 'Wednesday',
-  THURSDAY: 'Thursday',
-};
-
 export function ClassRoutinePage() {
   const {
     bundle,
@@ -51,18 +58,21 @@ export function ClassRoutinePage() {
     setSelectedDepartmentId,
     selectedSemesterId,
     setSelectedSemesterId,
+    selectedSectionLabel,
+    saveRoutineSelection,
     firebaseUser,
     signIn,
+    setActivePage,
   } = useApp();
 
   const [viewMode, setViewMode] = useState<'weekly' | 'daily'>('weekly');
-  const [selectedSection, setSelectedSection] = useState<string>('5B');
-  const [downloadingRoutine, setDownloadingRoutine] = useState(false);
-  const [downloadError, setDownloadError] = useState('');
-  const downloadSheetRef = useRef<HTMLDivElement>(null);
-  const [selectedDay, setSelectedDay] = useState<DayOfWeek>('SATURDAY');
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('png');
+  const [selectedDay, setSelectedDay] = useState<DayOfWeek>(
+    () => todayRoutineDay() ?? 'SATURDAY',
+  );
 
-  // Report Issue Dialog state
+  // Report Issue Dialog state (preserved)
   const [reportOpen, setReportOpen] = useState(false);
   const [reportTarget, setReportTarget] = useState<ClassSchedule | null>(null);
   const [reportCourseCode, setReportCourseCode] = useState('');
@@ -73,32 +83,26 @@ export function ClassRoutinePage() {
   const departments = bundle?.departments ?? [];
   const activeDept = departments.find((d) => d.id === selectedDepartmentId);
   const semesters = useMemo(
-    () => (bundle?.semesters ?? []).filter((s) => s.departmentId === selectedDepartmentId),
+    () =>
+      (bundle?.semesters ?? []).filter(
+        (s) => s.departmentId === selectedDepartmentId && s.isPublished,
+      ),
     [bundle, selectedDepartmentId],
   );
   const activeSemester =
-    semesters.find((s) => s.id === selectedSemesterId) ?? semesters[0];
+    semesters.find((s) => s.id === selectedSemesterId) ??
+    semesters.find((s) => s.isCurrent) ??
+    semesters[0];
 
-  const availableSections = useMemo(() => {
-    if (!bundle || !activeSemester) return [];
-    const fromSections = bundle.sections
-      .filter((sec) => sec.departmentId === selectedDepartmentId && sec.semesterId === activeSemester.id && sec.isPublished)
-      .map((sec) => sec.label);
-    if (fromSections.length > 0) return sortSectionLabels(fromSections);
+  const availableSections = useMemo(
+    () => publishedSectionLabels(bundle, selectedDepartmentId, activeSemester?.id ?? ''),
+    [bundle, selectedDepartmentId, activeSemester?.id],
+  );
 
-    const fromSchedules = Array.from(
-      new Set(
-        bundle.schedules
-          .filter((s) => s.departmentId === selectedDepartmentId && s.semesterId === activeSemester.id && s.sectionLabel)
-          .map((s) => s.sectionLabel),
-      ),
-    );
-    return sortSectionLabels(fromSchedules);
-  }, [bundle, selectedDepartmentId, activeSemester]);
-
-  const effectiveSection = availableSections.includes(selectedSection)
-    ? selectedSection
+  const effectiveSection = availableSections.includes(selectedSectionLabel)
+    ? selectedSectionLabel
     : (availableSections[0] ?? '');
+  const sectionLevel = parseSectionLabel(effectiveSection)?.semester;
 
   const filteredSchedules = useMemo(() => {
     if (!bundle || !activeSemester || !effectiveSection) return [];
@@ -113,28 +117,21 @@ export function ClassRoutinePage() {
     () => getDailyRoutineChronological(filteredSchedules, selectedDay),
     [filteredSchedules, selectedDay],
   );
+  const timings = classTimings(filteredSchedules);
+  const today = todayRoutineDay();
 
-  const handleDownloadRoutine = async () => {
-    if (!downloadSheetRef.current || !activeSemester || !effectiveSection) return;
-    setDownloadingRoutine(true);
-    setDownloadError('');
-    try {
-      const imageUrl = await toPng(downloadSheetRef.current, {
-        pixelRatio: 2,
-        backgroundColor: '#f8fcff',
-        cacheBust: true,
-        skipFonts: true,
-      });
-      const link = document.createElement('a');
-      const fileSection = effectiveSection.replace(/[^a-z0-9_-]/gi, '-');
-      link.download = `class-routine-section-${fileSection}.png`;
-      link.href = imageUrl;
-      link.click();
-    } catch {
-      setDownloadError('Unable to download the routine. Please try again.');
-    } finally {
-      setDownloadingRoutine(false);
-    }
+  const handleSectionChange = (label: string) => {
+    if (!activeSemester) return;
+    saveRoutineSelection({
+      departmentId: selectedDepartmentId,
+      semesterId: activeSemester.id,
+      sectionLabel: label,
+    });
+  };
+
+  const openExport = (format: ExportFormat) => {
+    setExportFormat(format);
+    setExportOpen(true);
   };
 
   const openReportDialog = (sched?: ClassSchedule) => {
@@ -180,22 +177,23 @@ export function ClassRoutinePage() {
 
   if (loadingBundle) {
     return (
-      <div className="space-y-6">
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <Skeleton className="h-96 w-full rounded-xl" />
+      <div className="space-y-6" aria-label="Loading class routine">
+        <Skeleton className="h-28 w-full rounded-2xl" />
+        <Skeleton className="h-16 w-full rounded-2xl" />
+        <Skeleton className="h-96 w-full rounded-2xl" />
       </div>
     );
   }
 
   if (bundleError) {
     return (
-      <Card>
+      <Card className="mx-auto max-w-2xl">
         <CardHeader>
           <CardTitle>Unable to load class routine</CardTitle>
           <CardDescription>{bundleError}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button onClick={() => void refreshBundle()}>Retry</Button>
+          <Button onClick={() => void refreshBundle()}>Try again</Button>
         </CardContent>
       </Card>
     );
@@ -203,12 +201,12 @@ export function ClassRoutinePage() {
 
   if (activeDept?.status !== 'active') {
     return (
-      <Card>
+      <Card className="mx-auto max-w-2xl">
         <CardHeader>
-          <CardTitle>Class Routine Unavailable</CardTitle>
+          <CardTitle>Class Routine Coming Soon</CardTitle>
           <CardDescription>
             {activeDept?.name ?? 'This department'} is scheduled for a future release. Only the
-            Department of CSE is active right now.
+            Department of Computer Science and Engineering is active right now.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -218,54 +216,117 @@ export function ClassRoutinePage() {
     );
   }
 
+  const sectionsByLevel = new Map<number | 'other', string[]>();
+  for (const label of availableSections) {
+    const level = parseSectionLabel(label)?.semester ?? 'other';
+    const list = sectionsByLevel.get(level) ?? [];
+    list.push(label);
+    sectionsByLevel.set(level, list);
+  }
+
   return (
     <div className="space-y-6">
-      {/* Header & Actions */}
-      <div className="page-heading flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Class Routine
-          </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
-            A clear view of your published classes, grouped by day and section. {activeDept.name}
-            {activeSemester && (
-              <>
-                {' · '}
-                <span className="font-mono tabular-nums font-medium text-slate-800">
-                  {activeSemester.name}
-                </span>
-                {' · '}
-                <span>Last updated: {activeSemester.lastUpdatedDisplay ?? 'Spring 2027'}</span>
-              </>
-            )}
-          </p>
-        </div>
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="no-print flex items-center gap-1 text-sm text-slate-500">
+        <button
+          type="button"
+          onClick={() => setActivePage('home')}
+          className="rounded px-1 py-0.5 font-medium hover:text-slate-900"
+        >
+          Home
+        </button>
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        <span aria-current="page" className="px-1 py-0.5 font-semibold text-slate-800">
+          Class Routine
+        </span>
+      </nav>
 
-        <div className="flex flex-wrap items-center gap-2 no-print">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => openReportDialog()}
-          >
-            <AlertCircle className="h-4 w-4 text-slate-600" />
-            Report Issue
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => void handleDownloadRoutine()} disabled={downloadingRoutine || !effectiveSection}>
-            <Download className="h-4 w-4 text-slate-600" />
-            {downloadingRoutine ? 'Preparing...' : 'Download Routine'}
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => window.print()}>
-            <Printer className="h-4 w-4 text-slate-600" />
-            Print Routine
-          </Button>
+      {/* Header */}
+      <div className="page-heading">
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <div className="space-y-2">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              Class Routine
+            </h1>
+            <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+              {activeDept.name}
+              {activeSemester && <> · {activeSemester.name}</>}
+              {sectionLevel && <> · {semesterOrdinal(sectionLevel)} Semester</>}
+              {effectiveSection && (
+                <>
+                  {' · '}
+                  <span className="font-semibold text-slate-900">Section {effectiveSection}</span>
+                </>
+              )}
+            </p>
+            {activeSemester?.lastUpdatedDisplay && (
+              <p className="text-xs text-slate-500">
+                Last updated: {activeSemester.lastUpdatedDisplay}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 no-print">
+            <Button
+              size="sm"
+              onClick={() => openExport('png')}
+              disabled={filteredSchedules.length === 0}
+            >
+              <ImageDown className="h-4 w-4" aria-hidden="true" />
+              Download PNG
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => openExport('pdf')}
+              disabled={filteredSchedules.length === 0}
+            >
+              <FileDown className="h-4 w-4" aria-hidden="true" />
+              Download PDF
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => window.print()}>
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              Print
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => openReportDialog()}>
+              <AlertCircle className="h-4 w-4" aria-hidden="true" />
+              Report Issue
+            </Button>
+          </div>
         </div>
-        {downloadError && <p role="alert" className="no-print text-sm text-red-700">{downloadError}</p>}
       </div>
 
-      {/* Filter & View Mode Toolbar */}
+      {/* Personalized routine banner */}
+      <section className="no-print flex flex-col gap-4 rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-700 shadow-sm">
+            <Sparkles className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="font-display text-base font-semibold text-slate-900">
+              Taking courses from different semesters?
+            </h2>
+            <p className="mt-0.5 max-w-xl text-sm leading-relaxed text-slate-600">
+              Want a personalized routine based on the courses you actually take? Sign in and
+              create your custom routine.
+            </p>
+          </div>
+        </div>
+        <Button
+          className="shrink-0"
+          onClick={() => {
+            if (firebaseUser) setActivePage('my-routine');
+            else void signIn();
+          }}
+        >
+          Create Custom Routine
+        </Button>
+      </section>
+
+      {/* Compact switcher + view toggle */}
       <Card className="no-print">
-        <CardContent className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
+        <CardContent className="flex flex-col justify-between gap-4 p-4 sm:p-5 lg:flex-row lg:items-end">
+          <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="routine-dept">Department</Label>
               <NativeSelect
@@ -274,20 +335,23 @@ export function ClassRoutinePage() {
                 onChange={(e) => setSelectedDepartmentId(e.target.value)}
               >
                 {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.code} {d.status === 'upcoming' ? '(Upcoming)' : ''}
+                  <option key={d.id} value={d.id} disabled={d.status !== 'active'}>
+                    {d.code} — {d.shortName}
+                    {d.status === 'upcoming' ? ' (Upcoming)' : ''}
                   </option>
                 ))}
               </NativeSelect>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="routine-sem">Semester</Label>
+              <Label htmlFor="routine-term">Academic Term</Label>
               <NativeSelect
-                id="routine-sem"
+                id="routine-term"
                 value={activeSemester?.id ?? ''}
                 onChange={(e) => setSelectedSemesterId(e.target.value)}
+                disabled={semesters.length === 0}
               >
+                {semesters.length === 0 && <option value="">No term published</option>}
                 {semesters.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
@@ -297,55 +361,72 @@ export function ClassRoutinePage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="routine-section">Timetable Section</Label>
+              <Label htmlFor="routine-section">Section</Label>
               <NativeSelect
                 id="routine-section"
                 value={effectiveSection}
-                onChange={(e) => setSelectedSection(e.target.value)}
+                onChange={(e) => handleSectionChange(e.target.value)}
+                disabled={availableSections.length === 0}
               >
-                {availableSections.map((sec) => (
-                  <option key={sec} value={sec}>
-                    Section {sec}
-                  </option>
-                ))}
+                {availableSections.length === 0 && <option value="">No sections published</option>}
+                {[...sectionsByLevel.entries()].map(([level, labels]) =>
+                  level === 'other' ? (
+                    labels.map((label) => (
+                      <option key={label} value={label}>
+                        Section {label}
+                      </option>
+                    ))
+                  ) : (
+                    <optgroup key={level} label={`${semesterOrdinal(level)} Semester`}>
+                      {labels.map((label) => (
+                        <option key={label} value={label}>
+                          Section {label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ),
+                )}
               </NativeSelect>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 self-start lg:self-end">
-            <button
-              type="button"
-              onClick={() => setViewMode('weekly')}
-              className={`px-3.5 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                viewMode === 'weekly'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Weekly Timetable
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('daily')}
-              className={`px-3.5 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                viewMode === 'daily'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Daily View
-            </button>
+          <div
+            className="flex items-center gap-1 self-start rounded-lg bg-slate-100 p-1 lg:self-end"
+            role="tablist"
+            aria-label="Routine view"
+          >
+            {(
+              [
+                ['weekly', 'Weekly Timetable'],
+                ['daily', 'Daily View'],
+              ] as const
+            ).map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                role="tab"
+                aria-selected={viewMode === mode}
+                onClick={() => setViewMode(mode)}
+                className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                  viewMode === mode
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </CardContent>
       </Card>
 
-      {/* Print Header */}
-      <div className="hidden print:block border-b border-slate-300 pb-3 mb-4">
+      {/* Print header */}
+      <div className="mb-4 hidden border-b border-slate-300 pb-3 print:block">
         <div className="font-display text-xl font-bold">
-          NUB Connect — Department of CSE Class Routine
+          NUB Connect — {activeDept.name} Class Routine
         </div>
         <div className="text-sm text-slate-700">
-          Semester: {activeSemester?.name} · Section: {effectiveSection}
+          {activeSemester?.name} · Section {effectiveSection}
         </div>
       </div>
 
@@ -354,7 +435,8 @@ export function ClassRoutinePage() {
           <CardHeader>
             <CardTitle>Routine Not Published</CardTitle>
             <CardDescription>
-              The routine for {activeSemester.name} is currently unpublished while administrators review updates.
+              The routine for {activeSemester.name} is currently unpublished while administrators
+              review updates.
             </CardDescription>
           </CardHeader>
         </Card>
@@ -363,170 +445,37 @@ export function ClassRoutinePage() {
           <CardHeader>
             <CardTitle>No Classes Found</CardTitle>
             <CardDescription>
-              No verified routine entries were found for Section {effectiveSection}.
+              No verified routine entries were found
+              {effectiveSection ? ` for Section ${effectiveSection}` : ''}. Try another section,
+              or check back once the routine is published.
             </CardDescription>
           </CardHeader>
         </Card>
       ) : viewMode === 'weekly' ? (
-        <>
-          {/* Desktop Weekly Grid */}
-          <div className="hidden overflow-x-auto rounded-3xl border border-slate-200/80 bg-white shadow-sm md:block">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50">
-                  <th className="py-3 px-4 text-xs font-semibold text-slate-700 w-28">Day</th>
-                  {ROUTINE_SLOTS.map((slot) => (
-                    <th
-                      key={slot.slotIndex}
-                      className="py-3 px-3 text-xs font-semibold text-slate-700 border-l border-slate-200 min-w-[170px]"
-                    >
-                      <div className="font-mono tabular-nums">{slot.timeLabel}</div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {ROUTINE_DAYS.map((day) => {
-                  const dayItems = filteredSchedules.filter((s) => s.dayOfWeek === day);
-                  return (
-                    <tr key={day} className="align-top">
-                      <th className="py-4 px-4 text-sm font-semibold text-slate-900 bg-slate-50/50">
-                        <div>{DAY_LABELS[day]}</div>
-                        {dayItems.length === 0 && (
-                          <div className="text-xs font-normal text-slate-400 mt-1">No classes</div>
-                        )}
-                      </th>
-                      {ROUTINE_SLOTS.map((slot) => {
-                        const slotMatches = dayItems.filter((s) => s.slotIndex === slot.slotIndex);
-                        return (
-                          <td
-                            key={slot.slotIndex}
-                            className="p-2.5 border-l border-slate-200 min-h-[96px]"
-                          >
-                            {slotMatches.length === 0 ? (
-                              <span className="text-xs text-slate-300">—</span>
-                            ) : (
-                              <div className="space-y-2">
-                                {slotMatches.map((item) => (
-                                  <div
-                                    key={item.id}
-                                    className={`min-h-24 rounded-xl border p-3 shadow-sm space-y-1 ${
-                                      item.isLab
-                                        ? 'border-blue-200 bg-blue-50/70'
-                                        : 'border-emerald-100 bg-emerald-50/50'
-                                    }`}
-                                  >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="font-mono text-xs font-semibold text-slate-900">
-                                        {item.courseCode}
-                                      </span>
-                                      <span
-                                        className={`text-[11px] font-medium ${
-                                          item.isLab ? 'text-blue-700' : 'text-slate-500'
-                                        }`}
-                                      >
-                                        {item.isLab ? 'Lab' : 'Lecture'}
-                                      </span>
-                                    </div>
-                                    {item.courseTitle && (
-                                      <div className="text-xs text-slate-700 leading-snug line-clamp-2">
-                                        {item.courseTitle}
-                                      </div>
-                                    )}
-                                    <div className="text-xs text-slate-600 flex flex-wrap items-center gap-1.5 pt-0.5">
-                                      <span className="font-mono font-medium text-slate-800">
-                                        Room {item.roomNumber}
-                                      </span>
-                                      {item.facultyInitials && (
-                                        <>
-                                          <span aria-hidden="true">·</span>
-                                          <span title={item.facultyName ?? 'Faculty initials'}>
-                                            {item.facultyInitials}
-                                            {item.facultyName ? ` (${item.facultyName})` : ''}
-                                          </span>
-                                        </>
-                                      )}
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Mobile Accessible Weekly Stacked Cards */}
-          <div className="md:hidden space-y-4">
-            {ROUTINE_DAYS.map((day) => {
-              const dayItems = getDailyRoutineChronological(filteredSchedules, day);
-              return (
-                <Card key={day}>
-                  <CardHeader className="py-3.5 px-4 border-b border-slate-100">
-                    <CardTitle className="text-base">{DAY_LABELS[day]}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-4">
-                    {dayItems.length === 0 ? (
-                      <p className="text-xs text-slate-500">No scheduled classes on this day.</p>
-                    ) : (
-                      <div className="space-y-2.5">
-                        {dayItems.map((item) => (
-                          <div
-                            key={item.id}
-                            className={`rounded-2xl border p-4 shadow-sm space-y-1 ${
-                              item.isLab ? 'border-blue-200 bg-blue-50/70' : 'border-emerald-100 bg-emerald-50/50'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2 text-xs">
-                              <span className="font-mono font-semibold text-slate-900">
-                                {item.courseCode} · Sec {item.sectionLabel}
-                              </span>
-                              <span className={item.isLab ? 'text-blue-700 font-medium' : 'text-slate-500'}>
-                                {item.isLab ? 'Lab Session' : 'Lecture'}
-                              </span>
-                            </div>
-                            {item.courseTitle && (
-                              <div className="text-sm font-medium text-slate-900">
-                                {item.courseTitle}
-                              </div>
-                            )}
-                            <div className="text-xs text-slate-600 font-mono tabular-nums">
-                              {item.timeLabel} · Room {item.roomNumber}
-                              {item.facultyInitials
-                                ? ` · ${item.facultyInitials}${item.facultyName ? ` (${item.facultyName})` : ''}`
-                                : ''}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        </>
+        <div className="space-y-3">
+          <WeeklyTimetable schedules={filteredSchedules} />
+          <TimetableLegend />
+          <p className="text-xs text-slate-400 md:hidden">
+            Tip: swipe the timetable sideways to see all days, or use Daily View.
+          </p>
+        </div>
       ) : (
-        /* Daily Chronological View */
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-100 p-1 w-fit no-print">
+          <div className="no-print flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-100 p-1 sm:w-fit">
             {ROUTINE_DAYS.map((day) => (
               <button
                 key={day}
                 type="button"
                 onClick={() => setSelectedDay(day)}
-                className={`px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                aria-pressed={selectedDay === day}
+                className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                   selectedDay === day
                     ? 'bg-white text-slate-900 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {DAY_LABELS[day]}
+                {day === today && <span className="ml-1.5 text-blue-700">· Today</span>}
               </button>
             ))}
           </div>
@@ -535,17 +484,18 @@ export function ClassRoutinePage() {
             <CardHeader className="border-b border-slate-100 pb-4">
               <CardTitle>
                 {DAY_LABELS[selectedDay]} — Section {effectiveSection}
+                {selectedDay === today && (
+                  <Badge variant="default" className="ml-2 align-middle">Today</Badge>
+                )}
               </CardTitle>
-              <CardDescription>
-                Chronological schedule for {activeSemester?.name}
-              </CardDescription>
+              <CardDescription>Chronological schedule for {activeSemester?.name}</CardDescription>
             </CardHeader>
             <CardContent className="pt-4">
               {dailyClasses.length === 0 ? (
-                <div className="py-8 text-center space-y-1">
-                  <div className="text-sm font-medium text-slate-900">
+                <div className="space-y-1 py-8 text-center">
+                  <p className="text-sm font-medium text-slate-900">
                     No classes scheduled on {DAY_LABELS[selectedDay]}
-                  </div>
+                  </p>
                   <p className="text-xs text-slate-500">
                     Section {effectiveSection} has no timetable entries for this day.
                   </p>
@@ -555,40 +505,16 @@ export function ClassRoutinePage() {
                   {dailyClasses.map((item) => (
                     <li
                       key={item.id}
-                      className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
                     >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="font-mono font-semibold text-blue-700">
-                            {item.courseCode}
-                          </span>
-                          <span aria-hidden="true" className="text-slate-300">·</span>
-                          <span className="text-slate-600 font-medium">
-                            {item.isLab ? 'Laboratory Session' : 'Lecture'}
-                          </span>
-                          <span aria-hidden="true" className="text-slate-300">·</span>
-                          <span className="font-mono text-slate-700">Room {item.roomNumber}</span>
-                        </div>
-                        <div className="text-base font-semibold text-slate-900">
-                          {item.courseTitle ?? item.courseCode}
-                        </div>
-                        <div className="text-xs text-slate-600">
-                          Faculty:{' '}
-                          {item.facultyInitials ? (
-                            <>
-                              <span className="font-mono font-medium text-slate-800">
-                                {item.facultyInitials}
-                              </span>
-                              {item.facultyName ? ` — ${item.facultyName}` : ' (Name unverified)'}
-                            </>
-                          ) : (
-                            'Not listed in source routine'
-                          )}
-                        </div>
+                      <div className="min-w-0 flex-1">
+                        <ClassCard entry={item} timing={timings.get(item.id) ?? null} />
+                        <p className="mt-1.5 text-xs text-slate-500">
+                          Faculty: {facultyLabel(item) ?? 'Not listed in source routine'}
+                        </p>
                       </div>
-
-                      <div className="flex items-center gap-3 shrink-0">
-                        <span className="font-mono text-sm font-medium text-slate-900 tabular-nums">
+                      <div className="flex shrink-0 items-center gap-3">
+                        <span className="text-sm font-medium tabular-nums text-slate-900">
                           {item.timeLabel}
                         </span>
                         <Button
@@ -609,31 +535,38 @@ export function ClassRoutinePage() {
         </div>
       )}
 
-      {activeSemester && (
-        <RoutineDownloadSheet
-          captureRef={downloadSheetRef}
-          section={effectiveSection}
-          schedules={filteredSchedules}
-        />
-      )}
-
-      {/* Source Footnote */}
-      <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 space-y-1">
-        <div>
+      {/* Source footnote (preserved) */}
+      <div className="space-y-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600">
+        <p>
           <span className="font-medium text-slate-900">Course Note:</span> {ROUTINE_SPECIAL_NOTE}
-        </div>
-        <div>
-          Section labels (e.g., 2A, 5B, 10H) represent timetable identifiers and are maintained independently of course-package group ranges.
-        </div>
+        </p>
+        <p>
+          Section labels (e.g., 2A, 5B, 10H) represent timetable identifiers and are maintained
+          independently of course-package group ranges.
+        </p>
       </div>
 
-      {/* Report Routine Issue Modal */}
+      <RoutineExportDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        initialFormat={exportFormat}
+        info={{
+          departmentName: activeDept.name,
+          termName: activeSemester?.name,
+          subtitle: `Section ${effectiveSection}${sectionLevel ? ` · ${semesterOrdinal(sectionLevel)} Semester` : ''}`,
+        }}
+        schedules={filteredSchedules}
+        fileBaseName={`nub-connect-routine-section-${effectiveSection.replace(/[^a-z0-9_-]/gi, '-')}`}
+      />
+
+      {/* Report Routine Issue Modal (preserved) */}
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Report Routine Discrepancy</DialogTitle>
             <DialogDescription>
-              Flag an incorrect room, time slot, faculty initial, or course code for administrator review.
+              Flag an incorrect room, time slot, faculty initial, or course code for administrator
+              review.
             </DialogDescription>
           </DialogHeader>
 
@@ -646,7 +579,7 @@ export function ClassRoutinePage() {
             </div>
           ) : (
             <form onSubmit={handleReportSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">
+              <div className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
                 <div>
                   <span className="font-medium text-slate-900">Section:</span> {effectiveSection}
                 </div>
@@ -679,6 +612,7 @@ export function ClassRoutinePage() {
 
               {reportStatus && (
                 <div
+                  role="status"
                   className={`rounded-lg border px-3 py-2 text-sm ${
                     reportStatus.type === 'ok'
                       ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
