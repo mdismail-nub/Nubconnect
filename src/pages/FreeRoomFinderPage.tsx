@@ -324,7 +324,7 @@ export function FreeRoomFinderPage() {
                   onChange={(e) => setPurpose(e.target.value)}
                 />
               </div>
-              <Button type="submit">Check Availability</Button>
+              <Button type="submit" size="lg" variant="success" className="w-full shrink-0 sm:w-auto">Check Availability</Button>
             </div>
 
             {searchValidationError && (
@@ -355,18 +355,18 @@ export function FreeRoomFinderPage() {
             <h2 className="text-lg font-semibold text-slate-900">
               Room Availability Results ({searchResults.length})
             </h2>
-            <span className="text-xs text-slate-600 tabular-nums">
+            <span className="rounded-full bg-blue-100 px-3.5 py-1.5 text-[13px] font-bold tabular-nums text-blue-800">
               {date}, {startTime} - {endTime}, {parsedParticipants} participants
             </span>
           </div>
           <div className="flex flex-wrap gap-2" aria-label="Availability summary">
-            <Badge variant="success">
+            <Badge variant="success" className="px-3.5 py-1.5 text-sm">
               {searchResults.filter((r) => r.status === 'available').length} Available
             </Badge>
-            <Badge variant="danger">
+            <Badge variant="danger" className="px-3.5 py-1.5 text-sm">
               {searchResults.filter((r) => r.status === 'occupied' || r.status === 'capacity_exceeded').length} Occupied / Full
             </Badge>
-            <Badge variant="warning">
+            <Badge variant="warning" className="px-3.5 py-1.5 text-sm">
               {searchResults.filter((r) => r.status === 'availability_not_confirmed').length} Availability Not Confirmed
             </Badge>
           </div>
@@ -386,7 +386,7 @@ export function FreeRoomFinderPage() {
                     label: 'Available',
                     icon: CheckCircle2,
                     cls: 'text-emerald-700',
-                    cardCls: 'border-emerald-200 bg-emerald-50/20',
+                    cardCls: 'border-emerald-400 bg-emerald-50/60 ring-1 ring-emerald-300',
                   },
                   occupied: {
                     label: 'Occupied',
@@ -415,7 +415,7 @@ export function FreeRoomFinderPage() {
                     <CardHeader className="pb-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <CardTitle className="text-lg">
+                          <CardTitle className="text-2xl font-extrabold tracking-tight">
                             Room {res.room.roomNumber}
                           </CardTitle>
                           <div className="text-xs text-slate-500 mt-0.5">
@@ -430,7 +430,7 @@ export function FreeRoomFinderPage() {
                                 ? 'warning'
                                 : 'danger'
                           }
-                          className="shrink-0"
+                          className="shrink-0 px-3 py-1.5 text-[13px]"
                         >
                           <StatusIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           {statusMeta.label}
@@ -465,8 +465,7 @@ export function FreeRoomFinderPage() {
 
                       {res.status === 'available' && (
                         <Button
-                          size="sm"
-                          className="w-full"
+                          className="w-full text-[15px]"
                           disabled={submittingRoomId === res.room.id}
                           onClick={() => void handleRequestRoom(res)}
                         >
@@ -495,7 +494,7 @@ export function FreeRoomFinderPage() {
               <div className="text-sm text-slate-600">
                 Sign in with Google to submit room requests and monitor approval status.
               </div>
-              <Button size="sm" onClick={() => void signIn()}>
+              <Button className="shrink-0 px-6" onClick={() => void signIn()}>
                 Sign In with Google
               </Button>
             </CardContent>
@@ -538,15 +537,15 @@ export function FreeRoomFinderPage() {
                         <div className="text-slate-500 mt-0.5">Note: {req.reviewerNotes}</div>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-xs font-semibold capitalize">
+                    <td className="py-3 px-4">
                       <span
-                        className={
+                        className={`inline-flex items-center rounded-full px-3 py-1 text-[13px] font-bold capitalize ${
                           req.status === 'approved'
-                            ? 'text-emerald-700'
+                            ? 'bg-emerald-100 text-emerald-800'
                             : req.status === 'rejected' || req.status === 'cancelled'
-                              ? 'text-red-700'
-                              : 'text-amber-700'
-                        }
+                              ? 'bg-red-100 text-red-800'
+                              : 'bg-amber-100 text-amber-800'
+                        }`}
                       >
                         {req.status === 'pending' && (
                           <Clock className="inline h-3.5 w-3.5 mr-1 -mt-0.5" aria-hidden="true" />

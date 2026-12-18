@@ -113,7 +113,7 @@ export function ExplorePage() {
                 </span>
                 <h2 className="mt-5 text-lg font-bold text-slate-900">{feature.title}</h2>
                 <p className="mt-1.5 flex-1 text-sm leading-relaxed text-slate-600">{feature.description}</p>
-                <Button variant="secondary" className="mt-5 self-start" onClick={() => openFeature(feature)}>
+                <Button className="mt-5 self-start px-6" onClick={() => openFeature(feature)}>
                   {feature.needsSignIn && !firebaseUser ? 'Sign in to create' : feature.action}
                 </Button>
               </article>

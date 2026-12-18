@@ -76,3 +76,56 @@ export function buildMonthCalendarGrid(year: number, monthIndexZeroBased: number
 export function findConflictingCalendarEvents(events: AcademicEvent[]): AcademicEvent[] {
   return events.filter((ev) => ev.hasConflict || ev.verificationStatus === 'conflict_pending');
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function isoToUtcMs(iso: string): number {
+  const [y, m, d] = iso.split('-').map(Number);
+  return Date.UTC(y, (m ?? 1) - 1, d ?? 1);
+}
+
+/** Whole days from todayIso to isoDate (negative when in the past). */
+export function daysUntil(isoDate: string, todayIso: string): number {
+  return Math.round((isoToUtcMs(isoDate) - isoToUtcMs(todayIso)) / DAY_MS);
+}
+
+export interface EventTiming {
+  label: string;
+  /** True when the date deserves emphasis (today/tomorrow/within two weeks, or closing soon). */
+  urgent: boolean;
+}
+
+/**
+ * Plain-language timing for an event, derived only from its real dates.
+ * Multi-day registration/deadline windows emphasize the closing (end) date.
+ */
+export function eventTiming(ev: AcademicEvent, todayIso: string): EventTiming | null {
+  const startIn = daysUntil(ev.startDate, todayIso);
+  const endIn = daysUntil(ev.endDate, todayIso);
+  if (endIn < 0) return null;
+  const closes = ev.category === 'deadline' || ev.category === 'registration';
+  if (startIn <= 0) {
+    // Ongoing.
+    if (endIn === 0) return { label: closes ? 'Closes today' : 'Ends today', urgent: true };
+    if (endIn === 1) return { label: closes ? 'Closes tomorrow' : 'Ends tomorrow', urgent: true };
+    if (ev.startDate !== ev.endDate) {
+      return {
+        label: closes ? `Closes in ${endIn} days` : `Ends in ${endIn} days`,
+        urgent: endIn <= 14,
+      };
+    }
+    return { label: 'Today', urgent: true };
+  }
+  if (startIn === 1) return { label: 'Tomorrow', urgent: true };
+  return { label: `In ${startIn} days`, urgent: startIn <= 14 };
+}
+
+/** Short parts for a date block, e.g. { day: '21', month: 'Dec', year: '2026' }. */
+export function dateBlockParts(iso: string): { day: string; month: string; year: string } {
+  const [y, m, d] = iso.split('-').map(Number);
+  const month = new Date(Date.UTC(y, (m ?? 1) - 1, 1)).toLocaleString('en', {
+    month: 'short',
+    timeZone: 'UTC',
+  });
+  return { day: String(d ?? ''), month, year: String(y ?? '') };
+}

@@ -171,8 +171,8 @@ export function RoutineExportDialog({
                 role="radio"
                 aria-checked={format === f}
                 onClick={() => setFormat(f)}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                  format === f ? 'bg-white text-slate-900' : 'text-slate-600 hover:text-slate-900'
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition-colors cursor-pointer ${
+                  format === f ? 'bg-blue-700 text-white shadow-md' : 'text-slate-700 hover:bg-white hover:text-slate-900'
                 }`}
               >
                 {f === 'png' ? (
@@ -184,7 +184,7 @@ export function RoutineExportDialog({
               </button>
             ))}
           </div>
-          <Button onClick={() => void handleDownload()} disabled={busy || schedules.length === 0}>
+          <Button size="lg" variant="success" className="w-full sm:w-auto" onClick={() => void handleDownload()} disabled={busy || schedules.length === 0}>
             <Download className="h-4 w-4" aria-hidden="true" />
             {busy ? 'Preparing…' : `Download ${format.toUpperCase()}`}
           </Button>

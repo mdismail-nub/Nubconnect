@@ -220,7 +220,7 @@ export function PersonalRoutinePage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
-          <Button onClick={() => void signIn()}>Sign In with Google</Button>
+          <Button size="lg" onClick={() => void signIn()}>Sign In with Google</Button>
           <Button variant="outline" onClick={() => setActivePage('routine')}>
             View Section Routine Instead
           </Button>
@@ -455,30 +455,27 @@ export function PersonalRoutinePage() {
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
-                  size="sm"
                   disabled={routineSchedules.length === 0}
                   onClick={() => {
                     setExportFormat('png');
                     setExportOpen(true);
                   }}
                 >
-                  <ImageDown className="h-4 w-4" aria-hidden="true" /> PNG
+                  <ImageDown className="h-4 w-4" aria-hidden="true" /> Download PNG
                 </Button>
                 <Button
                   variant="outline"
-                  size="sm"
                   disabled={routineSchedules.length === 0}
                   onClick={() => {
                     setExportFormat('pdf');
                     setExportOpen(true);
                   }}
                 >
-                  <FileDown className="h-4 w-4" aria-hidden="true" /> PDF
+                  <FileDown className="h-4 w-4" aria-hidden="true" /> Download PDF
                 </Button>
                 {effectiveSelections.length > 0 && (
                   <Button
-                    variant="ghost"
-                    size="sm"
+                    variant="outline"
                     onClick={() => {
                       setSelections([]);
                       setFeedback(null);
@@ -487,7 +484,7 @@ export function PersonalRoutinePage() {
                     <Trash2 className="h-4 w-4" aria-hidden="true" /> Clear
                   </Button>
                 )}
-                <Button size="sm" onClick={() => void handleSave()} disabled={saving}>
+                <Button variant="success" className="px-6" onClick={() => void handleSave()} disabled={saving}>
                   <Save className="h-4 w-4" aria-hidden="true" />
                   {saving ? 'Saving…' : 'Save My Routine'}
                 </Button>

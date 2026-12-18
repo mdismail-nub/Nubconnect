@@ -212,7 +212,7 @@ export function RoutineSelectionCard({ compact = false }: { compact?: boolean })
 
       <Button
         size="lg"
-        className="mt-6 w-full"
+        variant="success" className="mt-6 w-full text-base"
         onClick={handleContinue}
         disabled={!hasRoutine}
       >

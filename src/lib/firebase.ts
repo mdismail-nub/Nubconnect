@@ -77,3 +77,30 @@ export async function testConnection(): Promise<boolean> {
 }
 
 void testConnection();
+
+/** Map a Firebase Auth error to plain language a student can act on. */
+export function friendlyAuthError(error: unknown): string {
+  const code =
+    error && typeof error === 'object' && 'code' in error
+      ? String((error as { code?: unknown }).code ?? '')
+      : '';
+  switch (code) {
+    case 'auth/unauthorized-domain':
+      return 'Sign-in is not enabled for this website address yet. Please try again later, or contact the admin if it keeps happening.';
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'The Google sign-in window was closed before finishing. Tap Continue with Google and complete the sign-in.';
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the Google sign-in window. Allow popups for this site, then try again.';
+    case 'auth/network-request-failed':
+      return 'Network problem during sign-in. Check your internet connection and try again.';
+    case 'auth/too-many-requests':
+      return 'Too many sign-in attempts. Please wait a few minutes and try again.';
+    case 'auth/user-disabled':
+      return 'This account has been disabled. Please contact the admin.';
+    case 'auth/operation-not-allowed':
+      return 'Google sign-in is currently unavailable. Please try again later.';
+    default:
+      return 'Sign-in failed. Please try again.';
+  }
+}

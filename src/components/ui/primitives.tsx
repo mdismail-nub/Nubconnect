@@ -8,20 +8,21 @@ import { cn } from '../../lib/utils';
 
 // Button
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all duration-200 hover:shadow-md active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 shrink-0 cursor-pointer',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-bold tracking-[0.01em] transition-all duration-200 hover:shadow-lg active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 shrink-0 cursor-pointer',
   {
     variants: {
       variant: {
-        default: 'bg-blue-700 text-white hover:bg-blue-800',
-        secondary: 'bg-slate-100 text-slate-900 hover:bg-slate-200',
-        outline: 'border border-slate-200 bg-white text-slate-900 hover:bg-slate-50',
-        ghost: 'text-slate-700 hover:bg-slate-100 hover:text-slate-900',
+        default: 'bg-blue-700 text-white shadow-md shadow-blue-700/25 hover:bg-blue-800',
+        success: 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25 hover:bg-emerald-700',
+        secondary: 'bg-blue-50 text-blue-800 ring-1 ring-inset ring-blue-200 hover:bg-blue-100',
+        outline: 'border-2 border-slate-300 bg-white text-slate-900 hover:border-blue-700 hover:bg-blue-50 hover:text-blue-800',
+        ghost: 'text-blue-800 underline-offset-4 hover:bg-blue-50 hover:underline',
         destructive: 'bg-red-700 text-white hover:bg-red-800',
       },
       size: {
-        default: 'h-11 px-5 py-2',
-        sm: 'h-9 px-4 text-xs',
-        lg: 'h-12 px-7 text-base',
+        default: 'h-11 px-6 py-2',
+        sm: 'h-10 px-4 text-sm',
+        lg: 'h-[52px] px-8 text-base',
         icon: 'h-11 w-11',
       },
     },
@@ -171,9 +172,9 @@ export const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Close dialog"
-        className="absolute right-4 top-4 rounded-full p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+        className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
       >
-        <X className="h-4 w-4" />
+        <X className="h-5 w-5" />
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPrimitive.Portal>
@@ -230,7 +231,7 @@ export const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      'inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm cursor-pointer',
+      'inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 data-[state=active]:bg-blue-700 data-[state=active]:text-white data-[state=active]:shadow-md cursor-pointer',
       className,
     )}
     {...props}
@@ -242,15 +243,15 @@ export const TabsContent = TabsPrimitive.Content;
 
 // Badge
 const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
+  'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap',
   {
     variants: {
       variant: {
-        default: 'bg-blue-50 text-blue-700',
+        default: 'bg-blue-100 text-blue-800',
         secondary: 'bg-slate-100 text-slate-600',
-        success: 'bg-emerald-50 text-emerald-700',
-        warning: 'bg-amber-50 text-amber-700',
-        danger: 'bg-red-50 text-red-700',
+        success: 'bg-emerald-100 text-emerald-800',
+        warning: 'bg-amber-100 text-amber-800',
+        danger: 'bg-red-100 text-red-800',
         outline: 'border border-slate-200 bg-white text-slate-600',
       },
     },

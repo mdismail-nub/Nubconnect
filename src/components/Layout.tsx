@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { Menu, ShieldCheck, User, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AlertCircle, CalendarRange, DoorOpen, Loader2, Menu, ShieldCheck, User, X } from 'lucide-react';
 import { useApp, type ActivePage } from '../context/AppContext';
 import { updateOwnProfile } from '../services/firestoreService';
-import { Brand, Wordmark } from './Brand';
+import { Brand, BrandMark, Wordmark } from './Brand';
 import {
   Button,
   Dialog,
@@ -38,6 +38,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     signIn,
     signOutUser,
     authError,
+    authSigningIn,
   } = useApp();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -46,6 +47,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [studentIdDraft, setStudentIdDraft] = useState('');
   const [profileFeedback, setProfileFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
+
+  // Sign-in can be triggered from many pages; always show its error in the dialog.
+  useEffect(() => {
+    if (authError && !firebaseUser) setProfileOpen(true);
+  }, [authError, firebaseUser]);
 
   const departments = bundle?.departments ?? [];
   const isPrivileged = userProfile?.role === 'admin' || userProfile?.role === 'room_manager';
@@ -144,7 +150,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2 shrink-0">
             {isPrivileged && (
               <Button
-                variant={activePage === 'admin' ? 'default' : 'outline'}
+                variant={activePage === 'admin' ? 'default' : 'secondary'}
                 size="sm"
                 className="hidden lg:inline-flex"
                 onClick={() => handleNavigate('admin')}
@@ -167,9 +173,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </Button>
             ) : (
               <Button
-                size="sm"
                 onClick={() => setProfileOpen(true)}
-                className="hidden sm:inline-flex"
+                className="hidden h-11 px-6 sm:inline-flex"
               >
                 Sign In
               </Button>
@@ -242,7 +247,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <span>{userProfile?.displayName || firebaseUser.email}</span>
                 </Button>
               ) : (
-                <Button className="w-full" onClick={() => setProfileOpen(true)}>
+                <Button size="lg" className="w-full" onClick={() => setProfileOpen(true)}>
                   Sign In with Google
                 </Button>
               )}
@@ -286,115 +291,162 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Auth & Profile Modal */}
       <Dialog open={profileOpen} onOpenChange={setProfileOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <Wordmark className="mb-2 text-xl" />
-            <DialogTitle>
-              {firebaseUser ? 'Account & Profile' : 'Sign in to NUB Connect'}
-            </DialogTitle>
-            <DialogDescription>
-              {firebaseUser
-                ? 'Manage your student profile details and access your university permissions.'
-                : 'Sign in with Google to submit room booking requests, track approvals, or report routine issues.'}
-            </DialogDescription>
-          </DialogHeader>
-
-          {authError && (
-            <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-              {authError}
-            </div>
-          )}
-
+        <DialogContent className="max-w-md p-6 sm:p-8">
           {!firebaseUser ? (
-            <div className="space-y-4">
-              <p className="text-sm text-slate-600">
-                Public academic schedules, faculty directory, and the academic calendar remain accessible without signing in.
-              </p>
-              <Button
-                className="w-full"
-                onClick={async () => {
-                  await signIn();
-                }}
-              >
-                Continue with Google
-              </Button>
-            </div>
-          ) : (
-            <form onSubmit={handleSaveProfile} className="space-y-4">
-              <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-600 space-y-1">
-                <div>
-                  <span className="font-medium text-slate-900">Email:</span> {firebaseUser.email}
-                </div>
-                <div>
-                  <span className="font-medium text-slate-900">Role:</span>{' '}
-                  <span className="font-mono uppercase">{userProfile?.role ?? 'student'}</span>
-                </div>
-              </div>
+            <div className="flex flex-col items-center text-center">
+              <BrandMark className="h-14 w-14" />
+              <Wordmark className="mt-3 text-2xl" />
+              <DialogTitle className="mt-4 text-2xl font-extrabold tracking-tight">
+                Sign in to NUB Connect
+              </DialogTitle>
+              <DialogDescription className="mt-2 max-w-sm text-[15px] leading-relaxed">
+                One Google account for your personalized routine, room booking requests, and
+                routine issue reports.
+              </DialogDescription>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="profile-display-name">Full Name</Label>
-                <Input
-                  id="profile-display-name"
-                  value={displayNameDraft}
-                  onChange={(e) => setDisplayNameDraft(e.target.value)}
-                  required
-                />
-              </div>
+              <ul className="mt-5 grid w-full grid-cols-1 gap-2 text-left text-sm font-medium text-slate-700">
+                <li className="flex items-center gap-2.5 rounded-2xl bg-blue-50 px-4 py-2.5">
+                  <CalendarRange className="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
+                  Build and save your personalized routine
+                </li>
+                <li className="flex items-center gap-2.5 rounded-2xl bg-emerald-50 px-4 py-2.5">
+                  <DoorOpen className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                  Request free rooms and track approvals
+                </li>
+              </ul>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="profile-student-id">University ID (Optional)</Label>
-                <Input
-                  id="profile-student-id"
-                  placeholder="e.g. 41250102674 or 42250202473"
-                  value={studentIdDraft}
-                  onChange={(e) => setStudentIdDraft(e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="profile-dept">Department</Label>
-                <NativeSelect
-                  id="profile-dept"
-                  value={selectedDepartmentId}
-                  onChange={(e) => setSelectedDepartmentId(e.target.value)}
-                >
-                  {departments
-                    .filter((d) => d.status === 'active')
-                    .map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.code} — {d.name}
-                      </option>
-                    ))}
-                </NativeSelect>
-              </div>
-
-              {profileFeedback && (
+              {authError && (
                 <div
-                  className={`rounded-2xl border px-3 py-2 text-sm ${
-                    profileFeedback.type === 'ok'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                      : 'border-red-200 bg-red-50 text-red-700'
-                  }`}
+                  role="alert"
+                  className="mt-5 flex w-full items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-left text-sm font-medium leading-relaxed text-red-800"
                 >
-                  {profileFeedback.text}
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span>{authError}</span>
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={async () => {
-                    await signOutUser();
-                    setProfileOpen(false);
-                  }}
+              <button
+                type="button"
+                disabled={authSigningIn}
+                onClick={() => void signIn()}
+                className="mt-6 inline-flex h-14 w-full items-center justify-center gap-3 rounded-full border-2 border-slate-300 bg-white px-6 text-base font-bold text-slate-900 shadow-md transition hover:border-blue-700 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 active:scale-[.98] disabled:cursor-wait disabled:opacity-70"
+              >
+                {authSigningIn ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin text-blue-700" aria-hidden="true" />
+                    Signing in…
+                  </>
+                ) : (
+                  <>
+                    <svg aria-hidden="true" className="h-5 w-5 shrink-0" viewBox="0 0 24 24">
+                      <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.1 3.7-8.8z" />
+                      <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5l-3.9 3C3.3 21.3 7.3 24 12 24z" />
+                      <path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4l-3.9-3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.9-3z" />
+                      <path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l3.9 3c.9-2.8 3.6-4.9 6.8-4.9z" />
+                    </svg>
+                    Continue with Google
+                  </>
+                )}
+              </button>
+              <p className="mt-4 text-xs leading-relaxed text-slate-500">
+                Routines, faculty, and the academic calendar are open to everyone, no sign-in
+                needed.
+              </p>
+            </div>
+          ) : (
+            <>
+              <DialogHeader>
+                <div className="flex items-center gap-3 pr-8">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-700 text-lg font-extrabold text-white"
+                  >
+                    {(userProfile?.displayName || firebaseUser.displayName || firebaseUser.email || 'S')
+                      .charAt(0)
+                      .toUpperCase()}
+                  </span>
+                  <div className="min-w-0">
+                    <DialogTitle className="truncate text-xl font-extrabold tracking-tight">
+                      {userProfile?.displayName || firebaseUser.displayName || 'Your account'}
+                    </DialogTitle>
+                    <DialogDescription className="truncate">{firebaseUser.email}</DialogDescription>
+                  </div>
+                </div>
+              </DialogHeader>
+
+              {authError && (
+                <div
+                  role="alert"
+                  className="mb-4 flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
                 >
-                  Sign Out
-                </Button>
-                <div className="flex items-center gap-2">
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span>{authError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSaveProfile} className="space-y-4">
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="font-medium text-slate-500">Role</span>
+                  <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-blue-800">
+                    {(userProfile?.role ?? 'student').replace('_', ' ')}
+                  </span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="profile-display-name">Full Name</Label>
+                  <Input
+                    id="profile-display-name"
+                    value={displayNameDraft}
+                    onChange={(e) => setDisplayNameDraft(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="profile-student-id">University ID (Optional)</Label>
+                  <Input
+                    id="profile-student-id"
+                    placeholder="e.g. 41250102674 or 42250202473"
+                    value={studentIdDraft}
+                    onChange={(e) => setStudentIdDraft(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="profile-dept">Department</Label>
+                  <NativeSelect
+                    id="profile-dept"
+                    value={selectedDepartmentId}
+                    onChange={(e) => setSelectedDepartmentId(e.target.value)}
+                  >
+                    {departments
+                      .filter((d) => d.status === 'active')
+                      .map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.code} — {d.name}
+                        </option>
+                      ))}
+                  </NativeSelect>
+                </div>
+
+                {profileFeedback && (
+                  <div
+                    role="status"
+                    className={`rounded-2xl border px-4 py-3 text-sm font-medium ${
+                      profileFeedback.type === 'ok'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                        : 'border-red-200 bg-red-50 text-red-800'
+                    }`}
+                  >
+                    {profileFeedback.text}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-2 pt-1">
                   <Button
                     type="button"
                     variant="secondary"
+                    className="flex-1"
                     onClick={() => {
                       setProfileOpen(false);
                       handleNavigate('my-routine');
@@ -406,20 +458,32 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <Button
                       type="button"
                       variant="secondary"
+                      className="flex-1"
                       onClick={() => {
                         setProfileOpen(false);
                         handleNavigate('admin');
                       }}
                     >
-                      Open Admin Console
+                      Admin Console
                     </Button>
                   )}
-                  <Button type="submit" disabled={savingProfile}>
-                    {savingProfile ? 'Saving...' : 'Save Profile'}
-                  </Button>
                 </div>
-              </div>
-            </form>
+                <Button type="submit" size="lg" className="w-full" disabled={savingProfile}>
+                  {savingProfile ? 'Saving…' : 'Save Profile'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full border-red-200 text-red-700 hover:border-red-400 hover:bg-red-50 hover:text-red-800"
+                  onClick={async () => {
+                    await signOutUser();
+                    setProfileOpen(false);
+                  }}
+                >
+                  Sign Out
+                </Button>
+              </form>
+            </>
           )}
         </DialogContent>
       </Dialog>

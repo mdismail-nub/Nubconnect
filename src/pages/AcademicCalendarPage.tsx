@@ -10,6 +10,8 @@ import {
   getUpcomingEvents,
 } from '../lib/calendar';
 import type { AcademicEvent, EventCategory } from '../types/academic';
+import { EventDateBlock, EventTimingBadge } from '../components/EventDate';
+import { eventTiming } from '../lib/calendar';
 import {
   Button,
   Card,
@@ -235,26 +237,44 @@ export function AcademicCalendarPage() {
             </CardContent>
           </Card>
         ) : (
-          <ul className="divide-y divide-slate-200 border-y border-slate-200">
-            {upcomingEvents.map((ev) => (
-              <li key={ev.id}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedEvent(ev)}
-                  className="flex w-full flex-col gap-1 py-3 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:flex-row sm:items-baseline sm:gap-4"
-                >
-                  <span className="w-36 shrink-0 text-xs font-medium tabular-nums text-slate-600">
-                    {ev.dateDisplay}
-                  </span>
-                  <span className="min-w-0 flex-1 text-sm font-semibold text-slate-900">
-                    {ev.title}
-                  </span>
-                  <Badge variant={CATEGORY_STYLES[ev.category].badge}>
-                    {EVENT_CATEGORY_LABELS[ev.category]}
-                  </Badge>
-                </button>
-              </li>
-            ))}
+          <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            {upcomingEvents.map((ev, index) => {
+              const urgent = eventTiming(ev, todayIso)?.urgent;
+              return (
+                <li key={ev.id}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedEvent(ev)}
+                    className={`flex w-full items-center gap-4 rounded-3xl border p-4 text-left shadow-soft transition hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
+                      urgent
+                        ? 'border-amber-300 bg-amber-50'
+                        : 'border-slate-200 bg-white hover:border-blue-300'
+                    }`}
+                  >
+                    <EventDateBlock event={ev} />
+                    <span className="min-w-0 flex-1">
+                      {index === 0 && (
+                        <span className="mb-1 block text-[11px] font-extrabold uppercase tracking-widest text-amber-700">
+                          Next up
+                        </span>
+                      )}
+                      <span className="block text-base font-bold leading-snug text-slate-900">
+                        {ev.title}
+                      </span>
+                      <span className="mt-1 block text-sm font-semibold text-slate-700">
+                        {ev.dateDisplay}
+                      </span>
+                      <span className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <Badge variant={CATEGORY_STYLES[ev.category].badge}>
+                          {EVENT_CATEGORY_LABELS[ev.category]}
+                        </Badge>
+                        <EventTimingBadge event={ev} todayIso={todayIso} />
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
@@ -290,10 +310,10 @@ export function AcademicCalendarPage() {
                 key={cat.id}
                 type="button"
                 onClick={() => setCategoryFilter(cat.id)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3.5 py-2 rounded-full text-[13px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   categoryFilter === cat.id
-                    ? 'bg-white text-slate-900'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-blue-700 text-white shadow-md'
+                    : 'text-slate-700 hover:bg-white hover:text-slate-900'
                 }`}
               >
                 {cat.label}
@@ -421,15 +441,16 @@ export function AcademicCalendarPage() {
                       onClick={() => setSelectedEvent(ev)}
                       className="w-full text-left group space-y-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded-md p-1 -m-1"
                     >
-                      <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-full bg-blue-700 px-3 py-1 text-[13px] font-bold tabular-nums text-white">
+                          {ev.dateDisplay}
+                        </span>
                         <Badge variant={CATEGORY_STYLES[ev.category].badge}>
                           {EVENT_CATEGORY_LABELS[ev.category]}
                         </Badge>
-                        <span className="tabular-nums text-slate-700 font-medium">
-                          {ev.dateDisplay}
-                        </span>
+                        <EventTimingBadge event={ev} todayIso={todayIso} />
                       </div>
-                      <div className="text-sm font-medium text-slate-900 group-hover:text-blue-700 transition-colors">
+                      <div className="text-[15px] font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
                         {ev.title}
                       </div>
                     </button>
@@ -452,20 +473,24 @@ export function AcademicCalendarPage() {
           {selectedEvent && (
             <>
               <DialogHeader>
-                <DialogTitle>{selectedEvent.title}</DialogTitle>
-                <DialogDescription>
-                  {EVENT_CATEGORY_LABELS[selectedEvent.category]}, {selectedEvent.dateDisplay}
-                </DialogDescription>
+                <DialogTitle className="text-xl font-extrabold tracking-tight">
+                  {selectedEvent.title}
+                </DialogTitle>
+                <DialogDescription>{EVENT_CATEGORY_LABELS[selectedEvent.category]}</DialogDescription>
               </DialogHeader>
               <div className="space-y-3 text-sm">
-                <div className="rounded-2xl border border-slate-100 bg-slate-50 p-3.5 space-y-1.5 text-xs">
-                  <div>
-                    <span className="text-slate-500">Start Date:</span>{' '}
-                    <span className="font-mono text-slate-900">{selectedEvent.startDate}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">End Date:</span>{' '}
-                    <span className="font-mono text-slate-900">{selectedEvent.endDate}</span>
+                <div className="flex items-center gap-4 rounded-3xl border border-amber-200 bg-amber-50 p-4">
+                  <EventDateBlock event={selectedEvent} />
+                  <div className="min-w-0">
+                    <div className="text-lg font-extrabold leading-snug text-slate-900">
+                      {selectedEvent.dateDisplay}
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <Badge variant={CATEGORY_STYLES[selectedEvent.category].badge}>
+                        {EVENT_CATEGORY_LABELS[selectedEvent.category]}
+                      </Badge>
+                      <EventTimingBadge event={selectedEvent} todayIso={todayIso} />
+                    </div>
                   </div>
                 </div>
                 {selectedEvent.description && (
