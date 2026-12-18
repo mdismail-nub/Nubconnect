@@ -157,6 +157,7 @@ export function AcademicCalendarPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
+          <p className="eyebrow">Dates and milestones</p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             Academic Calendar
           </h1>
@@ -339,7 +340,7 @@ export function AcademicCalendarPage() {
             ) : (
               <ul className="divide-y divide-slate-100 max-h-[540px] overflow-y-auto pr-1">
                 {verifiedEvents.map((ev) => (
-                  <li key={ev.id} className="py-3">
+                  <li key={ev.id} className="py-4">
                     <button
                       type="button"
                       onClick={() => setSelectedEvent(ev)}

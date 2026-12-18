@@ -221,6 +221,7 @@ export function FreeRoomFinderPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-1">
+        <p className="eyebrow">Space for focused work</p>
         <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
           Free Room Finder
         </h1>
@@ -391,7 +392,7 @@ export function FreeRoomFinderPage() {
                 const StatusIcon = statusMeta.icon;
 
                 return (
-                  <Card key={res.room.id} className={`flex flex-col justify-between ${statusMeta.cardCls}`}>
+                  <Card key={res.room.id} className={`flex flex-col justify-between rounded-3xl shadow-sm transition-shadow hover:shadow-md ${statusMeta.cardCls}`}>
                     <CardHeader className="pb-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
