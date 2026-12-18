@@ -4,7 +4,6 @@ import { useApp } from '../context/AppContext';
 import { filterFacultyDirectory, toPublicSafeFaculty } from '../lib/faculty';
 import type { FacultyPublic } from '../types/academic';
 import {
-  Badge,
   Button,
   Card,
   CardContent,
@@ -23,8 +22,8 @@ import {
 } from '../components/ui/primitives';
 
 const CONTEXT_LABELS: Record<FacultyPublic['advisorContext'], string> = {
-  ID_HOLDER_41: 'Advisor · ID Holder-41',
-  PROGRAM_ID_42: 'Advisor · Program ID 42',
+  ID_HOLDER_41: 'Advisor (ID Holder-41)',
+  PROGRAM_ID_42: 'Advisor (Program ID 42)',
   ROUTINE_ONLY: 'Class Routine Faculty',
   ADMIN_ADDED: 'Department Faculty',
 };
@@ -79,41 +78,41 @@ function FacultyCard({
   const phone = fac.publicContactVisible ? fac.publicPhone : undefined;
 
   return (
-    <article className="module-card flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white">
-      {/* Soft gradient header with overlapping circular photo (reference-inspired) */}
-      <div className="faculty-card-header relative h-24 shrink-0" aria-hidden="true" />
+    <article className="flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white">
+      {/* Solid navy band with overlapping circular photo */}
+      <div className="faculty-card-header relative h-14 shrink-0" aria-hidden="true" />
       <div className="relative flex flex-1 flex-col px-5 pb-5">
-        <div className="-mt-10 mb-3 flex items-end justify-between gap-3">
+        <div className="-mt-8 mb-3 flex items-end justify-between gap-3">
           {fac.photoUrl ? (
             <img
               src={fac.photoUrl}
               alt={`Photo of ${fac.fullName}`}
-              className="h-20 w-20 rounded-full border-4 border-white object-cover shadow-sm"
+              className="h-16 w-16 rounded-full border-4 border-white object-cover"
               loading="lazy"
             />
           ) : (
             <span
               aria-hidden="true"
-              className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-blue-700 font-display text-xl font-bold text-white shadow-sm"
+              className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-blue-700 text-lg font-semibold text-white"
             >
               {initialsAvatar(fac)}
             </span>
           )}
-          <Badge variant="secondary" className="mb-1 shrink-0">
+          <span className="mb-1 shrink-0 font-mono text-xs font-semibold text-slate-500">
             {fac.initials}
-          </Badge>
+          </span>
         </div>
 
-        <h3 className="font-display text-lg font-bold leading-snug text-slate-900">
+        <h3 className="text-base font-semibold leading-snug text-slate-900">
           {fac.fullName}
         </h3>
         <p className="mt-1 text-sm text-slate-600">
           {fac.designation ?? <span className="text-slate-400">Designation — Coming Soon</span>}
         </p>
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          <Badge variant="default">{CONTEXT_LABELS[fac.advisorContext]}</Badge>
-          {fac.idRange && <Badge variant="outline">Advising IDs {fac.idRange}</Badge>}
-        </div>
+        <p className="mt-1.5 text-xs text-slate-500">
+          {CONTEXT_LABELS[fac.advisorContext]}
+          {fac.idRange ? `, advising IDs ${fac.idRange}` : ''}
+        </p>
 
         <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
           <ContactRow icon={Building2} label="Department" value={departmentName} />
@@ -130,7 +129,7 @@ function FacultyCard({
           {phone ? (
             <a
               href={`tel:${phone.replace(/[^+\d]/g, '')}`}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-md bg-blue-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
               aria-label={`Call ${fac.fullName}`}
             >
               <Phone className="h-4 w-4" aria-hidden="true" /> Call
@@ -139,7 +138,7 @@ function FacultyCard({
             <span
               aria-disabled="true"
               title="Public phone number not authorized yet"
-              className="inline-flex h-10 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-slate-100 px-4 text-sm font-semibold text-slate-400"
+              className="inline-flex h-10 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-md bg-slate-100 px-4 text-sm font-semibold text-slate-400"
             >
               <Phone className="h-4 w-4" aria-hidden="true" /> Call
             </span>
@@ -147,7 +146,7 @@ function FacultyCard({
           {email ? (
             <a
               href={`mailto:${email}`}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
               aria-label={`Email ${fac.fullName}`}
             >
               <Mail className="h-4 w-4" aria-hidden="true" /> Email
@@ -156,7 +155,7 @@ function FacultyCard({
             <span
               aria-disabled="true"
               title="Public email not authorized yet"
-              className="inline-flex h-10 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-400"
+              className="inline-flex h-10 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-400"
             >
               <Mail className="h-4 w-4" aria-hidden="true" /> Email
             </span>
@@ -213,10 +212,10 @@ export function FacultyPage() {
   if (loadingBundle) {
     return (
       <div className="space-y-6" aria-label="Loading faculty directory">
-        <Skeleton className="h-28 w-full rounded-2xl" />
+        <Skeleton className="h-28 w-full rounded-lg" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-80 w-full rounded-3xl" />
+            <Skeleton key={i} className="h-80 w-full rounded-lg" />
           ))}
         </div>
       </div>
@@ -263,8 +262,7 @@ export function FacultyPage() {
   return (
     <div className="space-y-6">
       <div className="page-heading">
-        <p className="eyebrow">Northern University Bangladesh</p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
           Faculty Directory
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -377,12 +375,12 @@ export function FacultyPage() {
               <DialogHeader>
                 <DialogTitle>{selectedFaculty.fullName}</DialogTitle>
                 <DialogDescription>
-                  {selectedFaculty.initials} · {CONTEXT_LABELS[selectedFaculty.advisorContext]}
+                  {selectedFaculty.initials}, {CONTEXT_LABELS[selectedFaculty.advisorContext]}
                 </DialogDescription>
               </DialogHeader>
 
               <div className="space-y-4 text-sm">
-                <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50 p-4">
                   <ContactRow icon={Building2} label="Department" value={activeDept.name} />
                   <div className="text-sm">
                     <span className="text-slate-500">Designation: </span>
@@ -426,7 +424,7 @@ export function FacultyPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <h4 className="font-display text-sm font-semibold text-slate-900">
+                  <h4 className="text-sm font-semibold text-slate-900">
                     Published Timetable Slots ({facultyCourses.length})
                   </h4>
                   {facultyCourses.length === 0 ? (
@@ -435,7 +433,7 @@ export function FacultyPage() {
                       {selectedFaculty.initials}.
                     </p>
                   ) : (
-                    <ul className="max-h-56 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200">
+                    <ul className="max-h-56 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200">
                       {facultyCourses.map((c) => (
                         <li
                           key={c.id}
@@ -448,7 +446,7 @@ export function FacultyPage() {
                             <span className="text-slate-600">Sec {c.sectionLabel}</span>
                           </span>
                           <span className="tabular-nums text-slate-600">
-                            {c.dayOfWeek.slice(0, 3)} · {c.timeLabel} · Room {c.roomNumber}
+                            {c.dayOfWeek.slice(0, 3)}, {c.timeLabel}, Room {c.roomNumber}
                           </span>
                         </li>
                       ))}

@@ -145,7 +145,7 @@ export function RoutineExportDialog({
                 role="radio"
                 aria-checked={selected}
                 onClick={() => setTheme(item.id)}
-                className={`rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                className={`rounded-lg border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                   selected
                     ? 'border-blue-700 bg-blue-50'
                     : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
@@ -164,12 +164,12 @@ export function RoutineExportDialog({
         </div>
 
         <div className="mt-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <p className="mb-2 text-sm font-semibold text-slate-800">
             Preview — {EXPORT_THEMES.find((t) => t.id === theme)?.name}
           </p>
           <div
             ref={previewWrapRef}
-            className="relative overflow-hidden rounded-xl border border-slate-200 bg-white"
+            className="relative overflow-hidden rounded-lg border border-slate-200 bg-white"
             style={{ height: previewHeight }}
             aria-hidden="true"
           >
@@ -213,7 +213,7 @@ export function RoutineExportDialog({
                 aria-checked={format === f}
                 onClick={() => setFormat(f)}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                  format === f ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  format === f ? 'bg-white text-slate-900' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {f === 'png' ? (

@@ -1,16 +1,15 @@
 import {
-  ArrowRight,
   BookOpen,
   CalendarDays,
   DoorOpen,
   ShoppingBag,
-  Sparkles,
+  CalendarRange,
   Users,
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
 import { useApp, type ActivePage } from '../context/AppContext';
-import { Badge, Button } from '../components/ui/primitives';
+import { Badge } from '../components/ui/primitives';
 
 interface Feature {
   id: ActivePage;
@@ -34,7 +33,7 @@ const FEATURES: Feature[] = [
     title: 'Personalized Routine',
     description: 'Create a timetable based on the courses you actually take.',
     action: 'Create my routine',
-    icon: Sparkles,
+    icon: CalendarRange,
     needsSignIn: true,
   },
   {
@@ -73,7 +72,7 @@ const FUTURE_FEATURES: Array<{ title: string; description: string; icon: LucideI
   },
   {
     title: 'Student Services',
-    description: 'Everyday student services, simplified.',
+    description: 'Administrative and everyday services for students.',
     icon: Wrench,
   },
 ];
@@ -93,81 +92,69 @@ export function ExplorePage() {
   return (
     <div className="space-y-10">
       <div className="page-heading">
-        <p className="eyebrow">Northern University Bangladesh</p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
           Explore NUB Connect
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-          Everything a student needs for the academic day — routines, faculty, rooms, and dates —
-          in one place.
+          The services below cover the information students ask for most often: class schedules,
+          faculty contacts, available rooms, and academic dates.
         </p>
       </div>
 
       <section aria-label="Available features">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="divide-y divide-slate-200 border-y border-slate-200">
           {FEATURES.map((feature) => {
             const Icon = feature.icon;
             return (
-              <article
-                key={feature.id}
-                className="module-card flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6"
-              >
-                <div>
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <h2 className="mt-4 font-display text-lg font-semibold text-slate-900">
-                    {feature.title}
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                    {feature.description}
-                  </p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="mt-5 self-start px-0 text-blue-700 hover:bg-transparent hover:text-blue-800"
+              <li key={feature.id}>
+                <button
+                  type="button"
                   onClick={() => openFeature(feature)}
+                  className="flex w-full items-center gap-4 py-4 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >
-                  {feature.needsSignIn && !firebaseUser ? 'Sign in to create' : feature.action}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Button>
-              </article>
+                  <Icon className="h-5 w-5 shrink-0 text-blue-700" aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-slate-900">
+                      {feature.title}
+                    </span>
+                    <span className="mt-0.5 block text-sm leading-relaxed text-slate-600">
+                      {feature.description}
+                    </span>
+                  </span>
+                  <span className="hidden shrink-0 text-sm font-medium text-blue-700 sm:block">
+                    {feature.needsSignIn && !firebaseUser ? 'Sign in to create' : feature.action}
+                  </span>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </section>
 
       <section aria-label="Coming soon">
-        <h2 className="font-display text-xl font-bold text-slate-900">Coming Soon</h2>
+        <h2 className="text-xl font-semibold tracking-tight text-slate-900">Coming Soon</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Planned for future releases — not available yet.
+          These features are planned for future releases and are not available yet.
         </p>
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-3 divide-y divide-slate-200 border-y border-slate-200">
           {FUTURE_FEATURES.map((feature) => {
             const Icon = feature.icon;
             return (
-              <article
-                key={feature.title}
-                aria-disabled="true"
-                className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-slate-400">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+              <li key={feature.title} className="flex items-center gap-4 py-4" aria-disabled="true">
+                <Icon className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700">
+                    {feature.title}
+                    <Badge variant="warning">Coming Soon</Badge>
                   </span>
-                  <Badge variant="warning">Coming Soon</Badge>
-                </div>
-                <h3 className="mt-4 font-display text-lg font-semibold text-slate-700">
-                  {feature.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
-                  {feature.description}
-                </p>
-              </article>
+                  <span className="mt-0.5 block text-sm leading-relaxed text-slate-500">
+                    {feature.description}
+                  </span>
+                </span>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </section>
     </div>
   );

@@ -89,8 +89,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-shell min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* 3-Zone Top Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md no-print">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-[4.5rem] flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white no-print">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
@@ -109,7 +109,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 className="fill-white"
               />
             </svg>
-            <span className="font-display text-lg font-bold tracking-tight text-slate-900">
+            <span className="text-lg font-semibold tracking-tight text-slate-900">
               NUB Connect
             </span>
           </button>
@@ -127,7 +127,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => handleNavigate(item.id)}
                   aria-current={isCurrent ? 'page' : undefined}
-                  className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
+                  className={`whitespace-nowrap shrink-0 rounded-md px-3 py-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
                     isCurrent
                       ? 'bg-blue-50 text-blue-800 font-semibold'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -179,7 +179,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="xl:hidden inline-flex items-center justify-center h-10 w-10 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+              className="xl:hidden inline-flex items-center justify-center h-10 w-10 rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -197,7 +197,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     key={item.id}
                     type="button"
                     onClick={() => handleNavigate(item.id)}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium ${
+                    className={`w-full text-left px-3 py-2.5 rounded-md text-sm font-medium ${
                       isCurrent
                         ? 'bg-blue-50 text-blue-700 font-semibold'
                         : 'text-slate-700 hover:bg-slate-50'
@@ -211,7 +211,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => handleNavigate('my-routine')}
-                  className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium ${
+                  className={`w-full text-left px-3 py-2.5 rounded-md text-sm font-medium ${
                     activePage === 'my-routine'
                       ? 'bg-blue-50 text-blue-700 font-semibold'
                       : 'text-slate-700 hover:bg-slate-50'
@@ -224,7 +224,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => handleNavigate('admin')}
-                  className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium ${
+                  className={`w-full text-left px-3 py-2.5 rounded-md text-sm font-medium ${
                     activePage === 'admin'
                       ? 'bg-blue-50 text-blue-700 font-semibold'
                       : 'text-slate-700 hover:bg-slate-50'
@@ -256,17 +256,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </main>
 
       {/* Institutional Footer */}
-      <footer className="mt-6 border-t border-slate-200/80 bg-white no-print">
+      <footer className="mt-6 border-t border-slate-200 bg-white no-print">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1">
-            <div className="font-display text-sm font-bold text-slate-900">
-              NUB Connect · Northern University Bangladesh
+            <div className="text-sm font-bold text-slate-900">
+              NUB Connect, Northern University Bangladesh
             </div>
             <p className="text-xs text-slate-600">
-              Your University, One Platform. Initial release for the Department of Computer Science and Engineering (CSE).
+              Class routines, faculty contacts, free rooms, and academic dates for Northern University Bangladesh students. The initial release covers the Department of Computer Science and Engineering (CSE).
             </p>
             <p className="text-xs text-slate-500">
-              Coming soon: Student Marketplace · Study Resources · Student Services
+              Coming soon: Student Marketplace, Study Resources, and Student Services.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600">

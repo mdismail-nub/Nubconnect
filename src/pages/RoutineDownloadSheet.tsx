@@ -38,7 +38,7 @@ const DAY_SHORT: Record<DayOfWeek, string> = {
   THURSDAY: 'Thursday',
 };
 
-const FONT = "'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif";
+const FONT = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
 const NAVY = '#243B70';
 const SECONDARY = '#5276B9';
 const INK = '#172033';
@@ -81,12 +81,12 @@ function Header({ info, theme }: { info: RoutineExportInfo; theme: ExportTheme }
             <div style={{ fontSize: 13, color: MUTED }}>Northern University Bangladesh</div>
           </div>
         </div>
-        <h1 style={{ margin: '26px 0 6px', fontSize: 40, fontWeight: 800, color: INK, letterSpacing: -0.5 }}>
+        <h1 style={{ margin: '26px 0 6px', fontSize: 32, fontWeight: 700, color: INK, letterSpacing: -0.5 }}>
           Class Routine
         </h1>
         <p style={{ margin: 0, fontSize: 17, color: MUTED }}>
           {info.subtitle}
-          {info.termName ? ` · ${info.termName}` : ''} · {info.departmentName}
+          {info.termName ? `, ${info.termName}` : ''}, {info.departmentName}
         </p>
       </div>
     );
@@ -105,8 +105,8 @@ function Header({ info, theme }: { info: RoutineExportInfo; theme: ExportTheme }
             Class Routine — {info.subtitle}
           </div>
           <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>
-            Northern University Bangladesh · {info.departmentName}
-            {info.termName ? ` · ${info.termName}` : ''}
+            Northern University Bangladesh, {info.departmentName}
+            {info.termName ? `, ${info.termName}` : ''}
           </div>
         </div>
         <div style={{ fontSize: 13, fontWeight: 700, color: SECONDARY }}>NUB Connect</div>
@@ -119,12 +119,12 @@ function Header({ info, theme }: { info: RoutineExportInfo; theme: ExportTheme }
       <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 3, color: SECONDARY }}>
         NORTHERN UNIVERSITY BANGLADESH
       </div>
-      <h1 style={{ margin: '8px 0 4px', fontSize: 36, fontWeight: 800, color: NAVY }}>
+      <h1 style={{ margin: '8px 0 4px', fontSize: 30, fontWeight: 700, color: NAVY }}>
         Class Routine
       </h1>
       <p style={{ margin: 0, fontSize: 16, color: INK }}>
         {info.departmentName}
-        {info.termName ? ` · ${info.termName}` : ''}
+        {info.termName ? `, ${info.termName}` : ''}
       </p>
       <div
         style={{
@@ -152,7 +152,7 @@ function Footer({ theme, generatedDate }: { theme: ExportTheme; generatedDate: s
         color: MUTED,
       }}
     >
-      <span>Generated with NUB Connect · nubconnect.vercel.app</span>
+      <span>Generated with NUB Connect (nubconnect.vercel.app)</span>
       <span>Generated on {generatedDate}</span>
     </div>
   );
@@ -174,7 +174,7 @@ function EntryBlock({
         {entry.isLab && <span style={{ color: SECONDARY, fontWeight: 700 }}> (Lab)</span>}
         <div style={{ fontSize: 11.5, color: MUTED }}>
           Room {entry.roomNumber}
-          {showSection ? ` · Sec ${entry.sectionLabel}` : ''} · {facultyText(entry)}
+          {showSection ? `, Sec ${entry.sectionLabel}` : ''}, {facultyText(entry)}
         </div>
       </div>
     );
@@ -210,7 +210,7 @@ function EntryBlock({
         )}
         <div style={{ fontSize: 12, color: MUTED, marginTop: 6, lineHeight: 1.4 }}>
           Room {entry.roomNumber}
-          {showSection ? ` · Section ${entry.sectionLabel}` : ''}
+          {showSection ? `, Section ${entry.sectionLabel}` : ''}
           <br />
           {facultyText(entry)}
         </div>
@@ -222,14 +222,14 @@ function EntryBlock({
     <div style={{ lineHeight: 1.4 }}>
       <div style={{ fontWeight: 800, fontSize: 14.5, color: NAVY }}>
         {entry.courseCode}
-        {entry.isLab && <span style={{ color: SECONDARY, fontWeight: 700 }}> · Lab</span>}
+        {entry.isLab && <span style={{ color: SECONDARY, fontWeight: 700 }}>, Lab</span>}
       </div>
       {entry.courseTitle && (
         <div style={{ fontSize: 12.5, color: INK, marginTop: 2 }}>{entry.courseTitle}</div>
       )}
       <div style={{ fontSize: 12, color: MUTED, marginTop: 3 }}>
         Room {entry.roomNumber}
-        {showSection ? ` · Section ${entry.sectionLabel}` : ''} · {facultyText(entry)}
+        {showSection ? `, Section ${entry.sectionLabel}` : ''}, {facultyText(entry)}
       </div>
     </div>
   );

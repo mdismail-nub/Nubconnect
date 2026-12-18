@@ -5,7 +5,7 @@ import {
   FileDown,
   ImageDown,
   Printer,
-  Sparkles,
+  CalendarRange,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { publishedSectionLabels } from '../components/RoutineSelection';
@@ -178,9 +178,9 @@ export function ClassRoutinePage() {
   if (loadingBundle) {
     return (
       <div className="space-y-6" aria-label="Loading class routine">
-        <Skeleton className="h-28 w-full rounded-2xl" />
-        <Skeleton className="h-16 w-full rounded-2xl" />
-        <Skeleton className="h-96 w-full rounded-2xl" />
+        <Skeleton className="h-28 w-full rounded-lg" />
+        <Skeleton className="h-16 w-full rounded-lg" />
+        <Skeleton className="h-96 w-full rounded-lg" />
       </div>
     );
   }
@@ -245,16 +245,16 @@ export function ClassRoutinePage() {
       <div className="page-heading">
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div className="space-y-2">
-            <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
               Class Routine
             </h1>
             <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
               {activeDept.name}
-              {activeSemester && <> · {activeSemester.name}</>}
-              {sectionLevel && <> · {semesterOrdinal(sectionLevel)} Semester</>}
+              {activeSemester && <>, {activeSemester.name}</>}
+              {sectionLevel && <>, {semesterOrdinal(sectionLevel)} Semester</>}
               {effectiveSection && (
                 <>
-                  {' · '}
+                  {', '}
                   <span className="font-semibold text-slate-900">Section {effectiveSection}</span>
                 </>
               )}
@@ -297,13 +297,11 @@ export function ClassRoutinePage() {
       </div>
 
       {/* Personalized routine banner */}
-      <section className="no-print flex flex-col gap-4 rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <section className="no-print flex flex-col gap-4 rounded-lg border border-blue-200 bg-blue-50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-700 shadow-sm">
-            <Sparkles className="h-5 w-5" aria-hidden="true" />
-          </span>
+          <CalendarRange className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" aria-hidden="true" />
           <div>
-            <h2 className="font-display text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900">
               Taking courses from different semesters?
             </h2>
             <p className="mt-0.5 max-w-xl text-sm leading-relaxed text-slate-600">
@@ -409,7 +407,7 @@ export function ClassRoutinePage() {
                 onClick={() => setViewMode(mode)}
                 className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   viewMode === mode
-                    ? 'bg-white text-slate-900 shadow-sm'
+                    ? 'bg-white text-slate-900'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -422,11 +420,11 @@ export function ClassRoutinePage() {
 
       {/* Print header */}
       <div className="mb-4 hidden border-b border-slate-300 pb-3 print:block">
-        <div className="font-display text-xl font-bold">
+        <div className="text-xl font-bold">
           NUB Connect — {activeDept.name} Class Routine
         </div>
         <div className="text-sm text-slate-700">
-          {activeSemester?.name} · Section {effectiveSection}
+          {activeSemester?.name}, Section {effectiveSection}
         </div>
       </div>
 
@@ -470,12 +468,12 @@ export function ClassRoutinePage() {
                 aria-pressed={selectedDay === day}
                 className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                   selectedDay === day
-                    ? 'bg-white text-slate-900 shadow-sm'
+                    ? 'bg-white text-slate-900'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {DAY_LABELS[day]}
-                {day === today && <span className="ml-1.5 text-blue-700">· Today</span>}
+                {day === today && <span className="ml-1.5 text-blue-700">(Today)</span>}
               </button>
             ))}
           </div>
@@ -536,7 +534,7 @@ export function ClassRoutinePage() {
       )}
 
       {/* Source footnote (preserved) */}
-      <div className="space-y-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600">
+      <div className="space-y-1 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600">
         <p>
           <span className="font-medium text-slate-900">Course Note:</span> {ROUTINE_SPECIAL_NOTE}
         </p>
@@ -553,7 +551,7 @@ export function ClassRoutinePage() {
         info={{
           departmentName: activeDept.name,
           termName: activeSemester?.name,
-          subtitle: `Section ${effectiveSection}${sectionLevel ? ` · ${semesterOrdinal(sectionLevel)} Semester` : ''}`,
+          subtitle: `Section ${effectiveSection}${sectionLevel ? `, ${semesterOrdinal(sectionLevel)} Semester` : ''}`,
         }}
         schedules={filteredSchedules}
         fileBaseName={`nub-connect-routine-section-${effectiveSection.replace(/[^a-z0-9_-]/gi, '-')}`}

@@ -10,7 +10,7 @@
  */
 @theme inline {
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-serif: 'Inter', system-ui, sans-serif;
   --font-mono: 'Inter', system-ui, -apple-system, sans-serif;
   --color-background: #f7f8fc;
   --color-foreground: #172033;
@@ -86,7 +86,6 @@
 @layer base {
   :root {
     color-scheme: light;
-    --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
     --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --app-bg: #f7f8fc;
     --app-surface: #ffffff;
@@ -102,7 +101,7 @@
 
   html {
     background: var(--app-bg);
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
   }
 
   body {
@@ -114,9 +113,8 @@
     font-size: 16px;
   }
 
-  h1, h2, h3, h4, .font-display {
-    font-family: var(--font-display);
-    letter-spacing: -0.01em;
+  h1, h2, h3, h4 {
+    letter-spacing: -0.015em;
   }
 
   code, pre, .font-mono {
@@ -140,36 +138,17 @@
 
 .tabular-nums { font-variant-numeric: tabular-nums; }
 
-.eyebrow {
-  color: var(--app-secondary);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
+/* Page headers sit in the open layout: title, supporting text, one divider. */
 .page-heading {
-  border: 1px solid var(--app-border);
-  border-radius: 1rem;
-  background: var(--app-surface);
-  padding: 1.5rem;
-}
-@media (min-width: 640px) {
-  .page-heading { padding: 2rem 2.25rem; }
+  border-bottom: 1px solid var(--app-border);
+  padding-bottom: 1.25rem;
 }
 
-.module-card { box-shadow: 0 1px 2px rgb(23 32 51 / 4%); }
 .tint-blue { background-color: #eef2f9; }
-.tint-lilac { background-color: #f1f0fa; }
-.tint-mint { background-color: #e9f5ef; }
-.tint-sand { background-color: #fbf4e6; }
 
-/* Faculty card header — soft gradient adapted from the supplied reference */
+/* Faculty card header: solid navy band, photo overlaps it. */
 .faculty-card-header {
-  background:
-    radial-gradient(120% 160% at 78% 0%, rgb(249 178 92 / 55%) 0%, rgb(249 178 92 / 0%) 55%),
-    linear-gradient(115deg, #b9cbe6 0%, #d9c7dd 45%, #f2c9b8 75%, #f6d9a8 100%);
+  background: var(--app-primary);
 }
 
 .skeleton-pulse { animation: skeleton-pulse 1.6s ease-in-out infinite; }
