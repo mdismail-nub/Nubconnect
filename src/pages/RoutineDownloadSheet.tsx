@@ -1,35 +1,27 @@
 import type { CSSProperties, RefObject } from 'react';
-import { ROUTINE_DAYS, ROUTINE_SLOTS } from '../lib/routine';
 import type { ClassSchedule, DayOfWeek } from '../types/academic';
-
-export type ExportTheme = 'classic' | 'modern' | 'compact';
-
-export const EXPORT_THEMES: Array<{ id: ExportTheme; name: string; description: string }> = [
-  {
-    id: 'classic',
-    name: 'Classic University',
-    description: 'Clean institutional timetable with navy headings.',
-  },
-  {
-    id: 'modern',
-    name: 'Modern Minimal',
-    description: 'Rounded class cards, soft blue, generous whitespace.',
-  },
-  {
-    id: 'compact',
-    name: 'Compact Schedule',
-    description: 'Space-efficient grid for mobile sharing and printing.',
-  },
-];
 
 export interface RoutineExportInfo {
   departmentName: string;
   termName?: string;
   subtitle: string;
+  /** Text for the header pill, e.g. "Section 5A" or the student's name. */
+  pillLabel?: string;
   showSection?: boolean;
 }
 
-const DAY_SHORT: Record<DayOfWeek, string> = {
+export const ROUTINE_SHEET_WIDTH = 1080;
+
+const ALL_DAYS: DayOfWeek[] = [
+  'SATURDAY',
+  'SUNDAY',
+  'MONDAY',
+  'TUESDAY',
+  'WEDNESDAY',
+  'THURSDAY',
+];
+
+const DAY_NAME: Record<DayOfWeek, string> = {
   SATURDAY: 'Saturday',
   SUNDAY: 'Sunday',
   MONDAY: 'Monday',
@@ -39,324 +31,293 @@ const DAY_SHORT: Record<DayOfWeek, string> = {
 };
 
 const FONT = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
-const NAVY = '#243B70';
-const SECONDARY = '#5276B9';
-const INK = '#172033';
-const MUTED = '#687386';
-const BORDER = '#E7EAF0';
+const NAVY = '#0b3b8c';
+const MUTED_BLUE = '#5b7ca8';
+const BG = '#f4f9ff';
+const HEADER_BAR = '#dceeff';
+const DAY_CELL = '#e3f1ff';
+const BORDER = '#d7e7f8';
+const HAIRLINE = '#e6f0fb';
+
+const COURSE_COLORS = ['#c7e3ff', '#c9ecd9', '#ddd0f7', '#fde0bd', '#f9cdd3', '#c2e8e4'];
+
+function courseColor(courseCode: string): string {
+  let hash = 0;
+  for (let i = 0; i < courseCode.length; i += 1) {
+    hash = (hash * 31 + courseCode.charCodeAt(i)) >>> 0;
+  }
+  return COURSE_COLORS[hash % COURSE_COLORS.length];
+}
+
+function formatTime(hhmm: string): { label: string; meridiem: string } {
+  const [hRaw, mRaw] = hhmm.split(':');
+  const h = Number(hRaw);
+  const meridiem = h >= 12 ? 'PM' : 'AM';
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return { label: `${hour12}:${mRaw}`, meridiem };
+}
+
+/** "9:30 – 10:50 AM" when both ends share a meridiem, else "11:00 AM – 12:20 PM". */
+function timeRange(entry: ClassSchedule): string {
+  const start = formatTime(entry.startTime);
+  const end = formatTime(entry.endTime);
+  if (start.meridiem === end.meridiem) {
+    return `${start.label} – ${end.label} ${end.meridiem}`;
+  }
+  return `${start.label} ${start.meridiem} – ${end.label} ${end.meridiem}`;
+}
 
 function facultyText(entry: ClassSchedule): string {
-  if (entry.facultyName && entry.facultyInitials) return `${entry.facultyName} (${entry.facultyInitials})`;
-  return entry.facultyName ?? entry.facultyInitials ?? 'Faculty not listed';
+  return entry.facultyInitials ?? entry.facultyName ?? '—';
 }
 
-function cellEntries(schedules: ClassSchedule[], day: DayOfWeek, slotIndex: number) {
-  return schedules.filter((s) => s.dayOfWeek === day && s.slotIndex === slotIndex);
+function joinDayNames(days: DayOfWeek[]): string {
+  const names = days.map((d) => DAY_NAME[d]);
+  if (names.length <= 1) return names.join('');
+  if (names.length === 2) return `${names[0]} & ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}`;
 }
 
-function usedSlots(schedules: ClassSchedule[]) {
-  return ROUTINE_SLOTS.filter(
-    (slot) => schedules.some((s) => s.slotIndex === slot.slotIndex) || slot.slotIndex <= 5,
-  );
-}
+const COLUMNS = '210px 252px 216px 128px 1fr';
 
-function Header({ info, theme }: { info: RoutineExportInfo; theme: ExportTheme }) {
-  if (theme === 'modern') {
-    return (
-      <div style={{ marginBottom: 28 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div
-            style={{
-              width: 44, height: 44, borderRadius: 12, background: NAVY, color: '#fff',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontWeight: 800, fontSize: 22,
-            }}
-          >
-            N
-          </div>
-          <div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: NAVY, letterSpacing: 0.4 }}>
-              NUB CONNECT
-            </div>
-            <div style={{ fontSize: 13, color: MUTED }}>Northern University Bangladesh</div>
-          </div>
-        </div>
-        <h1 style={{ margin: '26px 0 6px', fontSize: 32, fontWeight: 700, color: INK, letterSpacing: -0.5 }}>
-          Class Routine
-        </h1>
-        <p style={{ margin: 0, fontSize: 17, color: MUTED }}>
-          {info.subtitle}
-          {info.termName ? `, ${info.termName}` : ''}, {info.departmentName}
-        </p>
-      </div>
-    );
-  }
-
-  if (theme === 'compact') {
-    return (
-      <div
-        style={{
-          display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end',
-          borderBottom: `2px solid ${NAVY}`, paddingBottom: 10, marginBottom: 14,
-        }}
-      >
-        <div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: NAVY }}>
-            Class Routine — {info.subtitle}
-          </div>
-          <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>
-            Northern University Bangladesh, {info.departmentName}
-            {info.termName ? `, ${info.termName}` : ''}
-          </div>
-        </div>
-        <div style={{ fontSize: 13, fontWeight: 700, color: SECONDARY }}>NUB Connect</div>
-      </div>
-    );
-  }
-
-  return (
-    <div style={{ textAlign: 'center', marginBottom: 24 }}>
-      <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: 3, color: SECONDARY }}>
-        NORTHERN UNIVERSITY BANGLADESH
-      </div>
-      <h1 style={{ margin: '8px 0 4px', fontSize: 30, fontWeight: 700, color: NAVY }}>
-        Class Routine
-      </h1>
-      <p style={{ margin: 0, fontSize: 16, color: INK }}>
-        {info.departmentName}
-        {info.termName ? `, ${info.termName}` : ''}
-      </p>
-      <div
-        style={{
-          display: 'inline-block', marginTop: 12, padding: '6px 18px', borderRadius: 999,
-          background: '#EEF2F9', color: NAVY, fontSize: 15, fontWeight: 700,
-        }}
-      >
-        {info.subtitle}
-      </div>
-      <div style={{ marginTop: 16, height: 3, background: NAVY, borderRadius: 2 }} />
-    </div>
-  );
-}
-
-function Footer({ theme, generatedDate }: { theme: ExportTheme; generatedDate: string }) {
-  return (
-    <div
-      style={{
-        marginTop: theme === 'compact' ? 12 : 22,
-        paddingTop: 12,
-        borderTop: `1px solid ${BORDER}`,
-        display: 'flex',
-        justifyContent: 'space-between',
-        fontSize: 12.5,
-        color: MUTED,
-      }}
-    >
-      <span>Generated with NUB Connect (nubconnect.vercel.app)</span>
-      <span>Generated on {generatedDate}</span>
-    </div>
-  );
-}
-
-function EntryBlock({
-  entry,
-  theme,
-  showSection,
-}: {
-  entry: ClassSchedule;
-  theme: ExportTheme;
-  showSection?: boolean;
-}) {
-  if (theme === 'compact') {
-    return (
-      <div style={{ lineHeight: 1.35 }}>
-        <span style={{ fontWeight: 700, color: INK }}>{entry.courseCode}</span>
-        {entry.isLab && <span style={{ color: SECONDARY, fontWeight: 700 }}> (Lab)</span>}
-        <div style={{ fontSize: 11.5, color: MUTED }}>
-          Room {entry.roomNumber}
-          {showSection ? `, Sec ${entry.sectionLabel}` : ''}, {facultyText(entry)}
-        </div>
-      </div>
-    );
-  }
-
-  if (theme === 'modern') {
-    return (
-      <div
-        style={{
-          background: entry.isLab ? '#EEF2F9' : '#F7F8FC',
-          border: `1px solid ${entry.isLab ? '#B9CBE6' : BORDER}`,
-          borderRadius: 14,
-          padding: '10px 12px',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>
-          <span style={{ fontWeight: 800, fontSize: 15, color: INK }}>{entry.courseCode}</span>
-          {entry.isLab && (
-            <span
-              style={{
-                fontSize: 10.5, fontWeight: 700, color: NAVY, background: '#DCE6F4',
-                borderRadius: 999, padding: '2px 8px', whiteSpace: 'nowrap',
-              }}
-            >
-              LAB
-            </span>
-          )}
-        </div>
-        {entry.courseTitle && (
-          <div style={{ fontSize: 12.5, color: '#38445C', marginTop: 3, lineHeight: 1.35 }}>
-            {entry.courseTitle}
-          </div>
-        )}
-        <div style={{ fontSize: 12, color: MUTED, marginTop: 6, lineHeight: 1.4 }}>
-          Room {entry.roomNumber}
-          {showSection ? `, Section ${entry.sectionLabel}` : ''}
-          <br />
-          {facultyText(entry)}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div style={{ lineHeight: 1.4 }}>
-      <div style={{ fontWeight: 800, fontSize: 14.5, color: NAVY }}>
-        {entry.courseCode}
-        {entry.isLab && <span style={{ color: SECONDARY, fontWeight: 700 }}>, Lab</span>}
-      </div>
-      {entry.courseTitle && (
-        <div style={{ fontSize: 12.5, color: INK, marginTop: 2 }}>{entry.courseTitle}</div>
-      )}
-      <div style={{ fontSize: 12, color: MUTED, marginTop: 3 }}>
-        Room {entry.roomNumber}
-        {showSection ? `, Section ${entry.sectionLabel}` : ''}, {facultyText(entry)}
-      </div>
-    </div>
-  );
-}
-
-const THEME_LAYOUT: Record<ExportTheme, { width: number; padding: number; cellPadding: number }> = {
-  classic: { width: 1400, padding: 48, cellPadding: 12 },
-  modern: { width: 1400, padding: 56, cellPadding: 8 },
-  compact: { width: 1280, padding: 36, cellPadding: 8 },
+const rowGrid: CSSProperties = {
+  display: 'grid',
+  gridTemplateColumns: COLUMNS,
+  alignItems: 'center',
 };
 
+function CalendarIcon({ check = false, size = 64 }: { check?: boolean; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#1663c7"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="5" width="18" height="16" rx="2.5" />
+      <path d="M3 10h18" />
+      <path d="M8 3v4M16 3v4" />
+      {check && (
+        <>
+          <circle cx="17.5" cy="17.5" r="4" fill={BG} />
+          <path d="m15.8 17.5 1.2 1.2 2.2-2.4" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 /**
- * A designed timetable document for PNG/PDF export — never a page screenshot.
- * Inline styles only, so html-to-image renders it faithfully.
+ * The single routine download template (md's reference design): light blue
+ * sheet, calendar header with section pill, day blocks with pastel course
+ * pills, and a "no classes" footer for empty days. Inline styles only, so
+ * html-to-image renders it faithfully at a fixed design width.
  */
 export function RoutineDownloadSheet({
   captureRef,
-  theme,
   info,
   schedules,
   generatedDate,
 }: {
   captureRef?: RefObject<HTMLDivElement | null>;
-  theme: ExportTheme;
   info: RoutineExportInfo;
   schedules: ClassSchedule[];
   generatedDate: string;
 }) {
-  const layout = THEME_LAYOUT[theme];
-  const slots = usedSlots(schedules);
-
-  const thBase: CSSProperties = {
-    textAlign: 'left',
-    fontWeight: 700,
-    color: theme === 'classic' ? '#FFFFFF' : NAVY,
-    background: theme === 'classic' ? NAVY : theme === 'modern' ? 'transparent' : '#EEF2F9',
-    border: theme === 'modern' ? 'none' : `1px solid ${theme === 'classic' ? NAVY : BORDER}`,
-    padding: theme === 'compact' ? '8px 10px' : '12px 14px',
-    fontSize: theme === 'compact' ? 13 : 15,
-  };
-  const tdBase: CSSProperties = {
-    verticalAlign: 'top',
-    border: theme === 'modern' ? 'none' : `1px solid ${BORDER}`,
-    padding: layout.cellPadding,
-    background: '#FFFFFF',
-  };
+  const byDay = ALL_DAYS.map((day) => ({
+    day,
+    entries: schedules
+      .filter((s) => s.dayOfWeek === day)
+      .sort((a, b) => a.startTime.localeCompare(b.startTime) || a.slotIndex - b.slotIndex),
+  }));
+  const classDays = byDay.filter((d) => d.entries.length > 0);
+  const emptyDays = byDay.filter((d) => d.entries.length === 0).map((d) => d.day);
+  const pill = info.pillLabel ?? info.subtitle;
 
   return (
     <div
       ref={captureRef}
       style={{
-        width: layout.width,
-        padding: layout.padding,
-        background: '#FFFFFF',
-        color: INK,
+        width: ROUTINE_SHEET_WIDTH,
+        padding: '52px 48px 44px',
+        background: BG,
+        color: NAVY,
         fontFamily: FONT,
         boxSizing: 'border-box',
+        position: 'relative',
+        overflow: 'hidden',
       }}
     >
-      <Header info={info} theme={theme} />
-      <table
+      {/* Pale curved corner accents */}
+      <div
+        aria-hidden="true"
         style={{
-          width: '100%',
-          borderCollapse: theme === 'modern' ? 'separate' : 'collapse',
-          borderSpacing: theme === 'modern' ? 8 : 0,
-          tableLayout: 'fixed',
+          position: 'absolute', top: -110, left: -110, width: 220, height: 220,
+          borderRadius: '50%', background: '#dceeff',
         }}
-      >
-        <colgroup>
-          <col style={{ width: theme === 'compact' ? 128 : 150 }} />
-          {ROUTINE_DAYS.map((day) => (
-            <col key={day} />
-          ))}
-        </colgroup>
-        <thead>
-          <tr>
-            <th style={thBase}>Time</th>
-            {ROUTINE_DAYS.map((day) => (
-              <th key={day} style={thBase}>
-                {DAY_SHORT[day]}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {slots.map((slot) => (
-            <tr key={slot.slotIndex}>
-              <th
-                style={{
-                  ...tdBase,
-                  background: theme === 'modern' ? 'transparent' : '#F7F8FC',
-                  fontSize: theme === 'compact' ? 12 : 13.5,
-                  fontWeight: 700,
-                  color: '#38445C',
-                  lineHeight: 1.4,
-                  textAlign: 'left',
-                  whiteSpace: 'pre-line',
-                }}
-              >
-                {slot.timeLabel.replace(' - ', '\n– ')}
-              </th>
-              {ROUTINE_DAYS.map((day) => {
-                const matches = cellEntries(schedules, day, slot.slotIndex);
-                return (
-                  <td key={day} style={tdBase}>
-                    {matches.length === 0 ? (
-                      <span style={{ color: '#C3CAD8', fontSize: 14 }}>—</span>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        {matches.map((entry) => (
-                          <EntryBlock
-                            key={entry.id}
-                            entry={entry}
-                            theme={theme}
-                            showSection={info.showSection}
-                          />
-                        ))}
-                      </div>
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute', bottom: -120, right: -120, width: 240, height: 240,
+          borderRadius: '50%', background: '#dceeff',
+        }}
+      />
+
+      <div style={{ position: 'relative' }}>
+        {/* Header */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 28, marginBottom: 36 }}>
+          <CalendarIcon />
+          <div style={{ width: 1, alignSelf: 'stretch', background: '#bcd6f5' }} />
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 54, fontWeight: 800, letterSpacing: -1, lineHeight: 1.05 }}>
+              Class Routine
+            </div>
+            <div style={{ fontSize: 25, color: MUTED_BLUE, marginTop: 6 }}>
+              Northern University Bangladesh
+            </div>
+          </div>
+          <div
+            style={{
+              background: '#c7e3ff', color: NAVY, fontSize: 27, fontWeight: 800,
+              borderRadius: 999, padding: '14px 30px', whiteSpace: 'nowrap',
+            }}
+          >
+            {pill}
+          </div>
+        </div>
+
+        {/* Column header bar */}
+        <div
+          style={{
+            ...rowGrid,
+            background: HEADER_BAR,
+            borderRadius: 16,
+            padding: '18px 0',
+            fontSize: 24,
+            fontWeight: 800,
+            marginBottom: 14,
+          }}
+        >
+          <span style={{ paddingLeft: 28 }}>Day</span>
+          <span>Time</span>
+          <span>Course</span>
+          <span>Room</span>
+          <span>Faculty</span>
+        </div>
+
+        {/* Day blocks */}
+        {classDays.map(({ day, entries }) => (
+          <div
+            key={day}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '210px 1fr',
+              border: `1.5px solid ${BORDER}`,
+              borderRadius: 18,
+              overflow: 'hidden',
+              marginBottom: 14,
+              background: '#ffffff',
+            }}
+          >
+            <div
+              style={{
+                background: DAY_CELL,
+                display: 'flex',
+                alignItems: 'center',
+                padding: '0 28px',
+                fontSize: 31,
+                fontWeight: 800,
+              }}
+            >
+              {DAY_NAME[day]}
+            </div>
+            <div>
+              {entries.map((entry, index) => (
+                <div
+                  key={entry.id}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '252px 216px 128px 1fr',
+                    alignItems: 'center',
+                    padding: '20px 0',
+                    borderTop: index === 0 ? 'none' : `1.5px solid ${HAIRLINE}`,
+                    fontSize: 23,
+                    fontWeight: 500,
+                  }}
+                >
+                  <span style={{ paddingLeft: 28, whiteSpace: 'nowrap' }}>{timeRange(entry)}</span>
+                  <span>
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        background: courseColor(entry.courseCode),
+                        color: NAVY,
+                        fontWeight: 800,
+                        fontSize: 22,
+                        borderRadius: 12,
+                        padding: '7px 20px',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {entry.courseCode}
+                      {entry.isLab ? ' Lab' : ''}
+                    </span>
+                  </span>
+                  <span>
+                    {entry.roomNumber}
+                    {info.showSection && (
+                      <span style={{ display: 'block', fontSize: 17, color: MUTED_BLUE }}>
+                        Sec {entry.sectionLabel}
+                      </span>
                     )}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <Footer theme={theme} generatedDate={generatedDate} />
+                  </span>
+                  <span style={{ fontWeight: 600 }}>{facultyText(entry)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        {/* No-classes footer */}
+        {emptyDays.length > 0 && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 26,
+              background: HEADER_BAR,
+              borderRadius: 18,
+              padding: '24px 32px',
+              marginTop: 4,
+            }}
+          >
+            <CalendarIcon check size={52} />
+            <div style={{ width: 1, alignSelf: 'stretch', background: '#bcd6f5' }} />
+            <div>
+              <div style={{ fontSize: 27, fontWeight: 800 }}>{joinDayNames(emptyDays)}</div>
+              <div style={{ fontSize: 21, color: MUTED_BLUE, marginTop: 3 }}>No classes.</div>
+            </div>
+          </div>
+        )}
+
+        <div
+          style={{
+            marginTop: 26,
+            textAlign: 'center',
+            fontSize: 16,
+            color: MUTED_BLUE,
+          }}
+        >
+          {info.departmentName}
+          {info.termName ? ` · ${info.termName}` : ''} · Generated {generatedDate} · nubhelp.vercel.app
+        </div>
+      </div>
     </div>
   );
 }

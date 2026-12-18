@@ -1,9 +1,9 @@
 /**
  * Minimal dependency-free PDF writer that embeds a rendered timetable image
- * on a single landscape A4 page. The image must be JPEG bytes (DCTDecode).
+ * on a single portrait A4 page. The image must be JPEG bytes (DCTDecode).
  */
 
-const A4_LANDSCAPE = { width: 842, height: 595 }; // points
+const A4_PORTRAIT = { width: 595, height: 842 }; // points
 
 export function buildImagePdf(
   jpegBytes: Uint8Array,
@@ -12,13 +12,13 @@ export function buildImagePdf(
   title: string,
 ): Uint8Array {
   const margin = 24;
-  const availW = A4_LANDSCAPE.width - margin * 2;
-  const availH = A4_LANDSCAPE.height - margin * 2;
+  const availW = A4_PORTRAIT.width - margin * 2;
+  const availH = A4_PORTRAIT.height - margin * 2;
   const scale = Math.min(availW / imageWidth, availH / imageHeight);
   const drawW = Math.round(imageWidth * scale);
   const drawH = Math.round(imageHeight * scale);
-  const x = Math.round((A4_LANDSCAPE.width - drawW) / 2);
-  const y = Math.round((A4_LANDSCAPE.height - drawH) / 2);
+  const x = Math.round((A4_PORTRAIT.width - drawW) / 2);
+  const y = Math.round((A4_PORTRAIT.height - drawH) / 2);
 
   const encoder = new TextEncoder();
   const chunks: Uint8Array[] = [];
@@ -48,7 +48,7 @@ export function buildImagePdf(
 
   beginObject(3);
   push(
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4_LANDSCAPE.width} ${A4_LANDSCAPE.height}] ` +
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4_PORTRAIT.width} ${A4_PORTRAIT.height}] ` +
       `/Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`,
   );
 
@@ -83,7 +83,7 @@ export function buildImagePdf(
   return out;
 }
 
-/** Convert a PNG data URL to JPEG bytes via canvas (white background). */
+/** Convert a PNG data URL to JPEG bytes via canvas (sheet background). */
 export async function pngDataUrlToJpeg(
   dataUrl: string,
 ): Promise<{ bytes: Uint8Array; width: number; height: number }> {
@@ -98,7 +98,7 @@ export async function pngDataUrlToJpeg(
   canvas.height = image.naturalHeight;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas is not available in this browser.');
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#f4f9ff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(image, 0, 0);
   const blob = await new Promise<Blob | null>((resolve) =>

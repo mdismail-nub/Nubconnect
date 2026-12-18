@@ -598,6 +598,7 @@ export function PersonalRoutinePage() {
             departments.find((d) => d.id === effectiveDepartmentId)?.name ??
             'Northern University Bangladesh',
           subtitle: `Personalized Routine${effectiveName ? ` — ${effectiveName}` : ''}`,
+          pillLabel: effectiveName || 'My Routine',
           showSection: true,
         }}
         schedules={routineSchedules}

@@ -477,13 +477,13 @@ test('section labels and course semester grouping follow the open-credit model',
 });
 import { buildImagePdf } from './pdf';
 
-test('timetable PDF export produces a valid landscape document structure', () => {
+test('timetable PDF export produces a valid portrait document structure', () => {
   // Minimal JPEG-like payload; the writer embeds bytes verbatim (DCTDecode).
   const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0xff, 0xd9]);
-  const pdf = buildImagePdf(jpeg, 1400, 900, 'Class Routine (Section 6B)');
+  const pdf = buildImagePdf(jpeg, 2160, 2400, 'Class Routine (Section 6B)');
   const text = new TextDecoder('latin1').decode(pdf);
   assert.ok(text.startsWith('%PDF-1.4'));
-  assert.ok(text.includes('/MediaBox [0 0 842 595]')); // A4 landscape
+  assert.ok(text.includes('/MediaBox [0 0 595 842]')); // A4 portrait
   assert.ok(text.includes('/Filter /DCTDecode'));
   assert.ok(text.trimEnd().endsWith('%%EOF'));
   assert.ok(text.includes('startxref'));

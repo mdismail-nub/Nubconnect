@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
-import { Check, Download, FileDown, ImageDown } from 'lucide-react';
+import { Download, FileDown, ImageDown } from 'lucide-react';
 import {
-  EXPORT_THEMES,
+  ROUTINE_SHEET_WIDTH,
   RoutineDownloadSheet,
-  type ExportTheme,
   type RoutineExportInfo,
 } from '../pages/RoutineDownloadSheet';
 import { buildImagePdf, downloadBlob, pngDataUrlToJpeg } from '../lib/pdf';
@@ -19,12 +18,6 @@ import {
 } from './ui/primitives';
 
 export type ExportFormat = 'png' | 'pdf';
-
-const SHEET_WIDTH: Record<ExportTheme, number> = {
-  classic: 1400,
-  modern: 1400,
-  compact: 1280,
-};
 
 export function RoutineExportDialog({
   open,
@@ -41,7 +34,6 @@ export function RoutineExportDialog({
   schedules: ClassSchedule[];
   fileBaseName: string;
 }) {
-  const [theme, setTheme] = useState<ExportTheme>('classic');
   const [format, setFormat] = useState<ExportFormat>(initialFormat);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -72,7 +64,7 @@ export function RoutineExportDialog({
       const wrap = previewWrapRef.current;
       const sheet = previewSheetRef.current;
       if (!wrap || !sheet) return;
-      const scale = wrap.clientWidth / SHEET_WIDTH[theme];
+      const scale = wrap.clientWidth / ROUTINE_SHEET_WIDTH;
       setPreviewScale(scale);
       setPreviewHeight(Math.ceil(sheet.scrollHeight * scale));
     };
@@ -83,7 +75,7 @@ export function RoutineExportDialog({
       window.clearTimeout(timer);
       window.removeEventListener('resize', measure);
     };
-  }, [open, theme, schedules]);
+  }, [open, schedules]);
 
   const handleDownload = async () => {
     if (!captureRef.current) return;
@@ -93,12 +85,12 @@ export function RoutineExportDialog({
     try {
       const dataUrl = await toPng(captureRef.current, {
         pixelRatio: 2,
-        backgroundColor: '#ffffff',
+        backgroundColor: '#f4f9ff',
         cacheBust: true,
       });
       if (format === 'png') {
         const link = document.createElement('a');
-        link.download = `${fileBaseName}-${theme}.png`;
+        link.download = `${fileBaseName}.png`;
         link.href = dataUrl;
         link.click();
       } else {
@@ -111,12 +103,10 @@ export function RoutineExportDialog({
         );
         downloadBlob(
           new Blob([pdf.buffer as ArrayBuffer], { type: 'application/pdf' }),
-          `${fileBaseName}-${theme}.pdf`,
+          `${fileBaseName}.pdf`,
         );
       }
-      setDone(
-        `Your ${format.toUpperCase()} timetable (${EXPORT_THEMES.find((t) => t.id === theme)?.name}) has been downloaded.`,
-      );
+      setDone(`Your routine ${format.toUpperCase()} has been downloaded.`);
     } catch {
       setError('Unable to generate the timetable file. Please try again.');
     } finally {
@@ -130,43 +120,13 @@ export function RoutineExportDialog({
         <DialogHeader>
           <DialogTitle>Download Routine</DialogTitle>
           <DialogDescription>
-            Choose a theme, preview it, then download as PNG or PDF. The file contains only your
-            timetable — no website navigation or buttons.
+            Preview your routine, then download it as PNG or PDF.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Export theme">
-          {EXPORT_THEMES.map((item) => {
-            const selected = theme === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => setTheme(item.id)}
-                className={`rounded-lg border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
-                  selected
-                    ? 'border-blue-700 bg-blue-50'
-                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
-                }`}
-              >
-                <span className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-slate-900">{item.name}</span>
-                  {selected && <Check className="h-4 w-4 text-blue-700" aria-hidden="true" />}
-                </span>
-                <span className="mt-1 block text-xs leading-relaxed text-slate-500">
-                  {item.description}
-                </span>
-              </button>
-            );
-          })}
-        </div>
 
         <div className="mt-4">
-          <p className="mb-2 text-sm font-semibold text-slate-800">
-            Preview — {EXPORT_THEMES.find((t) => t.id === theme)?.name}
-          </p>
+          <p className="mb-2 text-sm font-semibold text-slate-800">Preview</p>
           <div
             ref={previewWrapRef}
             className="relative overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-soft"
@@ -177,12 +137,11 @@ export function RoutineExportDialog({
               style={{
                 transform: `scale(${previewScale})`,
                 transformOrigin: 'top left',
-                width: SHEET_WIDTH[theme],
+                width: ROUTINE_SHEET_WIDTH,
               }}
             >
               <div ref={previewSheetRef}>
                 <RoutineDownloadSheet
-                  theme={theme}
                   info={info}
                   schedules={schedules}
                   generatedDate={generatedDate}
@@ -235,7 +194,6 @@ export function RoutineExportDialog({
         <div aria-hidden="true" style={{ position: 'fixed', left: -10000, top: 0, zIndex: -1 }}>
           <RoutineDownloadSheet
             captureRef={captureRef}
-            theme={theme}
             info={info}
             schedules={schedules}
             generatedDate={generatedDate}

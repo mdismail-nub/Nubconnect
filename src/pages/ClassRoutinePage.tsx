@@ -552,6 +552,7 @@ export function ClassRoutinePage() {
           departmentName: activeDept.name,
           termName: activeSemester?.name,
           subtitle: `Section ${effectiveSection}${sectionLevel ? `, ${semesterOrdinal(sectionLevel)} Semester` : ''}`,
+          pillLabel: `Section ${effectiveSection}`,
         }}
         schedules={filteredSchedules}
         fileBaseName={`nub-connect-routine-section-${effectiveSection.replace(/[^a-z0-9_-]/gi, '-')}`}
