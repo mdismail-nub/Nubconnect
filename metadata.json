@@ -1,0 +1,6 @@
+{
+  "name": "NUB Connect",
+  "description": "Your University, One Platform — Official academic platform for Northern University Bangladesh (Department of CSE): Class Routine, Faculty Directory, Academic Calendar, and Free Room Finder.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,375 @@
+{
+  "entities": {
+    "Department": {
+      "title": "Department",
+      "description": "University academic department (initially CSE, extensible to others).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "maxLength": 16 },
+        "name": { "type": "string", "maxLength": 128 },
+        "shortName": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["active", "upcoming"] },
+        "isActive": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 500 },
+        "headName": { "type": "string", "maxLength": 128 },
+        "coordinatorName": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "name", "shortName", "status", "isActive"]
+    },
+    "Semester": {
+      "title": "Semester",
+      "description": "Academic semester scoped to a department.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 64 },
+        "code": { "type": "string", "maxLength": 32 },
+        "isCurrent": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "routinePublished": { "type": "boolean" },
+        "lastUpdatedDisplay": { "type": "string", "maxLength": 64 },
+        "sourceDocument": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "departmentId", "name", "code", "isCurrent", "isPublished", "routinePublished"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Verified or pending course offering from registration package or routine.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "maxLength": 64 },
+        "semesterId": { "type": "string", "maxLength": 64 },
+        "code": { "type": "string", "maxLength": 32 },
+        "displayCode": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "maxLength": 200 },
+        "credits": { "type": "number" },
+        "prerequisites": { "type": "string", "maxLength": 200 },
+        "packageContext": { "type": "string", "enum": ["ID_HOLDER_41", "PROGRAM_ID_42", "ROUTINE_ONLY"] },
+        "packageSemesterLabel": { "type": "string", "maxLength": 32 },
+        "packageGroupLabel": { "type": "string", "maxLength": 32 },
+        "isLab": { "type": "boolean" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "sourceDocument": { "type": "string", "maxLength": 200 },
+        "sourcePage": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "departmentId", "semesterId", "code", "displayCode", "packageContext", "isLab", "verificationStatus"]
+    },
+    "Section": {
+      "title": "Section",
+      "description": "Routine timetable section identifier stored independently from package group labels.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "maxLength": 64 },
+        "semesterId": { "type": "string", "maxLength": 64 },
+        "label": { "type": "string", "maxLength": 24 },
+        "isPublished": { "type": "boolean" },
+        "sourceDocument": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["id", "departmentId", "semesterId", "label", "isPublished"]
+    },
+    "FacultyPublic": {
+      "title": "FacultyPublic",
+      "description": "Publicly authorized faculty profile without unapproved personal phone/email PII.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "maxLength": 64 },
+        "fullName": { "type": "string", "maxLength": 160 },
+        "initials": { "type": "string", "maxLength": 16 },
+        "designation": { "type": "string", "maxLength": 160 },
+        "officialEmail": { "type": "string", "maxLength": 160 },
+        "publicPhone": { "type": "string", "maxLength": 40 },
+        "publicContactVisible": { "type": "boolean" },
+        "advisorContext": { "type": "string", "enum": ["ID_HOLDER_41", "PROGRAM_ID_42", "ROUTINE_ONLY", "ADMIN_ADDED"] },
+        "idRange": { "type": "string", "maxLength": 100 },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "flagged"] },
+        "isActive": { "type": "boolean" },
+        "sourceDocument": { "type": "string", "maxLength": 200 },
+        "sourcePage": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "departmentId", "fullName", "initials", "publicContactVisible", "advisorContext", "verificationStatus", "isActive"]
+    },
+    "FacultyPrivate": {
+      "title": "FacultyPrivate",
+      "description": "Admin-only personal contact details extracted from advisor lists.",
+      "type": "object",
+      "properties": {
+        "facultyId": { "type": "string", "maxLength": 128 },
+        "personalPhone": { "type": "string", "maxLength": 40 },
+        "personalEmail": { "type": "string", "maxLength": 160 },
+        "sourceDocument": { "type": "string", "maxLength": 200 },
+        "sourcePage": { "type": "number" }
+      },
+      "required": ["facultyId"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Classroom or laboratory with optional verified capacity.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomNumber": { "type": "string", "maxLength": 64 },
+        "building": { "type": "string", "maxLength": 64 },
+        "roomType": { "type": "string", "enum": ["Classroom", "Computer Lab", "EEE Lab", "Physics Lab", "Other"] },
+        "verifiedCapacity": { "type": "number" },
+        "capacityVerified": { "type": "boolean" },
+        "availabilityConfirmed": { "type": "boolean" },
+        "departmentId": { "type": "string", "maxLength": 64 },
+        "isActive": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "sourceDocument": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomNumber", "roomType", "capacityVerified", "availabilityConfirmed", "isActive"]
+    },
+    "ClassSchedule": {
+      "title": "ClassSchedule",
+      "description": "Timetable class slot entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "maxLength": 64 },
+        "semesterId": { "type": "string", "maxLength": 64 },
+        "sectionId": { "type": "string", "maxLength": 64 },
+        "sectionLabel": { "type": "string", "maxLength": 24 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "courseCode": { "type": "string", "maxLength": 32 },
+        "courseTitle": { "type": "string", "maxLength": 200 },
+        "isLab": { "type": "boolean" },
+        "facultyId": { "type": "string", "maxLength": 128 },
+        "facultyInitials": { "type": "string", "maxLength": 16 },
+        "facultyName": { "type": "string", "maxLength": 160 },
+        "roomId": { "type": "string", "maxLength": 64 },
+        "roomNumber": { "type": "string", "maxLength": 64 },
+        "dayOfWeek": { "type": "string", "enum": ["SATURDAY", "SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY"] },
+        "slotIndex": { "type": "number" },
+        "startTime": { "type": "string", "maxLength": 16 },
+        "endTime": { "type": "string", "maxLength": 16 },
+        "timeLabel": { "type": "string", "maxLength": 40 },
+        "isPublished": { "type": "boolean" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "flagged"] },
+        "sourceDocument": { "type": "string", "maxLength": 200 },
+        "sourcePage": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "departmentId", "semesterId", "sectionLabel", "courseCode", "isLab", "roomId", "roomNumber", "dayOfWeek", "slotIndex", "startTime", "endTime", "timeLabel", "isPublished", "verificationStatus"]
+    },
+    "AcademicEvent": {
+      "title": "AcademicEvent",
+      "description": "Academic calendar event with conflict tracking and verification gate.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "maxLength": 64 },
+        "semesterId": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 250 },
+        "category": { "type": "string", "enum": ["registration", "examination", "holiday", "deadline", "academic_activity"] },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "dateDisplay": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 600 },
+        "sourceContext": { "type": "string", "enum": ["ID_HOLDER_41", "PROGRAM_ID_42", "BOTH", "ADMIN"] },
+        "sourceDocument": { "type": "string", "maxLength": 200 },
+        "sourcePage": { "type": "number" },
+        "hasConflict": { "type": "boolean" },
+        "conflictGroup": { "type": "string", "maxLength": 100 },
+        "conflictNote": { "type": "string", "maxLength": 400 },
+        "isPublished": { "type": "boolean" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "conflict_pending", "rejected"] },
+        "verifiedBy": { "type": "string", "maxLength": 128 },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "departmentId", "semesterId", "title", "category", "startDate", "endDate", "dateDisplay", "sourceContext", "hasConflict", "isPublished", "verificationStatus"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with server-enforced role boundaries.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 32 },
+        "departmentId": { "type": "string", "maxLength": 64 },
+        "role": { "type": "string", "enum": ["student", "room_manager", "admin"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "isActive"]
+    },
+    "RoomRequest": {
+      "title": "RoomRequest",
+      "description": "Student room booking request requiring manager/admin review.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterUid": { "type": "string", "maxLength": 128 },
+        "requesterName": { "type": "string", "maxLength": 128 },
+        "requesterEmail": { "type": "string", "maxLength": 160 },
+        "roomId": { "type": "string", "maxLength": 64 },
+        "roomNumber": { "type": "string", "maxLength": 64 },
+        "date": { "type": "string", "maxLength": 16 },
+        "startTime": { "type": "string", "maxLength": 16 },
+        "endTime": { "type": "string", "maxLength": 16 },
+        "startMinutes": { "type": "number" },
+        "endMinutes": { "type": "number" },
+        "expectedParticipants": { "type": "number" },
+        "purpose": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "cancelled"] },
+        "reviewerUid": { "type": "string", "maxLength": 128 },
+        "reviewerNotes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "requesterUid", "requesterName", "requesterEmail", "roomId", "roomNumber", "date", "startTime", "endTime", "startMinutes", "endMinutes", "expectedParticipants", "purpose", "status"]
+    },
+    "RoomReservation": {
+      "title": "RoomReservation",
+      "description": "Authoritative room reservation or administrative block.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "maxLength": 64 },
+        "roomNumber": { "type": "string", "maxLength": 64 },
+        "date": { "type": "string", "maxLength": 16 },
+        "startTime": { "type": "string", "maxLength": 16 },
+        "endTime": { "type": "string", "maxLength": 16 },
+        "startMinutes": { "type": "number" },
+        "endMinutes": { "type": "number" },
+        "reservationType": { "type": "string", "enum": ["student_booking", "exam", "special_class", "meeting", "admin_block", "maintenance"] },
+        "publicLabel": { "type": "string", "maxLength": 160 },
+        "requestId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["approved", "cancelled"] },
+        "approvedByUid": { "type": "string", "maxLength": 128 },
+        "cancellationReason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomId", "roomNumber", "date", "startTime", "endTime", "startMinutes", "endMinutes", "reservationType", "publicLabel", "status"]
+    },
+    "RoomDayLock": {
+      "title": "RoomDayLock",
+      "description": "Per-room, per-date reservation lock list used inside Firestore transactions to prevent overlapping bookings.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "maxLength": 64 },
+        "date": { "type": "string", "maxLength": 16 },
+        "slots": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "date", "slots"]
+    },
+    "DataSource": {
+      "title": "DataSource",
+      "description": "Source document metadata for auditability.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "pageCount": { "type": "number" },
+        "importedAt": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string", "maxLength": 400 }
+      },
+      "required": ["id", "title", "fileName", "pageCount"]
+    },
+    "ImportedRecord": {
+      "title": "ImportedRecord",
+      "description": "Raw and normalized imported record awaiting or completed admin verification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceId": { "type": "string", "maxLength": 64 },
+        "sourceDocument": { "type": "string", "maxLength": 200 },
+        "sourcePage": { "type": "number" },
+        "recordType": { "type": "string", "enum": ["calendar_event", "faculty", "course", "class_schedule"] },
+        "context": { "type": "string", "enum": ["ID_HOLDER_41", "PROGRAM_ID_42", "CLASS_ROUTINE"] },
+        "targetCollection": { "type": "string", "maxLength": 64 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "originalValue": { "type": "object" },
+        "normalizedValue": { "type": "object" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "conflict", "duplicate_suspected", "rejected"] },
+        "conflictDetails": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 160 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sourceId", "sourceDocument", "recordType", "context", "originalValue", "verificationStatus"]
+    },
+    "RoutineReport": {
+      "title": "RoutineReport",
+      "description": "User-submitted report of incorrect class routine information.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "maxLength": 128 },
+        "reporterEmail": { "type": "string", "maxLength": 160 },
+        "scheduleId": { "type": "string", "maxLength": 128 },
+        "sectionLabel": { "type": "string", "maxLength": 24 },
+        "courseCode": { "type": "string", "maxLength": 32 },
+        "issueDescription": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterUid", "issueDescription", "status"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "actorRole": { "type": "string", "maxLength": 32 },
+        "action": { "type": "string", "maxLength": 100 },
+        "entityType": { "type": "string", "maxLength": 64 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorEmail", "actorRole", "action", "entityType", "entityId", "summary"]
+    }
+  },
+  "firestore": {
+    "/departments/{departmentId}": { "schema": { "$ref": "#/entities/Department" }, "description": "Departments catalog" },
+    "/semesters/{semesterId}": { "schema": { "$ref": "#/entities/Semester" }, "description": "Semesters by department" },
+    "/courses/{courseId}": { "schema": { "$ref": "#/entities/Course" }, "description": "Courses by semester & package context" },
+    "/sections/{sectionId}": { "schema": { "$ref": "#/entities/Section" }, "description": "Routine section identifiers" },
+    "/faculty/{facultyId}": { "schema": { "$ref": "#/entities/FacultyPublic" }, "description": "Publicly authorized faculty profiles" },
+    "/faculty_private/{facultyId}": { "schema": { "$ref": "#/entities/FacultyPrivate" }, "description": "Admin-only personal contact data" },
+    "/rooms/{roomId}": { "schema": { "$ref": "#/entities/Room" }, "description": "Campus rooms and laboratories" },
+    "/class_schedules/{scheduleId}": { "schema": { "$ref": "#/entities/ClassSchedule" }, "description": "Class timetable entries" },
+    "/academic_events/{eventId}": { "schema": { "$ref": "#/entities/AcademicEvent" }, "description": "Academic calendar events" },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User profiles and RBAC roles" },
+    "/admins/{userId}": { "schema": { "type": "object" }, "description": "Admin role lookup documents" },
+    "/room_managers/{userId}": { "schema": { "type": "object" }, "description": "Room manager role lookup documents" },
+    "/room_requests/{requestId}": { "schema": { "$ref": "#/entities/RoomRequest" }, "description": "Student room booking requests" },
+    "/room_reservations/{reservationId}": { "schema": { "$ref": "#/entities/RoomReservation" }, "description": "Approved room reservations and admin blocks" },
+    "/room_day_locks/{lockId}": { "schema": { "$ref": "#/entities/RoomDayLock" }, "description": "Atomic per-room per-day reservation lock" },
+    "/data_sources/{sourceId}": { "schema": { "$ref": "#/entities/DataSource" }, "description": "Imported document sources" },
+    "/imported_records/{recordId}": { "schema": { "$ref": "#/entities/ImportedRecord" }, "description": "Imported records awaiting verification" },
+    "/routine_reports/{reportId}": { "schema": { "$ref": "#/entities/RoutineReport" }, "description": "Routine issue reports" },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable admin audit log" }
+  }
+}
