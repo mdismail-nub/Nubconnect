@@ -152,7 +152,7 @@ export function HomePage() {
             Your university, in one place.
           </h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
-            Class routines, faculty contacts, free rooms, and academic dates, without the search.
+            NUB class routines, faculty contacts, free rooms, and academic dates for Northern University Bangladesh students, without the search.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button size="lg" onClick={() => document.getElementById('routine-selection')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>

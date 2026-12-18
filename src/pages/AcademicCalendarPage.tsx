@@ -219,9 +219,8 @@ export function AcademicCalendarPage() {
             Date Verification Pending: Class Commencement Date
           </div>
           <p className="text-xs text-amber-800 leading-relaxed">
-            The Spring 2027 Registration Package contains conflicting class commencement dates
-            between ID Holder-41 and Program ID 42 booklets. Neither date is published automatically;
-            an authorized administrator must confirm the official date in the Verification Console.
+            The official class commencement date is being confirmed. It will appear here once
+            verified.
           </p>
         </div>
       )}
@@ -467,13 +466,6 @@ export function AcademicCalendarPage() {
                   <div>
                     <span className="text-slate-500">End Date:</span>{' '}
                     <span className="font-mono text-slate-900">{selectedEvent.endDate}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">Source Booklet:</span>{' '}
-                    <span className="text-slate-900">
-                      {selectedEvent.sourceDocument ?? 'Coming Soon'}
-                      {selectedEvent.sourcePage ? ` (Page ${selectedEvent.sourcePage})` : ''}
-                    </span>
                   </div>
                 </div>
                 {selectedEvent.description && (

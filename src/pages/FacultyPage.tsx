@@ -473,12 +473,6 @@ export function FacultyPage() {
                   )}
                 </div>
 
-                {selectedFaculty.sourceDocument && (
-                  <p className="border-t border-slate-100 pt-2 text-xs text-slate-500">
-                    Source: {selectedFaculty.sourceDocument}
-                    {selectedFaculty.sourcePage ? ` (Page ${selectedFaculty.sourcePage})` : ''}
-                  </p>
-                )}
               </div>
             </>
           )}
