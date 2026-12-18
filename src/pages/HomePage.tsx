@@ -123,7 +123,9 @@ export function HomePage() {
 
   return (
     <div className="space-y-10 sm:space-y-14">
-      <section className="hero-panel overflow-hidden rounded-[2rem] px-6 py-10 sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+      <section className="home-hero relative isolate flex min-h-[32rem] flex-col items-center justify-start overflow-hidden rounded-[2rem] px-6 pb-8 pt-9 sm:px-10 sm:pt-12 lg:min-h-[37rem] lg:px-16">
+        <img src="/nub-campus-landscape.png" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+        <div className="home-hero-wash absolute inset-0 -z-10" aria-hidden="true" />
         <div className="mx-auto max-w-4xl text-center">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/75 px-3.5 py-1.5 text-xs font-semibold text-blue-800 shadow-sm">
             <GraduationCap className="h-4 w-4" aria-hidden="true" />
@@ -143,7 +145,7 @@ export function HomePage() {
               <BookOpen className="h-4 w-4" aria-hidden="true" /> View Class Routine
             </Button>
           </div>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
+          <div className="mt-8 inline-flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl border border-white/70 bg-white/85 px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-sm">
             <span>{activeDept?.name ?? 'Department of CSE'}</span>
             {currentSemester && <span>{currentSemester.name}</span>}
             {currentSemester?.lastUpdatedDisplay && <span>Updated {currentSemester.lastUpdatedDisplay}</span>}
@@ -169,7 +171,7 @@ export function HomePage() {
           </div>
           <p className="text-sm text-slate-500">Reliable academic tools, built around your day.</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
           {moduleCards.map((item) => {
             const Icon = item.icon;
             return (
@@ -177,7 +179,7 @@ export function HomePage() {
                 key={item.id}
                 type="button"
                 onClick={() => setActivePage(item.id)}
-                className={`module-card ${item.tone} group flex min-h-52 flex-col justify-between rounded-3xl border border-slate-200/80 p-5 text-left transition duration-200 hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 sm:p-6`}
+                className={`module-card ${item.tone} group flex min-h-52 flex-col justify-between rounded-3xl border border-slate-200/80 p-5 text-left transition duration-200 hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 sm:p-6 ${item.id === 'routine' ? 'lg:col-span-7 lg:min-h-64' : item.id === 'faculty' ? 'lg:col-span-5 lg:min-h-64' : item.id === 'calendar' ? 'lg:col-span-5' : 'lg:col-span-7'}`}
               >
                 <div>
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/80 text-blue-800 shadow-sm">

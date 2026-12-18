@@ -155,7 +155,7 @@ export function AcademicCalendarPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="page-heading flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
           <p className="eyebrow">Dates and milestones</p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
