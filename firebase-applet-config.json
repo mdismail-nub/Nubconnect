@@ -1,12 +1,12 @@
 {
-  "projectId": "integrated-berm-npnh2",
-  "appId": "1:251217298685:web:7953d63c474b781ff22a94",
-  "apiKey": "AIzaSyAgekf6aPSOZvKrLsKU880avbQn6XolUV8",
-  "authDomain": "integrated-berm-npnh2.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-2df66022-7e78-4eed-acbd-eabb0e293c4d",
-  "storageBucket": "integrated-berm-npnh2.firebasestorage.app",
-  "messagingSenderId": "251217298685",
+  "projectId": "nub-connect",
+  "appId": "1:566234444270:web:837657e68085b18c781eff",
+  "apiKey": "AIzaSyAoJYQ6UQxnYwjXpi5NZT2apdZSA1gCL3o",
+  "authDomain": "nub-connect.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "nub-connect.firebasestorage.app",
+  "messagingSenderId": "566234444270",
   "measurementId": "",
-  "oAuthClientId": "251217298685-1m9u0u8f75nu003e7u46dmjb7gujnese.apps.googleusercontent.com",
+  "oAuthClientId": "",
   "recaptchaSiteKey": ""
 }

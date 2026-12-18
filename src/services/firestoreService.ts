@@ -53,7 +53,7 @@ import {
   SECTIONS_SEED,
 } from '../data/routineSeed';
 
-export const BOOTSTRAP_ADMIN_EMAIL = 'ismailtonmoy478@gmail.com';
+export const BOOTSTRAP_ADMIN_EMAIL = 'mdismailpcc0@gmail.com';
 
 export interface PublicAcademicBundle {
   departments: Department[];
