@@ -1,17 +1,25 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
 @layer base {
   :root {
+    color-scheme: light;
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-mono: 'DM Sans', system-ui, -apple-system, sans-serif;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #ffffff;
-    color: #0f172a;
+    background-color: #f7f9fc;
+    color: #172033;
     overflow-x: hidden;
+    line-height: 1.5;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -20,11 +28,54 @@
 
   code, pre, .font-mono {
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, a, input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: #cfe3ff;
+    color: #172033;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.eyebrow {
+  color: #42699e;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.hero-panel {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 88%), transparent 60%),
+    linear-gradient(145deg, #e7f0fb 0%, #eef3f7 52%, #e7f1ee 100%);
+}
+
+.module-card {
+  box-shadow: 0 2px 5px rgb(23 32 51 / 3%);
+}
+
+.tint-blue { background-color: #edf4ff; }
+.tint-lilac { background-color: #f2f0fb; }
+.tint-mint { background-color: #edf6f1; }
+.tint-sand { background-color: #f8f3e9; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {

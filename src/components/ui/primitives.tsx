@@ -52,7 +52,7 @@ export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('rounded-xl border border-slate-200 bg-white text-slate-900', className)}
+      className={cn('rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-sm', className)}
       {...props}
     />
   ),

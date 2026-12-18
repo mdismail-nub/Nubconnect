@@ -87,10 +87,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* 3-Zone Top Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm no-print">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md no-print">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-[4.5rem] flex items-center justify-between gap-4">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
@@ -117,7 +117,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {/* Zone 2: 5 Single-Line Navigation Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6 text-sm font-medium"
+            className="hidden xl:flex items-center gap-1 rounded-full bg-slate-50 p-1 text-sm font-medium"
           >
             {NAV_ITEMS.map((item) => {
               const isCurrent = activePage === item.id;
@@ -127,10 +127,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => handleNavigate(item.id)}
                   aria-current={isCurrent ? 'page' : undefined}
-                  className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded-t-sm ${
+                  className={`whitespace-nowrap shrink-0 rounded-full px-3 py-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
                     isCurrent
-                      ? 'border-blue-700 text-blue-700 font-semibold'
-                      : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
+                      ? 'bg-white text-blue-800 font-semibold shadow-sm'
+                      : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
                   }`}
                 >
                   {item.label}
@@ -159,7 +159,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 onClick={() => setProfileOpen(true)}
                 className="hidden sm:inline-flex"
               >
-                Sign In
+                Get Started
               </Button>
             )}
 
@@ -168,7 +168,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="md:hidden inline-flex items-center justify-center h-10 w-10 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+              className="xl:hidden inline-flex items-center justify-center h-10 w-10 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -177,7 +177,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+          <div className="xl:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
             <nav aria-label="Mobile navigation" className="flex flex-col space-y-1">
               {NAV_ITEMS.map((item) => {
                 const isCurrent = activePage === item.id;
@@ -227,7 +227,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Workspace Department & Role Context Sub-Bar */}
-      <div className="border-b border-slate-200 bg-slate-50 no-print">
+      <div className="border-b border-slate-200/70 bg-white/60 no-print">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-600">
             <span className="font-medium text-slate-900">Northern University Bangladesh</span>
@@ -270,12 +270,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8 print-full-width">
+      <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 print-full-width">
         {children}
       </main>
 
       {/* Institutional Footer */}
-      <footer className="border-t border-slate-200 bg-slate-50 no-print">
+      <footer className="mt-6 border-t border-slate-200/80 bg-white no-print">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="font-display text-sm font-bold text-slate-900">

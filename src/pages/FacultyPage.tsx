@@ -202,12 +202,15 @@ export function FacultyPage() {
           {filteredFaculty.map((fac) => (
             <Card
               key={fac.id}
-              className="flex flex-col justify-between hover:border-slate-300 transition-colors"
+              className="flex flex-col justify-between rounded-3xl transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
             >
               <CardHeader className="pb-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1 min-w-0">
-                    <CardTitle className="text-base truncate">{fac.fullName}</CardTitle>
+                <div className="flex items-start gap-3">
+                  <div aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 font-display text-sm font-bold text-blue-800 ring-1 ring-blue-100">
+                    {fac.initials.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <CardTitle className="truncate text-base">{fac.fullName}</CardTitle>
                     <div className="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
                       <span className="font-mono font-semibold text-blue-700">{fac.initials}</span>
                       <span aria-hidden="true">·</span>

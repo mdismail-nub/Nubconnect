@@ -198,8 +198,8 @@ export function ClassRoutinePage() {
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             Class Routine
           </h1>
-          <p className="text-sm text-slate-600">
-            {activeDept.name}
+          <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
+            A clear view of your published classes, grouped by day and section. {activeDept.name}
             {activeSemester && (
               <>
                 {' · '}
@@ -337,7 +337,7 @@ export function ClassRoutinePage() {
       ) : viewMode === 'weekly' ? (
         <>
           {/* Desktop Weekly Grid */}
-          <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <div className="hidden overflow-x-auto rounded-3xl border border-slate-200/80 bg-white shadow-sm md:block">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50">
@@ -377,10 +377,10 @@ export function ClassRoutinePage() {
                                 {slotMatches.map((item) => (
                                   <div
                                     key={item.id}
-                                    className={`rounded-lg border p-2.5 space-y-1 ${
+                                    className={`min-h-24 rounded-xl border p-3 shadow-sm space-y-1 ${
                                       item.isLab
-                                        ? 'border-blue-200 bg-blue-50/50'
-                                        : 'border-slate-200 bg-white'
+                                        ? 'border-blue-200 bg-blue-50/70'
+                                        : 'border-emerald-100 bg-emerald-50/50'
                                     }`}
                                   >
                                     <div className="flex items-center justify-between gap-2">
@@ -445,8 +445,8 @@ export function ClassRoutinePage() {
                         {dayItems.map((item) => (
                           <div
                             key={item.id}
-                            className={`rounded-lg border p-3 space-y-1 ${
-                              item.isLab ? 'border-blue-200 bg-blue-50/50' : 'border-slate-200 bg-white'
+                            className={`rounded-2xl border p-4 shadow-sm space-y-1 ${
+                              item.isLab ? 'border-blue-200 bg-blue-50/70' : 'border-emerald-100 bg-emerald-50/50'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2 text-xs">
