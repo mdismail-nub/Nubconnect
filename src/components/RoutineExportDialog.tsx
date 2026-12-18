@@ -83,8 +83,14 @@ export function RoutineExportDialog({
     setError('');
     setDone('');
     try {
-      const dataUrl = await toPng(captureRef.current, {
+      // Wait for Inter so text is measured/rendered with the real font
+      // (fallback-font metrics are wider and caused overlapping text).
+      await document.fonts.ready;
+      const node = captureRef.current;
+      const dataUrl = await toPng(node, {
         pixelRatio: 2,
+        width: node.scrollWidth,
+        height: node.scrollHeight,
         backgroundColor: '#f4f9ff',
         cacheBust: true,
       });

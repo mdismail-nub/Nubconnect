@@ -78,7 +78,10 @@ function joinDayNames(days: DayOfWeek[]): string {
   return `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}`;
 }
 
-const COLUMNS = '210px 252px 216px 128px 1fr';
+// Inner width 984 (1080 - 48*2). Worst cases: Wednesday, 11:00 AM – 12:20 PM,
+// MATH2103 Lab pill, 310TB, 4-letter initials — all fit with margin (see report).
+const COLUMNS = '200px 292px 212px 116px 164px';
+const ROW_COLUMNS = '292px 212px 116px 164px';
 
 const rowGrid: CSSProperties = {
   display: 'grid',
@@ -171,21 +174,22 @@ export function RoutineDownloadSheet({
 
       <div style={{ position: 'relative' }}>
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 28, marginBottom: 36 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 28, marginBottom: 36, lineHeight: 1.25 }}>
           <CalendarIcon />
           <div style={{ width: 1, alignSelf: 'stretch', background: '#bcd6f5' }} />
-          <div style={{ flex: 1 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 54, fontWeight: 800, letterSpacing: -1, lineHeight: 1.05 }}>
               Class Routine
             </div>
-            <div style={{ fontSize: 25, color: MUTED_BLUE, marginTop: 6 }}>
+            <div style={{ fontSize: 25, color: MUTED_BLUE, marginTop: 6, lineHeight: 1.3, overflowWrap: 'break-word' }}>
               Northern University Bangladesh
             </div>
           </div>
           <div
             style={{
               background: '#c7e3ff', color: NAVY, fontSize: 27, fontWeight: 800,
-              borderRadius: 999, padding: '14px 30px', whiteSpace: 'nowrap',
+              borderRadius: 999, padding: '14px 30px', lineHeight: 1.25,
+              maxWidth: 340, minWidth: 0, textAlign: 'center', overflowWrap: 'break-word',
             }}
           >
             {pill}
@@ -199,13 +203,16 @@ export function RoutineDownloadSheet({
             background: HEADER_BAR,
             borderRadius: 16,
             padding: '18px 0',
+            border: '1.5px solid transparent',
+            boxSizing: 'border-box',
             fontSize: 24,
             fontWeight: 800,
+            lineHeight: 1.3,
             marginBottom: 14,
           }}
         >
-          <span style={{ paddingLeft: 28 }}>Day</span>
-          <span>Time</span>
+          <span style={{ paddingLeft: 24 }}>Day</span>
+          <span style={{ paddingLeft: 28 }}>Time</span>
           <span>Course</span>
           <span>Room</span>
           <span>Faculty</span>
@@ -217,7 +224,7 @@ export function RoutineDownloadSheet({
             key={day}
             style={{
               display: 'grid',
-              gridTemplateColumns: '210px 1fr',
+              gridTemplateColumns: '200px 1fr',
               border: `1.5px solid ${BORDER}`,
               borderRadius: 18,
               overflow: 'hidden',
@@ -230,9 +237,11 @@ export function RoutineDownloadSheet({
                 background: DAY_CELL,
                 display: 'flex',
                 alignItems: 'center',
-                padding: '0 28px',
-                fontSize: 31,
+                padding: '0 12px 0 24px',
+                fontSize: 28,
                 fontWeight: 800,
+                lineHeight: 1.25,
+                overflowWrap: 'break-word',
               }}
             >
               {DAY_NAME[day]}
@@ -243,15 +252,16 @@ export function RoutineDownloadSheet({
                   key={entry.id}
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: '252px 216px 128px 1fr',
+                    gridTemplateColumns: ROW_COLUMNS,
                     alignItems: 'center',
-                    padding: '20px 0',
+                    padding: '18px 0',
+                    lineHeight: 1.3,
                     borderTop: index === 0 ? 'none' : `1.5px solid ${HAIRLINE}`,
                     fontSize: 23,
                     fontWeight: 500,
                   }}
                 >
-                  <span style={{ paddingLeft: 28, whiteSpace: 'nowrap' }}>{timeRange(entry)}</span>
+                  <span style={{ paddingLeft: 28, paddingRight: 8, whiteSpace: 'nowrap', lineHeight: 1.3 }}>{timeRange(entry)}</span>
                   <span>
                     <span
                       style={{
@@ -261,23 +271,24 @@ export function RoutineDownloadSheet({
                         fontWeight: 800,
                         fontSize: 22,
                         borderRadius: 12,
-                        padding: '7px 20px',
+                        padding: '7px 18px',
                         whiteSpace: 'nowrap',
+                        lineHeight: 1.3,
                       }}
                     >
                       {entry.courseCode}
                       {entry.isLab ? ' Lab' : ''}
                     </span>
                   </span>
-                  <span>
+                  <span style={{ minWidth: 0, lineHeight: 1.3, overflowWrap: 'break-word' }}>
                     {entry.roomNumber}
                     {info.showSection && (
-                      <span style={{ display: 'block', fontSize: 17, color: MUTED_BLUE }}>
+                      <span style={{ display: 'block', fontSize: 17, color: MUTED_BLUE, lineHeight: 1.3 }}>
                         Sec {entry.sectionLabel}
                       </span>
                     )}
                   </span>
-                  <span style={{ fontWeight: 600 }}>{facultyText(entry)}</span>
+                  <span style={{ fontWeight: 600, minWidth: 0, paddingRight: 16, lineHeight: 1.3, overflowWrap: 'break-word' }}>{facultyText(entry)}</span>
                 </div>
               ))}
             </div>
@@ -295,13 +306,14 @@ export function RoutineDownloadSheet({
               borderRadius: 18,
               padding: '24px 32px',
               marginTop: 4,
+              lineHeight: 1.3,
             }}
           >
             <CalendarIcon check size={52} />
             <div style={{ width: 1, alignSelf: 'stretch', background: '#bcd6f5' }} />
-            <div>
-              <div style={{ fontSize: 27, fontWeight: 800 }}>{joinDayNames(emptyDays)}</div>
-              <div style={{ fontSize: 21, color: MUTED_BLUE, marginTop: 3 }}>No classes.</div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 27, fontWeight: 800, lineHeight: 1.3, overflowWrap: 'break-word' }}>{joinDayNames(emptyDays)}</div>
+              <div style={{ fontSize: 21, color: MUTED_BLUE, marginTop: 3, lineHeight: 1.3 }}>No classes.</div>
             </div>
           </div>
         )}
@@ -312,6 +324,8 @@ export function RoutineDownloadSheet({
             textAlign: 'center',
             fontSize: 16,
             color: MUTED_BLUE,
+            lineHeight: 1.35,
+            overflowWrap: 'break-word',
           }}
         >
           {info.departmentName}
