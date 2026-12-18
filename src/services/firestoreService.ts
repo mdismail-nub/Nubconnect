@@ -1040,6 +1040,18 @@ export async function setUserRoleByAdmin(params: {
   }
 }
 
+function stripUndefined(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stripUndefined);
+  if (value && typeof value === 'object' && value.constructor === Object) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v !== undefined) out[k] = stripUndefined(v);
+    }
+    return out;
+  }
+  return value;
+}
+
 export async function syncSourceDocumentsToFirestore(actorUid: string, actorEmail: string): Promise<number> {
   const operations: Array<{ col: string; id: string; data: Record<string, unknown> }> = [];
 
@@ -1082,7 +1094,7 @@ export async function syncSourceDocumentsToFirestore(actorUid: string, actorEmai
     for (let i = 0; i < operations.length; i += CHUNK) {
       const batch = writeBatch(db);
       for (const op of operations.slice(i, i + CHUNK)) {
-        batch.set(doc(db, op.col, op.id), op.data, { merge: true });
+        batch.set(doc(db, op.col, op.id), stripUndefined(op.data) as Record<string, unknown>, { merge: true });
       }
       await batch.commit();
     }
