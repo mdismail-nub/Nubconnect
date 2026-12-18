@@ -140,7 +140,7 @@ function FacultyCard({
           {phone ? (
             <a
               href={`tel:${phone.replace(/[^+\d]/g, '')}`}
-              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-blue-700 px-5 text-[15px] font-bold text-white shadow-md shadow-blue-700/25 transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
               aria-label={`Call ${fac.fullName}`}
             >
               <Phone className="h-4 w-4" aria-hidden="true" /> Call
@@ -157,19 +157,18 @@ function FacultyCard({
           {email ? (
             <a
               href={`mailto:${email}`}
-              className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-2 border-slate-300 bg-white px-5 text-[15px] font-bold text-slate-900 transition hover:border-blue-700 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
               aria-label={`Email ${fac.fullName}`}
-              title={`Email ${fac.fullName}`}
             >
-              <Mail className="h-5 w-5" aria-hidden="true" />
+              <Mail className="h-4 w-4" aria-hidden="true" /> Email
             </a>
           ) : (
             <span
               aria-disabled="true"
               title="Public email not authorized yet"
-              className="inline-flex h-12 w-12 shrink-0 cursor-not-allowed items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-300"
+              className="inline-flex h-12 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-5 text-[15px] font-semibold text-slate-400"
             >
-              <Mail className="h-5 w-5" aria-hidden="true" />
+              <Mail className="h-4 w-4" aria-hidden="true" /> Coming Soon
             </span>
           )}
           <button

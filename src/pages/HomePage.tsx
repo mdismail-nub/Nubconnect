@@ -8,7 +8,8 @@ import {
 import { useApp } from '../context/AppContext';
 import { RoutineSelectionCard } from '../components/RoutineSelection';
 import { classTimings, todayRoutineDay } from '../components/Timetable';
-import { EVENT_CATEGORY_LABELS, getUpcomingEvents } from '../lib/calendar';
+import { EVENT_CATEGORY_LABELS, eventTiming, getUpcomingEvents } from '../lib/calendar';
+import { EventDateBlock, EventTimingBadge } from '../components/EventDate';
 import { filterSchedules, getDailyRoutineChronological } from '../lib/routine';
 import {
   Badge,
@@ -155,10 +156,10 @@ export function HomePage() {
             NUB class routines, faculty contacts, free rooms, and academic dates for Northern University Bangladesh students, without the search.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" onClick={() => document.getElementById('routine-selection')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
+            <Button size="lg" variant="success" onClick={() => document.getElementById('routine-selection')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
               View Routine
             </Button>
-            <Button size="lg" variant="outline" className="border-white bg-white/80 shadow-soft" onClick={() => setActivePage('faculty')}>
+            <Button size="lg" variant="outline" className="border-slate-300 bg-white shadow-md" onClick={() => setActivePage('faculty')}>
               Explore Faculty
             </Button>
           </div>
@@ -205,7 +206,7 @@ export function HomePage() {
                 </span>
                 <h3 className="mt-5 text-lg font-bold text-slate-900">{item.title}</h3>
                 <p className="mt-1.5 flex-1 text-sm leading-relaxed text-slate-600">{item.description}</p>
-                <Button variant="secondary" className="mt-5 self-start" onClick={() => {
+                <Button className="mt-5 self-start px-6" onClick={() => {
                   if (item.id === 'my-routine' && !firebaseUser) void signIn();
                   else setActivePage(item.id);
                 }}>
@@ -250,12 +251,21 @@ export function HomePage() {
           ) : (
             <ul className="mt-3 divide-y divide-slate-200 border-y border-slate-200">
               {todayClasses.slice(0, 4).map((item) => (
-                <li key={item.id} className="flex items-start gap-4 py-3.5">
-                  <span className="w-28 shrink-0 text-xs font-medium tabular-nums text-slate-600">
+                <li
+                  key={item.id}
+                  className={`flex items-start gap-4 px-2 py-3.5 ${
+                    timings.get(item.id) === 'now'
+                      ? 'rounded-2xl bg-emerald-50 ring-1 ring-emerald-200'
+                      : timings.get(item.id) === 'up-next'
+                        ? 'rounded-2xl bg-amber-50 ring-1 ring-amber-200'
+                        : ''
+                  }`}
+                >
+                  <span className="w-28 shrink-0 rounded-xl bg-blue-50 px-2 py-1.5 text-center text-[13px] font-bold tabular-nums text-blue-800">
                     {item.timeLabel}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
+                    <span className="flex flex-wrap items-center gap-2 text-base font-extrabold text-slate-900">
                       {item.courseCode}
                       {timings.get(item.id) === 'now' && <Badge variant="success">Now</Badge>}
                       {timings.get(item.id) === 'up-next' && (
@@ -265,8 +275,8 @@ export function HomePage() {
                     <span className="mt-0.5 block truncate text-sm text-slate-700">
                       {item.courseTitle ?? (item.isLab ? 'Lab session' : 'Lecture')}
                     </span>
-                    <span className="mt-0.5 block text-xs text-slate-500">
-                      Room {item.roomNumber}
+                    <span className="mt-0.5 block text-sm text-slate-600">
+                      <span className="font-bold text-blue-800">Room {item.roomNumber}</span>
                       {item.facultyInitials ? `, ${item.facultyInitials}` : ''}
                     </span>
                   </span>
@@ -274,11 +284,7 @@ export function HomePage() {
               ))}
             </ul>
           )}
-          <Button
-            size="sm"
-            className="mt-4" variant="secondary"
-            onClick={() => setActivePage('routine')}
-          >
+          <Button className="mt-4 px-6" onClick={() => setActivePage('routine')}>
             Open full timetable
           </Button>
         </div>
@@ -288,12 +294,7 @@ export function HomePage() {
             <h2 className="text-xl font-bold tracking-tight text-slate-900">
               Upcoming Academic Events
             </h2>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="px-0 text-blue-700 hover:bg-transparent"
-              onClick={() => setActivePage('calendar')}
-            >
+            <Button variant="outline" size="sm" onClick={() => setActivePage('calendar')}>
               Full calendar
             </Button>
           </div>
@@ -305,26 +306,34 @@ export function HomePage() {
               No upcoming verified events. Published dates will appear here when available.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-slate-200 border-y border-slate-200">
-              {upcomingEvents.map((event) => (
-                <li
-                  key={event.id}
-                  className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-baseline"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-slate-900">
-                      {event.title}
+            <ul className="mt-4 space-y-3">
+              {upcomingEvents.map((event) => {
+                const urgent = eventTiming(event, todayIso)?.urgent;
+                return (
+                  <li
+                    key={event.id}
+                    className={`flex items-center gap-4 rounded-3xl border p-3.5 ${
+                      urgent
+                        ? 'border-amber-300 bg-amber-50'
+                        : 'border-slate-200 bg-white'
+                    }`}
+                  >
+                    <EventDateBlock event={event} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-bold leading-snug text-slate-900">
+                        {event.title}
+                      </span>
+                      <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <Badge variant="default">{EVENT_CATEGORY_LABELS[event.category]}</Badge>
+                        <EventTimingBadge event={event} todayIso={todayIso} />
+                      </span>
+                      <span className="mt-1 block text-[13px] font-semibold text-slate-600">
+                        {event.dateDisplay}
+                      </span>
                     </span>
-                    <span className="mt-0.5 block text-xs text-slate-500">
-                      {EVENT_CATEGORY_LABELS[event.category]}
-                      {event.description ? `, ${event.description}` : ''}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-xs font-medium tabular-nums text-slate-600">
-                    {event.dateDisplay}
-                  </span>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

@@ -78,18 +78,20 @@ export function ClassCard({
   const faculty = facultyLabel(entry);
   return (
     <div
-      className={`rounded-md border p-2.5 text-left ${
+      className={`rounded-xl border p-2.5 text-left ${
         conflicting
-          ? 'border-red-300 bg-red-50'
+          ? 'border-red-400 bg-red-50 ring-1 ring-red-300'
           : timing === 'now'
-            ? 'border-emerald-300 bg-emerald-50'
-            : entry.isLab
-              ? 'border-blue-200 bg-blue-50'
-              : 'border-slate-200 bg-white'
+            ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-400'
+            : timing === 'up-next'
+              ? 'border-amber-400 bg-amber-50 ring-1 ring-amber-300'
+              : entry.isLab
+                ? 'border-blue-300 bg-blue-50'
+                : 'border-slate-200 bg-white'
       }`}
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-mono text-xs font-bold text-slate-900">{entry.courseCode}</span>
+        <span className="text-sm font-extrabold tracking-tight text-slate-900">{entry.courseCode}</span>
         {entry.isLab && (
           <Badge variant="default" className="px-1.5 py-0 text-[11px]">
             <FlaskConical className="h-3 w-3" aria-hidden="true" /> Lab
@@ -111,7 +113,7 @@ export function ClassCard({
         <p className="mt-1 text-xs leading-snug text-slate-700">{entry.courseTitle}</p>
       )}
       <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600">
-        <span className="inline-flex items-center gap-1 font-medium text-slate-800">
+        <span className="inline-flex items-center gap-1 font-bold text-blue-800">
           <MapPin className="h-3 w-3" aria-hidden="true" /> Room {entry.roomNumber}
         </span>
         {showSection && <span>Section {entry.sectionLabel}</span>}
@@ -157,12 +159,12 @@ export function WeeklyTimetable({
                 key={day}
                 scope="col"
                 className={`border-l border-slate-200 px-3 py-3 text-sm font-semibold ${
-                  day === today ? 'bg-blue-50 text-blue-800' : 'text-slate-800'
+                  day === today ? 'bg-blue-700 text-white' : 'text-slate-800'
                 }`}
               >
                 {DAY_LABELS[day]}
                 {day === today && (
-                  <Badge variant="default" className="ml-2 px-1.5 py-0 text-[11px]">Today</Badge>
+                  <span className="ml-2 rounded-full bg-emerald-500 px-2 py-0.5 text-[11px] font-extrabold uppercase text-white">Today</span>
                 )}
               </th>
             ))}
@@ -184,7 +186,7 @@ export function WeeklyTimetable({
                 return (
                   <td
                     key={day}
-                    className={`border-l border-slate-200 p-2 ${day === today ? 'bg-blue-50/40' : ''}`}
+                    className={`border-l border-slate-200 p-2 ${day === today ? 'bg-blue-50/70' : ''}`}
                   >
                     {matches.length === 0 ? (
                       <span className="block px-1 py-2 text-xs text-slate-300" aria-label="No class">

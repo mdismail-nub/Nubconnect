@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
-import { auth, logOut, signInWithGoogle } from '../lib/firebase';
+import { auth, friendlyAuthError, logOut, signInWithGoogle } from '../lib/firebase';
 import {
   fetchMyRoomRequests,
   fetchPublicAcademicBundle,
@@ -59,6 +59,7 @@ interface AppContextValue {
   firebaseUser: FirebaseUser | null;
   userProfile: UserProfile | null;
   authError: string | null;
+  authSigningIn: boolean;
   signIn: () => Promise<void>;
   signOutUser: () => Promise<void>;
   bundle: PublicAcademicBundle | null;
@@ -91,6 +92,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [authSigningIn, setAuthSigningIn] = useState(false);
 
   const [bundle, setBundle] = useState<PublicAcademicBundle | null>(null);
   const [loadingBundle, setLoadingBundle] = useState<boolean>(true);
@@ -163,11 +165,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [authReady, refreshMyRequests]);
 
   const signIn = async () => {
+    if (authSigningIn) return;
     setAuthError(null);
+    setAuthSigningIn(true);
     try {
       await signInWithGoogle();
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Sign-in was cancelled or failed.');
+      setAuthError(friendlyAuthError(err));
+    } finally {
+      setAuthSigningIn(false);
     }
   };
 
@@ -215,6 +221,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         firebaseUser,
         userProfile,
         authError,
+        authSigningIn,
         signIn,
         signOutUser,
         bundle,

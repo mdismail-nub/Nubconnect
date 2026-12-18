@@ -248,17 +248,24 @@ export function ClassRoutinePage() {
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               Class Routine
             </h1>
-            <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
-              {activeDept.name}
-              {activeSemester && <>, {activeSemester.name}</>}
-              {sectionLevel && <>, {semesterOrdinal(sectionLevel)} Semester</>}
+            <p className="text-sm leading-relaxed text-slate-600 sm:text-base">{activeDept.name}</p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               {effectiveSection && (
-                <>
-                  {', '}
-                  <span className="font-semibold text-slate-900">Section {effectiveSection}</span>
-                </>
+                <span className="rounded-full bg-blue-700 px-4 py-1.5 text-sm font-extrabold text-white shadow-md shadow-blue-700/25">
+                  Section {effectiveSection}
+                </span>
               )}
-            </p>
+              {sectionLevel && (
+                <span className="rounded-full bg-blue-100 px-3.5 py-1.5 text-sm font-bold text-blue-800">
+                  {semesterOrdinal(sectionLevel)} Semester
+                </span>
+              )}
+              {activeSemester && (
+                <span className="rounded-full bg-emerald-100 px-3.5 py-1.5 text-sm font-bold text-emerald-800">
+                  {activeSemester.name}
+                </span>
+              )}
+            </div>
             {activeSemester?.lastUpdatedDisplay && (
               <p className="text-xs text-slate-500">
                 Last updated: {activeSemester.lastUpdatedDisplay}
@@ -268,7 +275,7 @@ export function ClassRoutinePage() {
 
           <div className="flex flex-wrap items-center gap-2 no-print">
             <Button
-              size="sm"
+              className="px-6"
               onClick={() => openExport('png')}
               disabled={filteredSchedules.length === 0}
             >
@@ -277,18 +284,18 @@ export function ClassRoutinePage() {
             </Button>
             <Button
               variant="outline"
-              size="sm"
+              className="px-6"
               onClick={() => openExport('pdf')}
               disabled={filteredSchedules.length === 0}
             >
               <FileDown className="h-4 w-4" aria-hidden="true" />
               Download PDF
             </Button>
-            <Button variant="outline" size="sm" onClick={() => window.print()}>
+            <Button variant="outline" onClick={() => window.print()}>
               <Printer className="h-4 w-4" aria-hidden="true" />
               Print
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => openReportDialog()}>
+            <Button variant="ghost" onClick={() => openReportDialog()}>
               <AlertCircle className="h-4 w-4" aria-hidden="true" />
               Report Issue
             </Button>
@@ -301,7 +308,7 @@ export function ClassRoutinePage() {
         <div className="flex items-start gap-3">
           <CalendarRange className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" aria-hidden="true" />
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-lg font-extrabold text-slate-900">
               Taking courses from different semesters?
             </h2>
             <p className="mt-0.5 max-w-xl text-sm leading-relaxed text-slate-600">
@@ -311,6 +318,8 @@ export function ClassRoutinePage() {
           </div>
         </div>
         <Button
+          variant="success"
+          size="lg"
           className="shrink-0"
           onClick={() => {
             if (firebaseUser) setActivePage('my-routine');
@@ -405,10 +414,10 @@ export function ClassRoutinePage() {
                 role="tab"
                 aria-selected={viewMode === mode}
                 onClick={() => setViewMode(mode)}
-                className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition-colors cursor-pointer ${
                   viewMode === mode
-                    ? 'bg-white text-slate-900'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-blue-700 text-white shadow-md'
+                    : 'text-slate-700 hover:bg-white hover:text-slate-900'
                 }`}
               >
                 {label}
@@ -466,14 +475,14 @@ export function ClassRoutinePage() {
                 type="button"
                 onClick={() => setSelectedDay(day)}
                 aria-pressed={selectedDay === day}
-                className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                className={`whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-bold transition-colors cursor-pointer sm:text-sm ${
                   selectedDay === day
-                    ? 'bg-white text-slate-900'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-blue-700 text-white shadow-md'
+                    : 'text-slate-700 hover:bg-white hover:text-slate-900'
                 }`}
               >
                 {DAY_LABELS[day]}
-                {day === today && <span className="ml-1.5 text-blue-700">(Today)</span>}
+                {day === today && <span className="ml-1.5 rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-white">Today</span>}
               </button>
             ))}
           </div>
@@ -512,7 +521,7 @@ export function ClassRoutinePage() {
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-3">
-                        <span className="text-sm font-medium tabular-nums text-slate-900">
+                        <span className="rounded-xl bg-blue-50 px-3 py-1.5 text-sm font-bold tabular-nums text-blue-800">
                           {item.timeLabel}
                         </span>
                         <Button
@@ -574,7 +583,7 @@ export function ClassRoutinePage() {
               <p className="text-sm text-slate-600">
                 Please sign in with Google to submit a verified discrepancy report.
               </p>
-              <Button onClick={() => void signIn()}>Sign In with Google</Button>
+              <Button size="lg" className="w-full sm:w-auto" onClick={() => void signIn()}>Sign In with Google</Button>
             </div>
           ) : (
             <form onSubmit={handleReportSubmit} className="space-y-4">
