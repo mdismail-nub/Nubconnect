@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { AlertCircle, Printer } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { toPng } from 'html-to-image';
+import { AlertCircle, Download, Printer } from 'lucide-react';
+import { RoutineDownloadSheet } from './RoutineDownloadSheet';
 import { useApp } from '../context/AppContext';
 import {
   filterSchedules,
@@ -55,6 +57,9 @@ export function ClassRoutinePage() {
 
   const [viewMode, setViewMode] = useState<'weekly' | 'daily'>('weekly');
   const [selectedSection, setSelectedSection] = useState<string>('5B');
+  const [downloadingRoutine, setDownloadingRoutine] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
+  const downloadSheetRef = useRef<HTMLDivElement>(null);
   const [selectedDay, setSelectedDay] = useState<DayOfWeek>('SATURDAY');
 
   // Report Issue Dialog state
@@ -108,6 +113,29 @@ export function ClassRoutinePage() {
     () => getDailyRoutineChronological(filteredSchedules, selectedDay),
     [filteredSchedules, selectedDay],
   );
+
+  const handleDownloadRoutine = async () => {
+    if (!downloadSheetRef.current || !activeSemester || !effectiveSection) return;
+    setDownloadingRoutine(true);
+    setDownloadError('');
+    try {
+      const imageUrl = await toPng(downloadSheetRef.current, {
+        pixelRatio: 2,
+        backgroundColor: '#f8fcff',
+        cacheBust: true,
+        skipFonts: true,
+      });
+      const link = document.createElement('a');
+      const fileSection = effectiveSection.replace(/[^a-z0-9_-]/gi, '-');
+      link.download = `class-routine-section-${fileSection}.png`;
+      link.href = imageUrl;
+      link.click();
+    } catch {
+      setDownloadError('Unable to download the routine. Please try again.');
+    } finally {
+      setDownloadingRoutine(false);
+    }
+  };
 
   const openReportDialog = (sched?: ClassSchedule) => {
     setReportTarget(sched ?? null);
@@ -222,11 +250,16 @@ export function ClassRoutinePage() {
             <AlertCircle className="h-4 w-4 text-slate-600" />
             Report Issue
           </Button>
+          <Button variant="outline" size="sm" onClick={() => void handleDownloadRoutine()} disabled={downloadingRoutine || !effectiveSection}>
+            <Download className="h-4 w-4 text-slate-600" />
+            {downloadingRoutine ? 'Preparing...' : 'Download Routine'}
+          </Button>
           <Button variant="outline" size="sm" onClick={() => window.print()}>
             <Printer className="h-4 w-4 text-slate-600" />
             Print Routine
           </Button>
         </div>
+        {downloadError && <p role="alert" className="no-print text-sm text-red-700">{downloadError}</p>}
       </div>
 
       {/* Filter & View Mode Toolbar */}
@@ -574,6 +607,15 @@ export function ClassRoutinePage() {
             </CardContent>
           </Card>
         </div>
+      )}
+
+      {activeSemester && (
+        <RoutineDownloadSheet
+          captureRef={downloadSheetRef}
+          section={effectiveSection}
+          schedules={filteredSchedules}
+          semesterName={activeSemester.name}
+        />
       )}
 
       {/* Source Footnote */}
