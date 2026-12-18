@@ -230,7 +230,7 @@ export function FreeRoomFinderPage() {
   return (
     <div className="space-y-8">
       <div className="page-heading">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
           Free Room Finder
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -508,7 +508,7 @@ export function FreeRoomFinderPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-3xl border border-slate-100 bg-white shadow-soft">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">

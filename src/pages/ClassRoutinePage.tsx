@@ -245,7 +245,7 @@ export function ClassRoutinePage() {
       <div className="page-heading">
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div className="space-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               Class Routine
             </h1>
             <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -389,7 +389,7 @@ export function ClassRoutinePage() {
           </div>
 
           <div
-            className="flex items-center gap-1 self-start rounded-lg bg-slate-100 p-1 lg:self-end"
+            className="flex items-center gap-1 self-start rounded-2xl bg-slate-100 p-1 lg:self-end"
             role="tablist"
             aria-label="Routine view"
           >
@@ -459,7 +459,7 @@ export function ClassRoutinePage() {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="no-print flex flex-wrap items-center gap-1.5 rounded-lg bg-slate-100 p-1 sm:w-fit">
+          <div className="no-print flex flex-wrap items-center gap-1.5 rounded-2xl bg-slate-100 p-1 sm:w-fit">
             {ROUTINE_DAYS.map((day) => (
               <button
                 key={day}
@@ -534,7 +534,7 @@ export function ClassRoutinePage() {
       )}
 
       {/* Source footnote (preserved) */}
-      <div className="space-y-1 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600">
+      <div className="space-y-1 rounded-3xl border border-slate-100 bg-white shadow-soft px-4 py-3 text-xs leading-relaxed text-slate-600">
         <p>
           <span className="font-medium text-slate-900">Course Note:</span> {ROUTINE_SPECIAL_NOTE}
         </p>
@@ -577,7 +577,7 @@ export function ClassRoutinePage() {
             </div>
           ) : (
             <form onSubmit={handleReportSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+              <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-600">
                 <div>
                   <span className="font-medium text-slate-900">Section:</span> {effectiveSection}
                 </div>

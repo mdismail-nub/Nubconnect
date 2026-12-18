@@ -248,7 +248,7 @@ export function PersonalRoutinePage() {
   return (
     <div className="space-y-6">
       <div className="page-heading">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
           My Personalized Routine
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">

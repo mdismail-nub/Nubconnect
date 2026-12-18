@@ -144,7 +144,7 @@ export function WeeklyTimetable({
   );
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <div className="overflow-x-auto rounded-3xl border border-slate-100 bg-white shadow-soft">
       <table className="w-full min-w-[920px] border-collapse text-left">
         <caption className="sr-only">Weekly class timetable, Saturday to Thursday</caption>
         <thead>

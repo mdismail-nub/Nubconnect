@@ -169,7 +169,7 @@ export function RoutineExportDialog({
           </p>
           <div
             ref={previewWrapRef}
-            className="relative overflow-hidden rounded-lg border border-slate-200 bg-white"
+            className="relative overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-soft"
             style={{ height: previewHeight }}
             aria-hidden="true"
           >
@@ -204,7 +204,7 @@ export function RoutineExportDialog({
         )}
 
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1" role="radiogroup" aria-label="File format">
+          <div className="flex items-center gap-1 rounded-2xl bg-slate-100 p-1" role="radiogroup" aria-label="File format">
             {(['png', 'pdf'] as ExportFormat[]).map((f) => (
               <button
                 key={f}

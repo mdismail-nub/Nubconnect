@@ -1,5 +1,6 @@
 import React from 'react';
 import { Button } from './ui/primitives';
+import { Brand } from './Brand';
 
 interface State {
   hasError: boolean;
@@ -16,8 +17,9 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-lg border border-slate-200 bg-white p-6 space-y-4">
+        <div className="min-h-screen pastel-hero flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-3xl border border-slate-100 bg-white shadow-soft p-6 space-y-4">
+            <Brand wordmarkClassName="text-xl" />
             <h1 className="text-xl font-bold text-slate-900">Something went wrong</h1>
             <p className="text-sm text-slate-600 break-words">{this.state.message}</p>
             <Button onClick={() => window.location.reload()}>Reload Application</Button>

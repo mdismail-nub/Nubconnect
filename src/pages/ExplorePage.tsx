@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useApp, type ActivePage } from '../context/AppContext';
-import { Badge } from '../components/ui/primitives';
+import { Badge, Button } from '../components/ui/primitives';
 
 interface Feature {
   id: ActivePage;
@@ -92,7 +92,7 @@ export function ExplorePage() {
   return (
     <div className="space-y-10">
       <div className="page-heading">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
           Explore NUB Connect
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -102,33 +102,24 @@ export function ExplorePage() {
       </div>
 
       <section aria-label="Available features">
-        <ul className="divide-y divide-slate-200 border-y border-slate-200">
-          {FEATURES.map((feature) => {
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((feature, i) => {
             const Icon = feature.icon;
+            const tints = ['bg-blue-50 text-blue-700','bg-emerald-50 text-emerald-700','bg-amber-50 text-amber-700','bg-rose-50 text-rose-600','bg-indigo-50 text-indigo-600'];
             return (
-              <li key={feature.id}>
-                <button
-                  type="button"
-                  onClick={() => openFeature(feature)}
-                  className="flex w-full items-center gap-4 py-4 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                >
-                  <Icon className="h-5 w-5 shrink-0 text-blue-700" aria-hidden="true" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-slate-900">
-                      {feature.title}
-                    </span>
-                    <span className="mt-0.5 block text-sm leading-relaxed text-slate-600">
-                      {feature.description}
-                    </span>
-                  </span>
-                  <span className="hidden shrink-0 text-sm font-medium text-blue-700 sm:block">
-                    {feature.needsSignIn && !firebaseUser ? 'Sign in to create' : feature.action}
-                  </span>
-                </button>
-              </li>
+              <article key={feature.id} className="flex flex-col rounded-[2rem] border border-slate-100 bg-white p-6 shadow-soft transition duration-200 hover:-translate-y-1 hover:shadow-lift">
+                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tints[i % tints.length]}`}>
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h2 className="mt-5 text-lg font-bold text-slate-900">{feature.title}</h2>
+                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-slate-600">{feature.description}</p>
+                <Button variant="secondary" className="mt-5 self-start" onClick={() => openFeature(feature)}>
+                  {feature.needsSignIn && !firebaseUser ? 'Sign in to create' : feature.action}
+                </Button>
+              </article>
             );
           })}
-        </ul>
+        </div>
       </section>
 
       <section aria-label="Coming soon">
@@ -136,25 +127,22 @@ export function ExplorePage() {
         <p className="mt-1 text-sm text-slate-500">
           These features are planned for future releases and are not available yet.
         </p>
-        <ul className="mt-3 divide-y divide-slate-200 border-y border-slate-200">
+        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {FUTURE_FEATURES.map((feature) => {
             const Icon = feature.icon;
             return (
-              <li key={feature.title} className="flex items-center gap-4 py-4" aria-disabled="true">
-                <Icon className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-700">
-                    {feature.title}
-                    <Badge variant="warning">Coming Soon</Badge>
-                  </span>
-                  <span className="mt-0.5 block text-sm leading-relaxed text-slate-500">
-                    {feature.description}
-                  </span>
+              <article key={feature.title} className="rounded-[2rem] border border-dashed border-slate-200 bg-slate-50 p-6" aria-disabled="true">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-soft">
+                  <Icon className="h-6 w-6" aria-hidden="true" />
                 </span>
-              </li>
+                <h3 className="mt-5 flex flex-wrap items-center gap-2 text-lg font-bold text-slate-700">
+                  {feature.title} <Badge variant="warning">Coming Soon</Badge>
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{feature.description}</p>
+              </article>
             );
           })}
-        </ul>
+        </div>
       </section>
     </div>
   );
