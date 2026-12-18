@@ -4,6 +4,52 @@
   --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
   --font-serif: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --color-background: #f3f6ef;
+  --color-foreground: #17251d;
+  --color-card: #ffffff;
+  --color-card-foreground: #17251d;
+  --color-primary: #31644e;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #e8efe6;
+  --color-secondary-foreground: #24392c;
+  --color-muted: #edf1e9;
+  --color-muted-foreground: #64736a;
+  --color-accent: #ddf36b;
+  --color-accent-foreground: #17251d;
+  --color-border: #dce4d9;
+  --color-ring: #31644e;
+  --color-slate-50: #f3f6ef;
+  --color-slate-100: #e9efe6;
+  --color-slate-200: #dce4d9;
+  --color-slate-300: #c9d5ca;
+  --color-slate-400: #9aa99d;
+  --color-slate-500: #748379;
+  --color-slate-600: #5e6e63;
+  --color-slate-700: #405247;
+  --color-slate-800: #293b30;
+  --color-slate-900: #17251d;
+  --color-slate-950: #111b15;
+  --color-blue-50: #edf4ed;
+  --color-blue-100: #dcebdd;
+  --color-blue-200: #bdd7c2;
+  --color-blue-300: #99bfa0;
+  --color-blue-400: #6f9f7c;
+  --color-blue-500: #4b8060;
+  --color-blue-600: #3d7054;
+  --color-blue-700: #31644e;
+  --color-blue-800: #284f3e;
+  --color-blue-900: #203e32;
+  --color-blue-950: #13271e;
+  --color-emerald-50: #edf4ed;
+  --color-emerald-100: #dcebdd;
+  --color-emerald-200: #bdd7c2;
+  --color-emerald-700: #31644e;
+  --color-emerald-800: #284f3e;
+  --color-amber-50: #f6f7e9;
+  --color-amber-100: #edf1cf;
+  --color-amber-200: #e2e9aa;
+  --color-amber-700: #526335;
+  --color-amber-800: #394a28;
 }
 
 @layer base {
@@ -12,12 +58,21 @@
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --app-paper: #f3f6ef;
+    --app-ink: #17251d;
+    --app-leaf: #31644e;
+    --app-mist: #e9efe6;
+    --app-lime: #ddf36b;
+  }
+
+  html {
+    background: var(--app-paper);
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #f7f9fc;
-    color: #172033;
+    background-color: var(--app-paper);
+    color: var(--app-ink);
     overflow-x: hidden;
     line-height: 1.5;
   }
@@ -36,8 +91,8 @@
   }
 
   ::selection {
-    background: #cfe3ff;
-    color: #172033;
+    background: var(--app-lime);
+    color: var(--app-ink);
   }
 }
 
@@ -46,7 +101,7 @@
 }
 
 .eyebrow {
-  color: #42699e;
+  color: var(--app-leaf);
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -54,20 +109,63 @@
   text-transform: uppercase;
 }
 
-.hero-panel {
-  background:
-    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 88%), transparent 60%),
-    linear-gradient(145deg, #e7f0fb 0%, #eef3f7 52%, #e7f1ee 100%);
+.home-hero {
+  background-color: var(--app-mist);
+}
+
+.home-hero-wash {
+  background: linear-gradient(180deg, rgb(243 246 239 / 96%) 0%, rgb(243 246 239 / 78%) 31%, rgb(243 246 239 / 12%) 70%, rgb(23 37 29 / 12%) 100%);
 }
 
 .module-card {
-  box-shadow: 0 2px 5px rgb(23 32 51 / 3%);
+  box-shadow: 0 3px 12px rgb(23 37 29 / 4%);
 }
 
-.tint-blue { background-color: #edf4ff; }
-.tint-lilac { background-color: #f2f0fb; }
-.tint-mint { background-color: #edf6f1; }
-.tint-sand { background-color: #f8f3e9; }
+.tint-blue { background-color: #edf4ed; }
+.tint-lilac { background-color: #f0f3e9; }
+.tint-mint { background-color: #e8efe6; }
+.tint-sand { background-color: #f1f3e7; }
+
+.page-heading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 1.75rem;
+  background: linear-gradient(115deg, #ffffff 0%, #f3f6ef 100%);
+  padding: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .page-heading {
+    padding: 2rem 2.25rem;
+  }
+}
+
+.app-shell main {
+  padding-top: 2.5rem;
+  padding-bottom: 3.5rem;
+}
+
+.app-shell header {
+  box-shadow: 0 1px 0 rgb(23 37 29 / 3%);
+}
+
+.app-shell footer {
+  background: #fff;
+}
+
+@media (max-width: 640px) {
+  .app-shell main {
+    padding-top: 1.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .home-hero {
+    min-height: 31rem;
+    background-position: 54% center;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

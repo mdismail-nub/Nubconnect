@@ -220,7 +220,7 @@ export function FreeRoomFinderPage() {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-1">
+      <div className="page-heading space-y-1">
         <p className="eyebrow">Space for focused work</p>
         <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
           Free Room Finder
