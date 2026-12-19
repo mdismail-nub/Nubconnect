@@ -15,6 +15,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import type { ImportPreview } from '../lib/importParser';
 import { intervalsOverlap } from '../lib/validation';
 import type {
   AcademicEvent,
@@ -1111,5 +1112,272 @@ export async function syncSourceDocumentsToFirestore(actorUid: string, actorEmai
     return operations.length;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, 'batch_sync_source_documents');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Admin file-upload import (merge/upsert; never deletes existing data)
+// ---------------------------------------------------------------------------
+
+export interface ImportApplyResult {
+  created: number;
+  updated: number;
+  flagged: number;
+  byCollection: Record<string, { created: number; updated: number }>;
+}
+
+type DocData = Record<string, unknown>;
+
+async function fetchCollectionMap(col: string, max = 2000): Promise<Map<string, DocData>> {
+  const snap = await getDocs(query(collection(db, col), limit(max)));
+  const map = new Map<string, DocData>();
+  snap.docs.forEach((d) => map.set(d.id, d.data() as DocData));
+  return map;
+}
+
+/**
+ * Merge an import preview into Firestore.
+ *
+ * Safety properties:
+ * - Upsert only (merge: true). Nothing is ever deleted by an import.
+ * - Existing documents are matched by natural key (course code, faculty
+ *   initials, schedule day/slot/room/section/course, event title+date) and
+ *   updated in place under their existing IDs, so re-uploads and overlaps
+ *   with the seeded Spring 2027 data update instead of duplicating.
+ * - Admin-verified fields are never clobbered: room capacity/availability,
+ *   faculty public-contact visibility/photo/desk, private contacts already
+ *   on file, department status/leadership, the current-semester flag, and
+ *   verified statuses are preserved.
+ * - Rules require createdAt == request.time on create and an unchanged
+ *   createdAt on update, so existence is checked first and createdAt is
+ *   only sent for new documents.
+ * - Low-confidence rows land in imported_records (Data Verification).
+ */
+export async function applyImport(
+  preview: ImportPreview,
+  actorUid: string,
+  actorEmail: string,
+  onProgress?: (done: number, total: number) => void,
+): Promise<ImportApplyResult> {
+  try {
+    const [
+      existingDepartments, existingSemesters, existingSections, existingCourses,
+      existingFaculty, existingPrivate, existingRooms, existingSchedules,
+      existingEvents, existingFlagged,
+    ] = await Promise.all([
+      fetchCollectionMap('departments'),
+      fetchCollectionMap('semesters'),
+      fetchCollectionMap('sections'),
+      fetchCollectionMap('courses'),
+      fetchCollectionMap('faculty'),
+      fetchCollectionMap('faculty_private'),
+      fetchCollectionMap('rooms'),
+      fetchCollectionMap('class_schedules'),
+      fetchCollectionMap('academic_events'),
+      fetchCollectionMap('imported_records'),
+    ]);
+
+    // Natural-key lookups for ID remapping onto existing documents.
+    const courseIdByCode = new Map<string, string>();
+    existingCourses.forEach((data, id) => {
+      const code = String(data.code ?? '').toUpperCase();
+      if (code && !courseIdByCode.has(code)) courseIdByCode.set(code, id);
+    });
+    const facultyIdByInitials = new Map<string, string>();
+    existingFaculty.forEach((data, id) => {
+      const initials = String(data.initials ?? '').toUpperCase();
+      if (initials && !facultyIdByInitials.has(initials)) facultyIdByInitials.set(initials, id);
+    });
+    const scheduleKey = (s: DocData) => [
+      s.semesterId, s.dayOfWeek, s.slotIndex, s.roomId, s.sectionLabel,
+      String(s.courseCode ?? '').replace(/\s+/g, '').toUpperCase(),
+    ].join('|');
+    const scheduleIdByKey = new Map<string, string>();
+    existingSchedules.forEach((data, id) => scheduleIdByKey.set(scheduleKey(data), id));
+    const eventKey = (e: DocData) => `${String(e.title ?? '').toLowerCase()}|${e.startDate}`;
+    const eventIdByKey = new Map<string, string>();
+    existingEvents.forEach((data, id) => eventIdByKey.set(eventKey(data), id));
+
+    const courseIdRemap = new Map<string, string>();
+    const facultyIdRemap = new Map<string, string>();
+
+    interface Op { col: string; id: string; data: DocData; exists: boolean }
+    const ops: Op[] = [];
+    const push = (col: string, id: string, data: DocData, existing: Map<string, DocData>) => {
+      ops.push({ col, id, data, exists: existing.has(id) });
+    };
+
+    for (const dept of preview.departments) {
+      const existing = existingDepartments.get(dept.id);
+      const data: DocData = { ...dept };
+      if (existing) {
+        // Keep admin-curated department details.
+        delete data.name; delete data.status; delete data.isActive; delete data.shortName;
+      }
+      push('departments', dept.id, data, existingDepartments);
+    }
+    for (const semester of preview.semesters) {
+      const existing = existingSemesters.get(semester.id);
+      const data: DocData = { ...semester };
+      if (existing) {
+        delete data.isCurrent;
+        if (existing.routinePublished === true) data.routinePublished = true;
+        if (existing.isPublished === true) data.isPublished = true;
+      }
+      push('semesters', semester.id, data, existingSemesters);
+    }
+    for (const section of preview.sections) {
+      push('sections', section.id, { ...section }, existingSections);
+    }
+    for (const course of preview.courses) {
+      const targetId = courseIdByCode.get(course.code.toUpperCase()) ?? course.id;
+      courseIdRemap.set(course.id, targetId);
+      const existing = existingCourses.get(targetId);
+      const data: DocData = { ...course, id: targetId };
+      if (existing) {
+        if (!course.title) delete data.title;
+        if (course.credits === undefined) delete data.credits;
+        if (!course.prerequisites) delete data.prerequisites;
+        if (existing.verificationStatus === 'verified') data.verificationStatus = 'verified';
+        // Keep the original package context of an existing course.
+        delete data.packageContext;
+      }
+      push('courses', targetId, data, existingCourses);
+    }
+    for (const faculty of preview.faculty) {
+      const targetId = existingFaculty.has(faculty.id)
+        ? faculty.id
+        : (facultyIdByInitials.get(faculty.initials.toUpperCase()) ?? faculty.id);
+      facultyIdRemap.set(faculty.id, targetId);
+      const existing = existingFaculty.get(targetId);
+      const data: DocData = { ...faculty, id: targetId };
+      if (existing) {
+        // Never reset contact visibility or admin-added profile fields.
+        delete data.publicContactVisible;
+        delete data.advisorContext;
+        if (!faculty.designation) delete data.designation;
+        if (existing.verificationStatus === 'verified') data.verificationStatus = 'verified';
+        if (existing.isActive === false) delete data.isActive;
+      }
+      push('faculty', targetId, data, existingFaculty);
+    }
+    for (const priv of preview.facultyPrivate) {
+      const targetId = facultyIdRemap.get(priv.facultyId) ?? priv.facultyId;
+      const existing = existingPrivate.get(targetId);
+      const data: DocData = { ...priv, facultyId: targetId };
+      if (existing) {
+        // Only fill in missing private contacts; never overwrite verified ones.
+        if (existing.personalPhone) delete data.personalPhone;
+        if (existing.personalEmail) delete data.personalEmail;
+        if (!data.personalPhone && !data.personalEmail) continue;
+      }
+      push('faculty_private', targetId, data, existingPrivate);
+    }
+    for (const room of preview.rooms) {
+      const existing = existingRooms.get(room.id);
+      const data: DocData = { ...room };
+      if (existing) {
+        delete data.verifiedCapacity;
+        delete data.capacityVerified;
+        delete data.availabilityConfirmed;
+        delete data.notes;
+        if (existing.building) delete data.building;
+        if (existing.isActive === false) delete data.isActive;
+      }
+      push('rooms', room.id, data, existingRooms);
+    }
+    for (const schedule of preview.schedules) {
+      const data: DocData = { ...schedule };
+      if (schedule.courseId && courseIdRemap.has(schedule.courseId)) {
+        data.courseId = courseIdRemap.get(schedule.courseId);
+      } else if (!schedule.courseId) {
+        const byCode = courseIdByCode.get(schedule.courseCode.replace(/\s+/g, '').toUpperCase());
+        if (byCode) data.courseId = byCode;
+      }
+      if (schedule.facultyId && facultyIdRemap.has(schedule.facultyId)) {
+        data.facultyId = facultyIdRemap.get(schedule.facultyId);
+      }
+      const targetId = scheduleIdByKey.get(scheduleKey(data)) ?? schedule.id;
+      data.id = targetId;
+      const existing = existingSchedules.get(targetId);
+      if (existing && existing.verificationStatus === 'verified' && schedule.verificationStatus !== 'verified') {
+        // An uncertain re-import must not unpublish a verified class.
+        delete data.isPublished;
+        delete data.verificationStatus;
+      }
+      push('class_schedules', targetId, data, existingSchedules);
+    }
+    for (const event of preview.events) {
+      const targetId = eventIdByKey.get(eventKey(event as unknown as DocData)) ?? event.id;
+      const existing = existingEvents.get(targetId);
+      const data: DocData = { ...event, id: targetId };
+      if (existing) {
+        if (existing.hasConflict === true) {
+          // Preserve an unresolved calendar conflict for admin review.
+          delete data.hasConflict; delete data.isPublished; delete data.verificationStatus;
+        }
+        if (existing.verificationStatus === 'verified') data.verificationStatus = 'verified';
+      }
+      push('academic_events', targetId, data, existingEvents);
+    }
+    for (const flagged of preview.flagged) {
+      const data: DocData = { ...flagged };
+      if (flagged.targetId && courseIdRemap.has(flagged.targetId)) data.targetId = courseIdRemap.get(flagged.targetId);
+      if (flagged.targetId && facultyIdRemap.has(flagged.targetId)) data.targetId = facultyIdRemap.get(flagged.targetId);
+      const existing = existingFlagged.get(flagged.id);
+      if (existing && existing.verificationStatus !== 'pending') continue; // already reviewed
+      push('imported_records', flagged.id, data, existingFlagged);
+    }
+
+    // Data source record (schema allows notes only for extra detail).
+    const countsNote = [
+      `Imported by ${actorEmail}`,
+      `${preview.schedules.length} class entries`,
+      `${preview.courses.length} courses`,
+      `${preview.faculty.length} faculty`,
+      `${preview.events.length} events`,
+      `${preview.flagged.length} flagged for review`,
+    ].join(', ');
+    ops.push({
+      col: 'data_sources',
+      id: preview.dataSource.id,
+      data: {
+        ...preview.dataSource,
+        notes: countsNote.slice(0, 400),
+        importedAt: serverTimestamp(),
+      },
+      exists: false, // data_sources rules have no createdAt requirement
+    });
+
+    const result: ImportApplyResult = { created: 0, updated: 0, flagged: preview.flagged.length, byCollection: {} };
+    const CHUNK = 400;
+    for (let i = 0; i < ops.length; i += CHUNK) {
+      const batch = writeBatch(db);
+      for (const op of ops.slice(i, i + CHUNK)) {
+        const payload: DocData = { ...op.data, updatedAt: serverTimestamp() };
+        if (op.col === 'data_sources') delete payload.updatedAt;
+        if (!op.exists && op.col !== 'data_sources') payload.createdAt = serverTimestamp();
+        batch.set(doc(db, op.col, op.id), stripUndefined(payload) as DocData, { merge: true });
+        const bucket = result.byCollection[op.col] ?? { created: 0, updated: 0 };
+        if (op.exists) { bucket.updated += 1; result.updated += 1; }
+        else { bucket.created += 1; result.created += 1; }
+        result.byCollection[op.col] = bucket;
+      }
+      await batch.commit();
+      onProgress?.(Math.min(i + CHUNK, ops.length), ops.length);
+    }
+
+    await writeAuditLog({
+      actorUid,
+      actorEmail,
+      actorRole: 'admin',
+      action: 'IMPORT_UPLOAD',
+      entityType: 'data_source',
+      entityId: preview.dataSource.id,
+      summary: `Imported ${preview.kind} file "${preview.fileName}": ${result.created} created, ${result.updated} updated, ${result.flagged} flagged for review.`.slice(0, 400),
+    });
+    return result;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'batch_import_upload');
   }
 }
