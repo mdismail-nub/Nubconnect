@@ -19,10 +19,12 @@ import {
   Settings,
   Shield,
   Trash2,
+  UploadCloud,
   Users,
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { ImportPanel } from '../components/admin/ImportPanel';
 import { findConflictingCalendarEvents, EVENT_CATEGORY_LABELS } from '../lib/calendar';
 import { ROUTINE_DAYS, ROUTINE_SLOTS, sortSectionLabels } from '../lib/routine';
 import {
@@ -812,6 +814,7 @@ export function AdminDashboardPage() {
             {(
               [
                 { label: 'Overview', icon: LayoutDashboard, tab: 'overview', show: true },
+                { label: 'Upload & Import', icon: UploadCloud, tab: 'import', show: isAdmin },
                 { label: 'Departments', icon: Building2, tab: 'catalog', focus: 'departments', show: isAdmin },
                 { label: 'Semesters', icon: CalendarRange, tab: 'catalog', focus: 'semesters', show: isAdmin },
                 { label: 'Sections', icon: Layers, tab: 'catalog', focus: 'sections', show: isAdmin },
@@ -2015,6 +2018,20 @@ export function AdminDashboardPage() {
                 </Button>
               </CardContent>
             </Card>
+          </TabsContent>
+        )}
+        {isAdmin && (
+          <TabsContent value="import" className="space-y-6">
+            <ImportPanel
+              firebaseUser={firebaseUser}
+              bundle={bundle}
+              selectedDepartmentId={selectedDepartmentId}
+              selectedSemesterId={selectedSemesterId}
+              onImported={async () => {
+                await Promise.all([refreshBundle(), loadAdminData()]);
+              }}
+              onReviewFlagged={() => setTab('verification')}
+            />
           </TabsContent>
         )}
         </div>

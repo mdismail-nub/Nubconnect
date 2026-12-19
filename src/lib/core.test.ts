@@ -488,3 +488,258 @@ test('timetable PDF export produces a valid portrait document structure', () => 
   assert.ok(text.trimEnd().endsWith('%%EOF'));
   assert.ok(text.includes('startxref'));
 });
+
+import {
+  parseDateRange,
+  parseExcelSheets,
+  parseImportFile,
+  parsePdfLines,
+  parseRoutineCell,
+  normalizeSectionLabel,
+  parseTimeRange,
+  slotIndexForRange,
+} from './importParser';
+
+const importOpts = {
+  departmentId: 'cse',
+  departmentCode: 'CSE',
+  fallbackSemesterId: 'spring-2027',
+  fallbackSemesterName: 'Spring 2027',
+  knownFacultyByInitials: { MUN: { id: 'fac-id_holder_41-mun', fullName: 'Moinuddin' } },
+  knownCourseByCode: { CSE2215: { id: 'course-id_holder_41-cse2215-3', title: 'Digital Logic Design', isLab: false } },
+};
+
+test('import parser reads time ranges, sections, and routine cells', () => {
+  assert.deepEqual(parseTimeRange('11:00 AM - 12:20 PM'), {
+    startTime: '11:00', endTime: '12:20', startMinutes: 660, endMinutes: 740,
+    timeLabel: '11:00 AM - 12:20 PM',
+  });
+  assert.equal(parseTimeRange('11.00-12.20')?.timeLabel, '11:00 AM - 12:20 PM');
+  assert.equal(parseTimeRange('1:00 - 2:20 PM')?.startTime, '13:00');
+  assert.equal(parseTimeRange('9:30 to 10:50')?.endTime, '10:50');
+  assert.equal(parseTimeRange('not a time'), null);
+  assert.equal(slotIndexForRange(parseTimeRange('11:00 AM - 12:20 PM')!), 3);
+  assert.equal(slotIndexForRange(parseTimeRange('6:30 PM - 7:50 PM')!), null);
+  assert.equal(normalizeSectionLabel('Section 5A'), '5A');
+  assert.equal(normalizeSectionLabel('10h'), '10H');
+  assert.equal(normalizeSectionLabel('hello'), null);
+  assert.deepEqual(parseRoutineCell('CSE2215 (5A) MUN'), {
+    courseCode: 'CSE2215', sectionLabel: '5A', facultyInitials: 'MUN', isLab: false,
+  });
+  assert.equal(parseRoutineCell('CSE 3272 Lab 8C SAD').isLab, true);
+});
+
+test('import parser parses an Excel routine grid with merged title rows', () => {
+  const preview = parseExcelSheets([
+    {
+      name: 'Routine',
+      rows: [
+        ['Northern University Bangladesh'],
+        ['Department of Computer Science and Engineering'],
+        ['Class Routine, Spring 2027'],
+        ['Day', 'Time', 'Course Code', 'Course Title', 'Section', 'Room', 'Faculty'],
+        ['Saturday', '9:30 AM - 10:50 AM', 'CSE2215', 'Digital Logic Design', '5A', '402', 'MUN'],
+        ['Saturday', '11.00-12.20', 'CSE2111', 'Data Structure', '3D', '402', 'SHK'],
+        ['', '1:00 - 2:20 PM', 'CSE2317', '', '6B', '402', 'NN'],
+        ['Sunday', '2:30 PM - 3:50 PM', 'CSE3272', 'Compiler Lab', '8C', '408(LAB)', 'SAD'],
+        ['Friday', '9:30 AM - 10:50 AM', 'CSE1102', '', '2A', '405', 'RUM'],
+        ['Monday', 'whenever', 'CSE1307', '', '4A', '418', 'MNC'],
+      ],
+    },
+  ], { ...importOpts, kind: 'routine', fileName: 'routine.xlsx' });
+
+  assert.equal(preview.schedules.length, 4);
+  const first = preview.schedules[0];
+  assert.equal(first.dayOfWeek, 'SATURDAY');
+  assert.equal(first.slotIndex, 2);
+  assert.equal(first.sectionLabel, '5A');
+  assert.equal(first.roomId, 'room-402');
+  assert.equal(first.facultyName, 'Moinuddin');
+  assert.equal(first.courseTitle, 'Digital Logic Design');
+  assert.equal(first.isPublished, true);
+  // Day carries down to the blank-day row.
+  assert.equal(preview.schedules[2].dayOfWeek, 'SATURDAY');
+  assert.equal(preview.schedules[2].startTime, '13:00');
+  // Lab room type inferred, capacity never invented.
+  const lab = preview.rooms.find((r) => r.roomNumber === '408(LAB)');
+  assert.equal(lab?.roomType, 'Computer Lab');
+  assert.equal(lab?.verifiedCapacity, null);
+  assert.equal(lab?.capacityVerified, false);
+  // Friday + unreadable time are flagged, never guessed into the routine.
+  assert.equal(preview.flagged.length, 2);
+  assert.ok(preview.flagged.every((f) => f.verificationStatus === 'pending'));
+  assert.deepEqual(
+    preview.sections.map((s) => s.label).sort(),
+    ['3D', '5A', '6B', '8C'],
+  );
+  assert.equal(preview.semesters[0].id, 'spring-2027');
+  assert.equal(preview.semesters[0].routinePublished, true);
+});
+
+test('import parser is deterministic so re-uploads merge instead of duplicating', () => {
+  const sheets = [{
+    name: '5A',
+    rows: [
+      ['Day', 'Time', 'Course', 'Room', 'Teacher'],
+      ['Saturday', '9:30 AM - 10:50 AM', 'CSE2215', '402', 'MUN'],
+      ['Saturday', '9:30 AM - 10:50 AM', 'CSE2215', '402', 'MUN'],
+    ],
+  }];
+  const a = parseExcelSheets(sheets, { ...importOpts, kind: 'routine', fileName: 'r.xlsx' });
+  const b = parseExcelSheets(sheets, { ...importOpts, kind: 'routine', fileName: 'r.xlsx' });
+  assert.equal(a.schedules.length, 1); // exact duplicate row collapsed
+  assert.equal(a.schedules[0].id, b.schedules[0].id);
+  assert.equal(a.schedules[0].sectionLabel, '5A'); // section from sheet name
+  assert.equal(a.dataSource.id, b.dataSource.id);
+});
+
+test('import parser parses a matrix routine sheet (times across, rooms down)', () => {
+  const preview = parseExcelSheets([
+    {
+      name: 'Saturday',
+      rows: [
+        ['Class Routine Spring 2027'],
+        ['Room', '9:30 AM - 10:50 AM', '11:00 AM - 12:20 PM'],
+        ['402', 'CSE2215 (5A) MUN', 'CSE2111 (3D) SHK'],
+        ['403', '', 'ENG1203 (3B) MLK'],
+      ],
+    },
+  ], { ...importOpts, kind: 'routine', fileName: 'matrix.xlsx' });
+  assert.equal(preview.schedules.length, 3);
+  assert.ok(preview.schedules.every((s) => s.dayOfWeek === 'SATURDAY'));
+  assert.equal(preview.schedules[1].slotIndex, 3);
+  assert.equal(preview.schedules[2].roomNumber, '403');
+});
+
+test('import parser parses registration-package Excel sheets', () => {
+  const preview = parseExcelSheets([
+    {
+      name: 'Courses',
+      rows: [
+        ['Registration Package Spring 2027, Program ID Code 42'],
+        ['Course Code', 'Course Title', 'Credits', 'Prerequisites', 'Semester'],
+        ['CSE 2319', 'Database Management System', 3, 'CSE2111, CSE2263', '6th'],
+        ['CSE 2367', 'Database Management Systems Lab Work', 1, '', '6th'],
+      ],
+    },
+    {
+      name: 'Advisors',
+      rows: [
+        ['Name', 'Initials', 'Designation', 'Phone', 'Email', 'ID Range'],
+        ['Moinuddin', 'MUN', 'Lecturer', '01621556319', 'moinuddin733@gmail.com', '41230301863-41230301967'],
+      ],
+    },
+    {
+      name: 'Calendar',
+      rows: [
+        ['Date', 'Event'],
+        ['06 December 2026', 'Online Registration Spring 2027 Begins'],
+        ['08-10 January 2027', 'Commencement of Classes'],
+      ],
+    },
+  ], { ...importOpts, kind: 'registration', fileName: 'package.xlsx' });
+
+  assert.equal(preview.courses.length, 2);
+  assert.equal(preview.courses[0].code, 'CSE2319');
+  assert.equal(preview.courses[0].credits, 3);
+  assert.equal(preview.courses[0].prerequisites, 'CSE2111, CSE2263');
+  assert.equal(preview.courses[0].packageContext, 'PROGRAM_ID_42');
+  assert.equal(preview.courses[1].isLab, true);
+  assert.equal(preview.faculty.length, 1);
+  assert.equal(preview.faculty[0].id, 'fac-program_id_42-mun');
+  // Contacts stay private, never publicly visible from an import.
+  assert.equal(preview.faculty[0].publicContactVisible, false);
+  assert.equal(preview.facultyPrivate[0].personalPhone, '01621556319');
+  assert.equal(preview.events.length, 2);
+  assert.equal(preview.events[0].startDate, '2026-12-06');
+  assert.equal(preview.events[0].category, 'registration');
+  assert.equal(preview.events[1].startDate, '2027-01-08');
+  assert.equal(preview.events[1].endDate, '2027-01-10');
+});
+
+test('import parser parses PDF text lines for routine and package', () => {
+  const routine = parsePdfLines([
+    { text: 'Northern University Bangladesh', page: 1 },
+    { text: 'Class Routine Spring 2027', page: 1 },
+    { text: 'Saturday', page: 1 },
+    { text: '9:30 AM - 10:50 AM CSE2215 5A Room 402 MUN', page: 1 },
+    { text: '11:00 AM - 12:20 PM CSE2111 3D Room 402 SHK', page: 1 },
+    { text: 'Section 6B', page: 2 },
+    { text: 'Sunday 1:00 PM - 2:20 PM CSE2317 Room 404 NN', page: 2 },
+  ], { ...importOpts, kind: 'routine', fileName: 'routine.pdf' }, 2);
+  assert.equal(routine.schedules.length, 3);
+  assert.equal(routine.schedules[0].facultyName, 'Moinuddin');
+  assert.equal(routine.schedules[2].sectionLabel, '6B');
+  assert.equal(routine.schedules[2].dayOfWeek, 'SUNDAY');
+
+  const pkg = parsePdfLines([
+    { text: 'CSE Registration Package Spring 2027', page: 1 },
+    { text: 'Academic Calendar', page: 3 },
+    { text: '06 December 2026 Online Registration Begins', page: 3 },
+    { text: '22 December 2026 Last Date of Registration with Fine', page: 3 },
+    { text: '6th Semester', page: 5 },
+    { text: 'CSE 2319 Database Management System 3 credits', page: 5 },
+    { text: 'Advisor List', page: 8 },
+    { text: 'Moinuddin (MUN) Lecturer 01621556319 moinuddin733@gmail.com', page: 8 },
+  ], { ...importOpts, kind: 'registration', fileName: 'package.pdf' }, 14);
+  assert.equal(pkg.events.length, 2);
+  assert.equal(pkg.events[1].category, 'deadline');
+  assert.equal(pkg.courses.length, 1);
+  assert.equal(pkg.courses[0].title, 'Database Management System');
+  assert.equal(pkg.courses[0].credits, 3);
+  assert.equal(pkg.courses[0].packageSemesterLabel, '6th');
+  assert.equal(pkg.faculty.length, 1);
+  assert.equal(pkg.faculty[0].initials, 'MUN');
+  assert.equal(pkg.facultyPrivate[0].personalEmail, 'moinuddin733@gmail.com');
+});
+
+test('import parser flags uncertain classes instead of publishing guesses', () => {
+  const preview = parseExcelSheets([
+    {
+      name: 'Routine',
+      rows: [
+        ['Day', 'Time', 'Course Code', 'Section', 'Room', 'Faculty'],
+        ['Saturday', '9:30 AM - 10:50 AM', 'HUM1301', '4C', '415', ''],
+        ['Saturday', '9:30 AM - 10:50 AM', 'CSE2215', '5A', '402', 'MUN'],
+        ['Saturday', '9:30 AM - 10:50 AM', 'CSE2111', '5A', '403', 'SHK'],
+      ],
+    },
+  ], { ...importOpts, kind: 'routine', fileName: 'routine.xlsx' });
+  const noFaculty = preview.schedules.find((s) => s.courseCode === 'HUM 1301');
+  assert.equal(noFaculty?.isPublished, false);
+  assert.equal(noFaculty?.verificationStatus, 'flagged');
+  // Same section/day/slot clash is held for review.
+  const clash = preview.schedules.find((s) => s.courseCode === 'CSE 2111');
+  assert.equal(clash?.isPublished, false);
+  assert.ok(preview.flagged.length >= 2);
+  assert.ok(preview.warnings.length >= 0);
+});
+
+test('import date parsing handles ranges and rejects impossible dates', () => {
+  assert.deepEqual(parseDateRange('06 December 2026'), {
+    startDate: '2026-12-06', endDate: '2026-12-06', dateDisplay: '06 December 2026',
+  });
+  assert.equal(parseDateRange('December 6, 2026')?.startDate, '2026-12-06');
+  assert.equal(parseDateRange('30 February 2027'), null);
+  assert.equal(parseDateRange('sometime soon'), null);
+});
+
+test('import parser reads a generated .xlsx file end to end', async () => {
+  const XLSX = await import('xlsx');
+  const sheet = XLSX.utils.aoa_to_sheet([
+    ['Class Routine Spring 2027'],
+    ['Day', 'Time', 'Course Code', 'Section', 'Room', 'Faculty'],
+    ['Saturday', '9:30 AM - 10:50 AM', 'CSE2215', '5A', '402', 'MUN'],
+    ['Sunday', '11:00 AM - 12:20 PM', 'CSE2111', '3D', '403', 'SHK'],
+  ]);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, sheet, 'Routine');
+  const buffer = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+  const file = new File([buffer], 'routine-spring-2027.xlsx', {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const preview = await parseImportFile(file, { ...importOpts, kind: 'routine' });
+  assert.equal(preview.schedules.length, 2);
+  assert.equal(preview.stats.units, 1);
+  assert.equal(preview.dataSource.pageCount, 1);
+});
