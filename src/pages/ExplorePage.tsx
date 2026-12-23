@@ -94,7 +94,7 @@ export function ExplorePage() {
       <div className="page-heading">
         <p className="section-label">Discover</p>
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-          Explore NUB Connect
+          Explore NUB Help
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
           The services below cover the information students ask for most often: class schedules,

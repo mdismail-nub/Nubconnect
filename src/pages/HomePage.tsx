@@ -64,7 +64,7 @@ const moduleCards = [
   {
     id: 'explore' as const,
     title: 'Explore',
-    description: 'Every NUB Connect feature and what is coming next.',
+    description: 'Every NUB Help feature and what is coming next.',
     action: 'Explore',
     icon: Compass,
   },
@@ -211,7 +211,7 @@ export function HomePage() {
         </section>
       )}
 
-      <section id="features" aria-label="NUB Connect features" className="scroll-mt-28">
+      <section id="features" aria-label="NUB Help features" className="scroll-mt-28">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="section-label">Quick Access</p>

@@ -433,7 +433,7 @@ export function ClassRoutinePage() {
       {/* Print header */}
       <div className="mb-4 hidden border-b border-slate-300 pb-3 print:block">
         <div className="text-xl font-bold">
-          NUB Connect — {activeDept.name} Class Routine
+          NUB Help — {activeDept.name} Class Routine
         </div>
         <div className="text-sm text-slate-700">
           {activeSemester?.name}, Section {effectiveSection}

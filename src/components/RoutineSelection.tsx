@@ -195,7 +195,7 @@ export function RoutineSelectionCard({ compact = false }: { compact?: boolean })
       {!hasRoutine ? (
         <p role="status" className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
           {!isActiveDept
-            ? `${department?.name ?? 'This department'} is upcoming on NUB Connect. Its routine will appear here once published.`
+            ? `${department?.name ?? 'This department'} is upcoming on NUB Help. Its routine will appear here once published.`
             : term && !term.routinePublished
               ? `The ${term.name} routine is not published yet. Please check back after administrators publish it.`
               : 'No published routine is available for this selection yet.'}

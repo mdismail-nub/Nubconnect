@@ -1,5 +1,5 @@
 /**
- * Admin file-upload import parser for NUB Connect.
+ * Admin file-upload import parser for NUB Help.
  *
  * Pure, testable parsing of class-routine / registration-package files into the
  * existing academic data model. The heavy file readers (SheetJS, pdf.js) are

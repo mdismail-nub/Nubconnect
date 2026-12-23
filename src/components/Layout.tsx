@@ -335,7 +335,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <BrandMark className="h-14 w-14" />
               <Wordmark className="mt-3 text-2xl" />
               <DialogTitle className="mt-4 text-2xl font-extrabold tracking-tight">
-                Sign in to NUB Connect
+                Sign in to NUB Help
               </DialogTitle>
               <DialogDescription className="mt-2 max-w-sm text-[15px] leading-relaxed">
                 One Google account for your personalized routine, room booking requests, and

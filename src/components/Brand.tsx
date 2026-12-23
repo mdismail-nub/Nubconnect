@@ -17,7 +17,7 @@ export function Wordmark({
 }) {
   return (
     <span className={`wordmark whitespace-nowrap leading-none ${light ? 'text-white' : 'text-slate-900'} ${className}`}>
-      NUB <span className={light ? 'text-emerald-300' : 'text-blue-700'}>Connect</span>
+      NUB <span className={light ? 'text-emerald-300' : 'text-blue-700'}>Help</span>
     </span>
   );
 }

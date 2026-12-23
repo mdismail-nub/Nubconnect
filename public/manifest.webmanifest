@@ -1,6 +1,6 @@
 {
-  "name": "NUB Connect — Northern University Bangladesh",
-  "short_name": "NUB Connect",
+  "name": "NUB Help — Northern University Bangladesh",
+  "short_name": "NUB Help",
   "description": "Class routines, faculty contacts, free rooms, and academic calendar for Northern University Bangladesh (NUB) students.",
   "start_url": "/",
   "display": "standalone",
