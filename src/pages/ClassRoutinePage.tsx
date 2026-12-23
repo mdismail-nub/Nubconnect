@@ -11,14 +11,16 @@ import { useApp } from '../context/AppContext';
 import { publishedSectionLabels } from '../components/RoutineSelection';
 import { RoutineExportDialog, type ExportFormat } from '../components/RoutineExportDialog';
 import {
-  ClassCard,
+  BreakRow,
   DAY_LABELS,
+  TimelineClassCard,
   TimetableLegend,
+  WeekStrip,
   WeeklyTimetable,
   classTimings,
-  facultyLabel,
   todayRoutineDay,
 } from '../components/Timetable';
+import { timeToMinutes } from '../lib/validation';
 import {
   filterSchedules,
   getDailyRoutineChronological,
@@ -65,7 +67,7 @@ export function ClassRoutinePage() {
     setActivePage,
   } = useApp();
 
-  const [viewMode, setViewMode] = useState<'weekly' | 'daily'>('weekly');
+  const [viewMode, setViewMode] = useState<'weekly' | 'daily'>('daily');
   const [exportOpen, setExportOpen] = useState(false);
   const [exportFormat, setExportFormat] = useState<ExportFormat>('png');
   const [selectedDay, setSelectedDay] = useState<DayOfWeek>(
@@ -245,6 +247,7 @@ export function ClassRoutinePage() {
       <div className="page-heading">
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div className="space-y-2">
+            <p className="section-label">Class Schedule</p>
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               Class Routine
             </h1>
@@ -404,8 +407,8 @@ export function ClassRoutinePage() {
           >
             {(
               [
-                ['weekly', 'Weekly Timetable'],
-                ['daily', 'Daily View'],
+                ['daily', 'Day Timeline'],
+                ['weekly', 'Week Grid'],
               ] as const
             ).map(([mode, label]) => (
               <button
@@ -463,82 +466,68 @@ export function ClassRoutinePage() {
           <WeeklyTimetable schedules={filteredSchedules} />
           <TimetableLegend />
           <p className="text-xs text-slate-400 md:hidden">
-            Tip: swipe the timetable sideways to see all days, or use Daily View.
+            Tip: swipe the timetable sideways to see all days, or use Day Timeline.
           </p>
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="no-print flex flex-wrap items-center gap-1.5 rounded-2xl bg-slate-100 p-1 sm:w-fit">
-            {ROUTINE_DAYS.map((day) => (
-              <button
-                key={day}
-                type="button"
-                onClick={() => setSelectedDay(day)}
-                aria-pressed={selectedDay === day}
-                className={`whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-bold transition-colors cursor-pointer sm:text-sm ${
-                  selectedDay === day
-                    ? 'bg-blue-700 text-white shadow-md'
-                    : 'text-slate-700 hover:bg-white hover:text-slate-900'
-                }`}
-              >
-                {DAY_LABELS[day]}
-                {day === today && <span className="ml-1.5 rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-white">Today</span>}
-              </button>
-            ))}
+          <WeekStrip
+            selectedDay={selectedDay}
+            onSelect={setSelectedDay}
+            counts={Object.fromEntries(
+              ROUTINE_DAYS.map((day) => [
+                day,
+                filteredSchedules.filter((entry) => entry.dayOfWeek === day).length,
+              ]),
+            )}
+          />
+          <div>
+            <p className="section-label">{activeSemester?.name} · Section {effectiveSection}</p>
+            <h2 className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-extrabold tracking-tight text-slate-900">
+              {DAY_LABELS[selectedDay]}
+              {selectedDay === today && <Badge variant="success">Today</Badge>}
+            </h2>
           </div>
-
-          <Card>
-            <CardHeader className="border-b border-slate-100 pb-4">
-              <CardTitle>
-                {DAY_LABELS[selectedDay]} — Section {effectiveSection}
-                {selectedDay === today && (
-                  <Badge variant="default" className="ml-2 align-middle">Today</Badge>
-                )}
-              </CardTitle>
-              <CardDescription>Chronological schedule for {activeSemester?.name}</CardDescription>
-            </CardHeader>
-            <CardContent className="pt-4">
-              {dailyClasses.length === 0 ? (
-                <div className="space-y-1 py-8 text-center">
-                  <p className="text-sm font-medium text-slate-900">
-                    No classes scheduled on {DAY_LABELS[selectedDay]}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    Section {effectiveSection} has no timetable entries for this day.
-                  </p>
-                </div>
-              ) : (
-                <ul className="divide-y divide-slate-100">
-                  {dailyClasses.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <ClassCard entry={item} timing={timings.get(item.id) ?? null} />
-                        <p className="mt-1.5 text-xs text-slate-500">
-                          Faculty: {facultyLabel(item) ?? 'Not listed in source routine'}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-3">
-                        <span className="rounded-xl bg-blue-50 px-3 py-1.5 text-sm font-bold tabular-nums text-blue-800">
-                          {item.timeLabel}
-                        </span>
+          {dailyClasses.length === 0 ? (
+            <Card>
+              <CardContent className="space-y-1 py-10 text-center">
+                <p className="text-base font-bold text-slate-900">
+                  No classes scheduled on {DAY_LABELS[selectedDay]}
+                </p>
+                <p className="text-sm text-slate-500">
+                  Section {effectiveSection} has no timetable entries for this day.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {dailyClasses.map((item, index) => {
+                const prev = dailyClasses[index - 1];
+                const gap = prev
+                  ? timeToMinutes(item.startTime) - timeToMinutes(prev.endTime)
+                  : 0;
+                return (
+                  <React.Fragment key={item.id}>
+                    {gap >= 15 && <BreakRow minutes={gap} />}
+                    <TimelineClassCard
+                      entry={item}
+                      timing={timings.get(item.id) ?? null}
+                      action={
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="no-print"
+                          className="no-print ml-auto"
                           onClick={() => openReportDialog(item)}
                         >
                           Report
                         </Button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
+                      }
+                    />
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 

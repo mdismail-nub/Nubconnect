@@ -17,16 +17,16 @@ export function Wordmark({
 }) {
   return (
     <span className={`wordmark whitespace-nowrap leading-none ${light ? 'text-white' : 'text-slate-900'} ${className}`}>
-      NUB <span className="text-blue-700">Connect</span>
+      NUB <span className={light ? 'text-emerald-300' : 'text-blue-700'}>Connect</span>
     </span>
   );
 }
 
-export function Brand({ wordmarkClassName = 'text-lg' }: { wordmarkClassName?: string }) {
+export function Brand({ wordmarkClassName = 'text-lg', light = false }: { wordmarkClassName?: string; light?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
       <BrandMark />
-      <Wordmark className={wordmarkClassName} />
+      <Wordmark className={wordmarkClassName} light={light} />
     </span>
   );
 }

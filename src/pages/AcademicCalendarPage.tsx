@@ -194,7 +194,8 @@ export function AcademicCalendarPage() {
       {/* Header */}
       <div className="page-heading flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+            <p className="section-label">Important Dates</p>
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             Academic Calendar
           </h1>
           <p className="text-sm text-slate-600">

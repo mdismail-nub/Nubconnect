@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, CalendarRange, DoorOpen, Loader2, Menu, ShieldCheck, User, X } from 'lucide-react';
+import { AlertCircle, BookOpen, CalendarRange, DoorOpen, Home, Loader2, Menu, ShieldCheck, User, Users, X } from 'lucide-react';
 import { useApp, type ActivePage } from '../context/AppContext';
 import { isSuperAdmin } from '../lib/roles';
 import { updateOwnProfile } from '../services/firestoreService';
@@ -107,7 +107,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const navButtonClass = (isCurrent: boolean) =>
     `relative inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full px-3.5 py-2 text-sm transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
       isCurrent
-        ? 'bg-emerald-100 font-semibold text-emerald-900'
+        ? 'bg-blue-700 font-bold text-white shadow-md shadow-blue-700/25'
         : 'font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900'
     }`;
 
@@ -140,7 +140,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   aria-current={isCurrent ? 'page' : undefined}
                   className={navButtonClass(isCurrent)}
                 >
-                  {isCurrent && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
                   {item.label}
                 </button>
               );
@@ -206,10 +205,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     onClick={() => (item.id === 'features' ? handleFeatures() : handleNavigate(item.id))}
                     aria-current={isCurrent ? 'page' : undefined}
                     className={`flex w-full items-center gap-2 rounded-full px-4 py-3 text-left text-sm transition ${
-                      isCurrent ? 'bg-emerald-100 font-semibold text-emerald-900' : 'font-medium text-slate-700 hover:bg-slate-100'
+                      isCurrent ? 'bg-blue-700 font-bold text-white' : 'font-medium text-slate-700 hover:bg-slate-100'
                     }`}
                   >
-                    {isCurrent && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
                     {item.label}
                   </button>
                 );
@@ -220,7 +218,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   onClick={() => handleNavigate('my-routine')}
                   className={`w-full text-left px-3 py-2.5 rounded-full px-4 py-3 text-sm font-medium ${
                     activePage === 'my-routine'
-                      ? 'bg-emerald-100 text-emerald-900 font-semibold'
+                      ? 'bg-blue-700 text-white font-bold'
                       : 'text-slate-700 hover:bg-slate-50'
                   }`}
                 >
@@ -233,7 +231,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   onClick={() => handleNavigate('admin')}
                   className={`w-full text-left px-3 py-2.5 rounded-full px-4 py-3 text-sm font-medium ${
                     activePage === 'admin'
-                      ? 'bg-emerald-100 text-emerald-900 font-semibold'
+                      ? 'bg-blue-700 text-white font-bold'
                       : 'text-slate-700 hover:bg-slate-50'
                   }`}
                 >
@@ -258,30 +256,69 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="print-full-width mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <main className="print-full-width mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-6 sm:px-6 sm:pt-10 lg:px-8 xl:pb-14">
         {children}
       </main>
 
+
+      {/* Mobile bottom pill navigation */}
+      <nav aria-label="Quick navigation" className="fixed inset-x-3 bottom-3 z-40 xl:hidden no-print">
+        <div className="mx-auto flex max-w-md items-stretch justify-between gap-1 rounded-full border border-white bg-white/95 p-1.5 shadow-lift backdrop-blur">
+          {([
+            { id: 'home' as ActivePage, label: 'Home', icon: Home },
+            { id: 'routine' as ActivePage, label: 'Routine', icon: BookOpen },
+            { id: 'faculty' as ActivePage, label: 'Faculty', icon: Users },
+            { id: 'rooms' as ActivePage, label: 'Rooms', icon: DoorOpen },
+          ]).map((item) => {
+            const Icon = item.icon;
+            const isCurrent = activePage === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleNavigate(item.id)}
+                aria-current={isCurrent ? 'page' : undefined}
+                className={`flex flex-1 flex-col items-center gap-0.5 rounded-full px-2 py-2 text-[11px] font-bold transition ${
+                  isCurrent ? 'bg-blue-700 text-white shadow-md shadow-blue-700/25' : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+                {item.label}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => { setMobileMenuOpen(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            aria-label="Open full menu"
+            className="flex flex-1 flex-col items-center gap-0.5 rounded-full px-2 py-2 text-[11px] font-bold text-slate-600 transition hover:bg-slate-100"
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+            Menu
+          </button>
+        </div>
+      </nav>
+
       {/* Institutional Footer */}
-      <footer className="pastel-band mt-10 no-print">
+      <footer className="pastel-band mt-10 rounded-t-[2.5rem] text-white no-print">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1">
-            <Brand wordmarkClassName="text-xl" />
-            <div className="pt-1 text-sm font-semibold text-slate-900">Northern University Bangladesh</div>
-            <p className="text-xs text-slate-600">
+            <Brand wordmarkClassName="text-xl" light />
+            <div className="pt-1 text-sm font-semibold text-white">Northern University Bangladesh</div>
+            <p className="max-w-md text-xs leading-relaxed text-blue-100">
               Class routines, faculty contacts, free rooms, and academic dates for Northern University Bangladesh students. The initial release covers the Department of Computer Science and Engineering (CSE).
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-blue-200">
               Coming soon: Student Marketplace, Study Resources, and Student Services.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-blue-100">
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => (item.id === 'features' ? handleFeatures() : handleNavigate(item.id))}
-                className="hover:text-slate-900 hover:underline cursor-pointer"
+                className="hover:text-white hover:underline cursor-pointer"
               >
                 {item.label}
               </button>

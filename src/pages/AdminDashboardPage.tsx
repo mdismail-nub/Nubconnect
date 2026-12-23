@@ -743,6 +743,7 @@ export function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="page-heading flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
+          <p className="section-label">Super Admin</p>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             Admin Console
           </h1>
@@ -858,10 +859,10 @@ export function AdminDashboardPage() {
                         }, 80);
                       }
                     }}
-                    className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:w-full ${
+                    className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:w-full ${
                       isCurrent
-                        ? 'bg-blue-50 font-semibold text-blue-800'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                        ? 'bg-blue-700 font-bold text-white shadow-md shadow-blue-700/25'
+                        : 'text-slate-600 hover:bg-white hover:text-slate-900'
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

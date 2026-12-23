@@ -1,67 +1,65 @@
 @import "tailwindcss";
 
 /*
- * NUB Connect design system
- * Primary #243B70 · Secondary #5276B9 · Background #F7F8FC · Surface #FFFFFF
- * Text #172033 / #687386 · Border #E7EAF0
- * Success #16865B · Warning #D99A35 · Danger #D94B4B
- * Existing pages use slate/blue/emerald/amber/red utility scales; those scales
- * are remapped here so every page inherits one consistent identity.
+ * NUB Connect design system (Pinterest-inspired redesign)
+ * Deep indigo-navy #232C5C · Lime accent #A3E635 (text-safe #4D7C0F)
+ * Warm off-white #FAF6EF · Surface #FFFFFF · Ink #161D38
+ * Existing utility scales remapped so every page inherits one identity.
  */
 @theme inline {
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-brand: 'Archivo', 'Inter', system-ui, sans-serif;
   --font-serif: 'Inter', system-ui, sans-serif;
   --font-mono: 'Inter', system-ui, -apple-system, sans-serif;
-  --color-background: #f7f8fc;
-  --color-foreground: #172033;
+  --color-background: #faf6ef;
+  --color-foreground: #161d38;
   --color-card: #ffffff;
-  --color-card-foreground: #172033;
-  --color-primary: #243b70;
+  --color-card-foreground: #161d38;
+  --color-primary: #232c5c;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #eef2f9;
-  --color-secondary-foreground: #243b70;
-  --color-muted: #f0f2f7;
-  --color-muted-foreground: #687386;
-  --color-accent: #5276b9;
+  --color-secondary: #eceef7;
+  --color-secondary-foreground: #232c5c;
+  --color-muted: #f3efe6;
+  --color-muted-foreground: #6d6a63;
+  --color-accent: #4a5aa8;
   --color-accent-foreground: #ffffff;
-  --color-border: #e7eaf0;
-  --color-ring: #5276b9;
+  --color-border: #e9e2d4;
+  --color-ring: #4a5aa8;
 
-  --color-slate-50: #f7f8fc;
-  --color-slate-100: #eef1f6;
-  --color-slate-200: #e7eaf0;
-  --color-slate-300: #cfd6e2;
-  --color-slate-400: #98a2b5;
-  --color-slate-500: #687386;
-  --color-slate-600: #4d586e;
-  --color-slate-700: #38445c;
-  --color-slate-800: #232f47;
-  --color-slate-900: #172033;
-  --color-slate-950: #101828;
+  --color-slate-50: #faf6ef;
+  --color-slate-100: #f3efe6;
+  --color-slate-200: #e9e2d4;
+  --color-slate-300: #d8d0bf;
+  --color-slate-400: #a39c8d;
+  --color-slate-500: #6d6a63;
+  --color-slate-600: #4c4a45;
+  --color-slate-700: #33313e;
+  --color-slate-800: #22263f;
+  --color-slate-900: #161d38;
+  --color-slate-950: #10142a;
 
-  --color-blue-50: #eef2f9;
-  --color-blue-100: #dce6f4;
-  --color-blue-200: #b9cbe6;
-  --color-blue-300: #8fabd4;
-  --color-blue-400: #6c8dc2;
-  --color-blue-500: #5276b9;
-  --color-blue-600: #3a5a94;
-  --color-blue-700: #243b70;
-  --color-blue-800: #1e3160;
-  --color-blue-900: #18274c;
-  --color-blue-950: #101a33;
+  --color-blue-50: #eceef7;
+  --color-blue-100: #d9def2;
+  --color-blue-200: #b3bce4;
+  --color-blue-300: #8b97cf;
+  --color-blue-400: #6676bc;
+  --color-blue-500: #4a5aa8;
+  --color-blue-600: #33418a;
+  --color-blue-700: #232c5c;
+  --color-blue-800: #1c2450;
+  --color-blue-900: #161d42;
+  --color-blue-950: #0e1330;
 
-  --color-emerald-50: #e9f5ef;
-  --color-emerald-100: #d2ebdd;
-  --color-emerald-200: #a9d8bf;
-  --color-emerald-300: #74bf9a;
-  --color-emerald-400: #3fa377;
-  --color-emerald-500: #1f9163;
-  --color-emerald-600: #16865b;
-  --color-emerald-700: #12704c;
-  --color-emerald-800: #0f5a3e;
-  --color-emerald-900: #0b4630;
+  --color-emerald-50: #f4f9e2;
+  --color-emerald-100: #e6f3c4;
+  --color-emerald-200: #cde88f;
+  --color-emerald-300: #aad95c;
+  --color-emerald-400: #84cc16;
+  --color-emerald-500: #65a30d;
+  --color-emerald-600: #4d7c0f;
+  --color-emerald-700: #3f6212;
+  --color-emerald-800: #365314;
+  --color-emerald-900: #2a420f;
 
   --color-amber-50: #fbf4e6;
   --color-amber-100: #f6e7c8;
@@ -82,28 +80,41 @@
   --color-red-600: #c23a3a;
   --color-red-700: #a32e2e;
   --color-red-800: #822525;
+
+  --color-indigo-50: #eceef7;
+  --color-indigo-100: #d9def2;
+  --color-indigo-500: #4a5aa8;
+  --color-indigo-600: #33418a;
+  --color-indigo-700: #232c5c;
+  --color-rose-50: #fbf0f4;
+  --color-rose-100: #f7e3ee;
+  --color-rose-500: #c2547d;
+  --color-rose-600: #a83e66;
+  --color-violet-50: #f0edfa;
+  --color-violet-100: #e2dcf5;
+  --color-violet-600: #6b57b8;
 }
 
 @layer base {
   :root {
     color-scheme: light;
     --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --app-bg: #f6f8fb;
+    --app-bg: #faf6ef;
     --font-brand: 'Archivo', 'Inter', system-ui, sans-serif;
-    --pastel-blue: #dbeafe;
-    --pastel-green: #d9f2e3;
-    --pastel-peach: #fde8d7;
-    --pastel-pink: #fbe3ec;
-    --accent-green: #2f9e63;
-    --shadow-soft: 0 10px 40px rgba(23,32,51,.08);
-    --shadow-lift: 0 18px 50px rgba(23,32,51,.12);
+    --pastel-blue: #dfe4f7;
+    --pastel-green: #e9f6cf;
+    --pastel-peach: #fbe9d3;
+    --pastel-pink: #f7e3ee;
+    --accent-lime: #a3e635; --accent-green: #4d7c0f;
+    --shadow-soft: 0 10px 40px rgba(22,29,56,.08);
+    --shadow-lift: 0 18px 50px rgba(22,29,56,.13);
     --app-surface: #ffffff;
-    --app-ink: #172033;
-    --app-muted: #687386;
-    --app-primary: #243b70;
-    --app-secondary: #5276b9;
-    --app-border: #e7eaf0;
-    --app-success: #16865b;
+    --app-ink: #161d38;
+    --app-muted: #6d6a63;
+    --app-primary: #232c5c;
+    --app-secondary: #4a5aa8;
+    --app-border: #e9e2d4;
+    --app-success: #4d7c0f;
     --app-warning: #d99a35;
     --app-danger: #d94b4b;
   }
@@ -140,7 +151,7 @@
   }
 
   ::selection {
-    background: #dce6f4;
+    background: #d9def2;
     color: var(--app-ink);
   }
 }
@@ -152,13 +163,14 @@
 .wordmark { font-family: var(--font-brand); font-weight: 900; letter-spacing: -.035em; text-transform: uppercase; }
 .shadow-soft { box-shadow: var(--shadow-soft); }
 .shadow-lift { box-shadow: var(--shadow-lift); }
-.pastel-hero { background: linear-gradient(120deg,#e3edfb 0%,#eaf6ee 45%,#fdeeda 78%,#fbe7ef 100%); }
-.pastel-band { background: linear-gradient(100deg,#e3edfb,#eaf6ee 55%,#fdeeda); }
+.pastel-hero { background: linear-gradient(125deg,#161d42 0%,#232c5c 58%,#33418a 100%); }
+.hero-lime-glow { background: radial-gradient(420px 240px at 88% -10%, rgba(163,230,53,.35), transparent 65%); }
+.pastel-band { background: #161d42; }
 
-.tint-blue { background-color: #eef2f9; }
+.tint-blue { background-color: #eceef7; }
 
 /* Faculty card header: solid navy band, photo overlaps it. */
-.faculty-card-header { background: linear-gradient(120deg,#bcd3f2,#f6c48b 55%,#eeb7c9); }
+.faculty-card-header { background: linear-gradient(120deg,#d9def2,#e9f6cf 60%,#fbe9d3); }
 
 .skeleton-pulse { animation: skeleton-pulse 1.6s ease-in-out infinite; }
 @keyframes skeleton-pulse {
@@ -184,3 +196,9 @@
     margin: 0 !important;
   }
 }
+
+/* Pinterest-inspired system: small-caps section labels, pastel quick-access tiles */
+.section-label { font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #6d6a63; }
+.tile-lime { background-color: #eef7d8; } .tile-indigo { background-color: #e6e9f7; }
+.tile-peach { background-color: #fbeed9; } .tile-rose { background-color: #f9e8f0; }
+.tile-sky { background-color: #e2f0f4; } .tile-sand { background-color: #f3ecdc; }

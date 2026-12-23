@@ -67,10 +67,10 @@ function ContactRow({
 }
 
 const CARD_GRADIENTS = [
-  'linear-gradient(125deg,#b9d2f2 0%,#f2b879 52%,#e8a7bd 100%)',
-  'linear-gradient(125deg,#bfe3cf 0%,#f6d9a8 55%,#f3b8c6 100%)',
-  'linear-gradient(125deg,#c7d8f5 0%,#bfe3cf 55%,#f6cfae 100%)',
-  'linear-gradient(125deg,#f3c6d3 0%,#f6d9a8 55%,#bcd3f2 100%)',
+  'linear-gradient(125deg,#c3cbf0 0%,#e6f3c4 58%,#fbe9d3 100%)',
+  'linear-gradient(125deg,#d9f0c9 0%,#f6e7c8 55%,#f7e3ee 100%)',
+  'linear-gradient(125deg,#ccd6f2 0%,#d9f0c9 55%,#fbe9d3 100%)',
+  'linear-gradient(125deg,#f3d9e6 0%,#f6e7c8 55%,#c3cbf0 100%)',
 ];
 
 function FacultyCard({
@@ -140,7 +140,7 @@ function FacultyCard({
           {phone ? (
             <a
               href={`tel:${phone.replace(/[^+\d]/g, '')}`}
-              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-blue-700 px-5 text-[15px] font-bold text-white shadow-md shadow-blue-700/25 transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 text-[15px] font-bold text-white shadow-md shadow-emerald-600/25 transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
               aria-label={`Call ${fac.fullName}`}
             >
               <Phone className="h-4 w-4" aria-hidden="true" /> Call
@@ -279,7 +279,8 @@ export function FacultyPage() {
   return (
     <div className="space-y-6">
       <div className="page-heading">
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        <p className="section-label">People</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
           Faculty Directory
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">

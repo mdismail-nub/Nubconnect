@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useApp, type ActivePage } from '../context/AppContext';
-import { Badge, Button } from '../components/ui/primitives';
+import { Badge } from '../components/ui/primitives';
 
 interface Feature {
   id: ActivePage;
@@ -92,7 +92,8 @@ export function ExplorePage() {
   return (
     <div className="space-y-10">
       <div className="page-heading">
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        <p className="section-label">Discover</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
           Explore NUB Connect
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -105,18 +106,25 @@ export function ExplorePage() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((feature, i) => {
             const Icon = feature.icon;
-            const tints = ['bg-blue-50 text-blue-700','bg-emerald-50 text-emerald-700','bg-amber-50 text-amber-700','bg-rose-50 text-rose-600','bg-indigo-50 text-indigo-600'];
+            const tints = ['tile-lime','tile-indigo','tile-peach','tile-rose','tile-sky','tile-sand'];
             return (
-              <article key={feature.id} className="flex flex-col rounded-[2rem] border border-slate-100 bg-white p-6 shadow-soft transition duration-200 hover:-translate-y-1 hover:shadow-lift">
-                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tints[i % tints.length]}`}>
+              <button
+                key={feature.id}
+                type="button"
+                onClick={() => openFeature(feature)}
+                className={`group flex items-start gap-4 rounded-[1.75rem] p-6 text-left shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${tints[i % tints.length]}`}
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-blue-700 shadow-soft">
                   <Icon className="h-6 w-6" aria-hidden="true" />
                 </span>
-                <h2 className="mt-5 text-lg font-bold text-slate-900">{feature.title}</h2>
-                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-slate-600">{feature.description}</p>
-                <Button className="mt-5 self-start px-6" onClick={() => openFeature(feature)}>
-                  {feature.needsSignIn && !firebaseUser ? 'Sign in to create' : feature.action}
-                </Button>
-              </article>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-lg font-extrabold tracking-tight text-slate-900">{feature.title}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-slate-600">{feature.description}</span>
+                  <span className="mt-3 inline-flex rounded-full bg-blue-700 px-4 py-1.5 text-sm font-bold text-white">
+                    {feature.needsSignIn && !firebaseUser ? 'Sign in to create' : feature.action}
+                  </span>
+                </span>
+              </button>
             );
           })}
         </div>
