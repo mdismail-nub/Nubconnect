@@ -190,7 +190,7 @@ export function HomePage() {
         <Button size="lg" variant="secondary" className="flex-1 whitespace-nowrap" onClick={() => setActivePage('rooms')}>
           Find a Free Room
         </Button>
-        <Button size="lg" variant="ghost" className="flex-1 whitespace-nowrap" onClick={() => setActivePage('faculty')}>
+        <Button size="lg" variant="secondary" className="flex-1 whitespace-nowrap" onClick={() => setActivePage('faculty')}>
           Faculty
         </Button>
       </div>
