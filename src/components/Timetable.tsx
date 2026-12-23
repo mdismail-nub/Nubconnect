@@ -1,3 +1,4 @@
+import type React from 'react';
 import { AlertTriangle, Clock3, FlaskConical, MapPin } from 'lucide-react';
 import { ROUTINE_DAYS, ROUTINE_SLOTS } from '../lib/routine';
 import { timeToMinutes } from '../lib/validation';
@@ -164,7 +165,7 @@ export function WeeklyTimetable({
               >
                 {DAY_LABELS[day]}
                 {day === today && (
-                  <span className="ml-2 rounded-full bg-emerald-500 px-2 py-0.5 text-[11px] font-extrabold uppercase text-white">Today</span>
+                  <span className="ml-2 rounded-full bg-emerald-700 px-2 py-0.5 text-[11px] font-extrabold uppercase text-white">Today</span>
                 )}
               </th>
             ))}
@@ -237,6 +238,130 @@ export function TimetableLegend({ showConflict }: { showConflict?: boolean }) {
         </span>
       )}
       <span className="inline-flex items-center gap-1.5 text-slate-400">— No class</span>
+    </div>
+  );
+}
+
+const DAY_SHORT: Record<DayOfWeek, string> = {
+  SATURDAY: 'Sat', SUNDAY: 'Sun', MONDAY: 'Mon', TUESDAY: 'Tue', WEDNESDAY: 'Wed', THURSDAY: 'Thu',
+};
+
+/** Week-strip day picker: one filled pill for the selected day. */
+export function WeekStrip({
+  selectedDay,
+  onSelect,
+  counts,
+}: {
+  selectedDay: DayOfWeek;
+  onSelect: (day: DayOfWeek) => void;
+  counts?: Partial<Record<DayOfWeek, number>>;
+}) {
+  const today = todayRoutineDay();
+  return (
+    <div className="no-print grid grid-cols-6 gap-1.5 rounded-[1.75rem] border border-slate-100 bg-white p-2 shadow-soft" role="tablist" aria-label="Day of week">
+      {ROUTINE_DAYS.map((day) => {
+        const isSelected = selectedDay === day;
+        return (
+          <button
+            key={day}
+            type="button"
+            role="tab"
+            aria-selected={isSelected}
+            onClick={() => onSelect(day)}
+            className={`flex min-w-0 flex-col items-center gap-0.5 rounded-3xl px-1 py-2.5 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
+              isSelected ? 'bg-blue-700 text-white shadow-md shadow-blue-700/25' : 'text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            <span className="text-[13px] font-extrabold sm:text-sm">{DAY_SHORT[day]}</span>
+            <span className={`text-[11px] font-semibold ${isSelected ? 'text-emerald-300' : 'text-slate-500'}`}>
+              {day === today ? 'Today' : counts?.[day] != null ? `${counts[day]} class${counts[day] === 1 ? '' : 'es'}` : DAY_LABELS[day].slice(0, 3)}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function initialsOf(entry: ClassSchedule): string {
+  if (entry.facultyInitials) return entry.facultyInitials.slice(0, 3).toUpperCase();
+  if (entry.facultyName) return entry.facultyName.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  return '?';
+}
+
+/** Vertical timeline class card: time rail, course, faculty, room chip. */
+export function TimelineClassCard({
+  entry,
+  timing,
+  showSection,
+  conflicting,
+  action,
+}: {
+  entry: ClassSchedule;
+  timing?: ClassTiming;
+  showSection?: boolean;
+  conflicting?: boolean;
+  action?: React.ReactNode;
+}) {
+  const faculty = facultyLabel(entry);
+  return (
+    <div
+      className={`flex gap-3 rounded-[1.75rem] border p-4 shadow-soft sm:gap-4 sm:p-5 ${
+        conflicting
+          ? 'border-red-300 bg-red-50 ring-1 ring-red-300'
+          : timing === 'now'
+            ? 'border-emerald-300 bg-emerald-50 ring-2 ring-emerald-300'
+          : timing === 'up-next'
+            ? 'border-amber-300 bg-amber-50'
+            : 'border-slate-100 bg-white'
+      }`}
+    >
+      <div className="flex w-[4.5rem] shrink-0 flex-col items-center pt-0.5 text-center sm:w-24">
+        <span className="rounded-2xl bg-blue-700 px-2 py-1.5 text-[12px] font-extrabold tabular-nums leading-tight text-white sm:text-[13px]">
+          {entry.timeLabel}
+        </span>
+        {timing === 'now' && <Badge variant="success" className="mt-2">Now</Badge>}
+        {timing === 'up-next' && <Badge variant="warning" className="mt-2">Up next</Badge>}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-2">
+          <span className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">{entry.courseCode}</span>
+          {entry.isLab && (
+            <Badge variant="default"><FlaskConical className="h-3 w-3" aria-hidden="true" /> Lab</Badge>
+          )}
+          {showSection && <Badge variant="secondary">Section {entry.sectionLabel}</Badge>}
+          {conflicting && (
+            <Badge variant="danger"><AlertTriangle className="h-3 w-3" aria-hidden="true" /> Conflict</Badge>
+          )}
+        </p>
+        {entry.courseTitle && <p className="mt-0.5 text-sm leading-snug text-slate-700">{entry.courseTitle}</p>}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 py-1 pl-1 pr-3 text-[13px] font-semibold text-slate-700">
+            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-[10px] font-extrabold text-blue-800">
+              {initialsOf(entry)}
+            </span>
+            {faculty ?? 'Faculty not listed'}
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1.5 text-[13px] font-extrabold text-emerald-900">
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> Room {entry.roomNumber}
+          </span>
+          {action}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Distinct break treatment between timeline classes. */
+export function BreakRow({ minutes }: { minutes: number }) {
+  const label = minutes >= 60 ? `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ''}` : `${minutes}m`;
+  return (
+    <div className="flex items-center gap-3 px-2" aria-label={`Break, ${label}`}>
+      <span aria-hidden="true" className="h-px flex-1 border-t border-dashed border-slate-300" />
+      <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+        Break · {label}
+      </span>
+      <span aria-hidden="true" className="h-px flex-1 border-t border-dashed border-slate-300" />
     </div>
   );
 }

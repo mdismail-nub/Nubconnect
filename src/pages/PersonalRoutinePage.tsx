@@ -12,7 +12,19 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { RoutineExportDialog, type ExportFormat } from '../components/RoutineExportDialog';
-import { DAY_LABELS, TimetableLegend, WeeklyTimetable } from '../components/Timetable';
+import {
+  BreakRow,
+  DAY_LABELS,
+  TimelineClassCard,
+  TimetableLegend,
+  WeekStrip,
+  WeeklyTimetable,
+  classTimings,
+  todayRoutineDay,
+} from '../components/Timetable';
+import { ROUTINE_DAYS } from '../lib/routine';
+import { timeToMinutes } from '../lib/validation';
+import type { DayOfWeek } from '../types/academic';
 import {
   buildPersonalRoutine,
   groupCoursesBySemester,
@@ -63,6 +75,7 @@ export function PersonalRoutinePage() {
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [exportFormat, setExportFormat] = useState<ExportFormat>('png');
+  const [timelineDay, setTimelineDay] = useState<DayOfWeek>(() => todayRoutineDay() ?? 'SATURDAY');
 
   const departments = (bundle?.departments ?? []).filter((d) => d.status === 'active');
   const effectiveName = profileTouched ? fullName : (userProfile?.displayName ?? '');
@@ -248,7 +261,8 @@ export function PersonalRoutinePage() {
   return (
     <div className="space-y-6">
       <div className="page-heading">
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        <p className="section-label">Your Timetable</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
           My Personalized Routine
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -574,7 +588,49 @@ export function PersonalRoutinePage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
+              <WeekStrip
+                selectedDay={timelineDay}
+                onSelect={setTimelineDay}
+                counts={Object.fromEntries(
+                  ROUTINE_DAYS.map((day) => [
+                    day,
+                    routineSchedules.filter((entry) => entry.dayOfWeek === day).length,
+                  ]),
+                )}
+              />
+              <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
+                {DAY_LABELS[timelineDay]}
+              </h2>
+              {routineSchedules.filter((entry) => entry.dayOfWeek === timelineDay).length === 0 ? (
+                <p className="rounded-3xl border border-slate-100 bg-white p-6 text-center text-sm text-slate-500 shadow-soft">
+                  No classes on {DAY_LABELS[timelineDay]} in your personalized routine.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {routineSchedules
+                    .filter((entry) => entry.dayOfWeek === timelineDay)
+                    .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime))
+                    .map((entry, index, dayEntries) => {
+                      const prev = dayEntries[index - 1];
+                      const gap = prev
+                        ? timeToMinutes(entry.startTime) - timeToMinutes(prev.endTime)
+                        : 0;
+                      return (
+                        <div key={entry.id} className="space-y-3">
+                          {gap >= 15 && <BreakRow minutes={gap} />}
+                          <TimelineClassCard
+                            entry={entry}
+                            timing={classTimings(routineSchedules).get(entry.id) ?? null}
+                            showSection
+                            conflicting={routine.conflictingScheduleIds.has(entry.id)}
+                          />
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+              <h2 className="pt-2 text-xl font-extrabold tracking-tight text-slate-900">Full Week</h2>
               <WeeklyTimetable
                 schedules={routineSchedules}
                 conflictingIds={routine.conflictingScheduleIds}

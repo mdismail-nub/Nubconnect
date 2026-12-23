@@ -2,6 +2,8 @@ import {
   BookOpen,
   CalendarDays,
   CalendarRange,
+  ChevronRight,
+  Compass,
   DoorOpen,
   Users,
 } from 'lucide-react';
@@ -22,7 +24,7 @@ import {
   Skeleton,
 } from '../components/ui/primitives';
 
-const TINTS = ['bg-blue-50 text-blue-700','bg-emerald-50 text-emerald-700','bg-amber-50 text-amber-700','bg-rose-50 text-rose-600','bg-indigo-50 text-indigo-600'];
+const TINTS = ['tile-lime','tile-indigo','tile-peach','tile-rose','tile-sky','tile-sand'];
 const moduleCards = [
   {
     id: 'routine' as const,
@@ -58,6 +60,13 @@ const moduleCards = [
     description: 'Stay updated with registration, examinations, holidays, and deadlines.',
     action: 'View calendar',
     icon: CalendarDays,
+  },
+  {
+    id: 'explore' as const,
+    title: 'Explore',
+    description: 'Every NUB Connect feature and what is coming next.',
+    action: 'Explore',
+    icon: Compass,
   },
 ];
 
@@ -116,6 +125,10 @@ export function HomePage() {
     day: 'numeric',
   }).format(today);
 
+  const hour = today.getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const firstName = firebaseUser?.displayName?.trim().split(' ')[0];
+
   if (loadingBundle) {
     return (
       <div className="space-y-8" aria-label="Loading academic information">
@@ -146,31 +159,41 @@ export function HomePage() {
   return (
     <div className="space-y-12">
       {/* Entry: routine selection first, in an open two-column layout */}
-      <section className="pastel-hero grid grid-cols-1 items-center gap-10 rounded-[2.5rem] p-6 shadow-soft sm:p-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:p-14">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-widest text-blue-700">Northern University Bangladesh</p>
-          <h1 className="mt-4 max-w-xl text-4xl font-extrabold leading-[1.05] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
-            Your university, in one place.
-          </h1>
-          <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
-            NUB class routines, faculty contacts, free rooms, and academic dates for Northern University Bangladesh students, without the search.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" variant="success" onClick={() => document.getElementById('routine-selection')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
-              View Routine
-            </Button>
-            <Button size="lg" variant="outline" className="border-slate-300 bg-white shadow-md" onClick={() => setActivePage('faculty')}>
-              Explore Faculty
-            </Button>
-          </div>
-          {hasStoredSelection && selectedSectionLabel && (
-            <p className="mt-6 text-sm text-slate-600">
-              Saved section <span className="font-bold text-slate-900">{selectedSectionLabel}</span>. Change it in the form.
+      <section className="pastel-hero relative overflow-hidden rounded-[2.5rem] text-white shadow-lift">
+        <div aria-hidden="true" className="hero-lime-glow absolute inset-0" />
+        <div className="relative grid grid-cols-1 items-center gap-10 p-6 pb-16 sm:p-10 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_26rem] lg:p-14 lg:pb-24">
+          <div>
+            <p className="text-sm font-bold text-emerald-300">{formattedToday}</p>
+            <h1 className="mt-3 max-w-xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              {greeting}{firstName ? `, ${firstName}` : ''}.
+            </h1>
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-blue-100 sm:text-lg">
+              Your NUB class routine, faculty contacts, free rooms, and academic dates for
+              Northern University Bangladesh, in one place.
             </p>
-          )}
+            {hasStoredSelection && selectedSectionLabel && (
+              <p className="mt-6 inline-flex rounded-full bg-white/10 px-4 py-2 text-sm text-blue-50 ring-1 ring-white/20">
+                Saved section <span className="ml-1 font-bold text-white">{selectedSectionLabel}</span>
+                <span className="ml-1">Change it in the form.</span>
+              </p>
+            )}
+          </div>
+          <RoutineSelectionCard compact />
         </div>
-        <RoutineSelectionCard compact />
       </section>
+
+      {/* Overlapping quick-action pill */}
+      <div className="relative z-10 mx-auto -mt-10 flex max-w-2xl flex-wrap items-center justify-center gap-2 rounded-[2rem] border border-white bg-white p-2 shadow-lift sm:-mt-12 sm:rounded-full">
+        <Button size="lg" variant="success" className="flex-1 whitespace-nowrap" onClick={() => document.getElementById('routine-selection')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
+          View Routine
+        </Button>
+        <Button size="lg" variant="secondary" className="flex-1 whitespace-nowrap" onClick={() => setActivePage('rooms')}>
+          Find a Free Room
+        </Button>
+        <Button size="lg" variant="ghost" className="flex-1 whitespace-nowrap" onClick={() => setActivePage('faculty')}>
+          Faculty
+        </Button>
+      </div>
 
       {!isDeptAvailable && activeDept && (
         <section className="rounded-3xl border border-amber-100 bg-amber-50 p-6 shadow-soft" role="status">
@@ -191,40 +214,50 @@ export function HomePage() {
       <section id="features" aria-label="NUB Connect features" className="scroll-mt-28">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">Features</h2>
+            <p className="section-label">Quick Access</p>
+            <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">Features</h2>
             <p className="mt-2 text-base text-slate-600">Everything students ask for, in one place.</p>
           </div>
           <Button variant="outline" onClick={() => setActivePage('explore')}>Explore all features</Button>
         </div>
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {moduleCards.map((item, i) => {
             const Icon = item.icon;
             return (
-              <article key={item.id} className="flex flex-col rounded-[2rem] border border-slate-100 bg-white p-6 shadow-soft transition duration-200 hover:-translate-y-1 hover:shadow-lift">
-                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${TINTS[i % TINTS.length]}`}>
-                  <Icon className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <h3 className="mt-5 text-lg font-bold text-slate-900">{item.title}</h3>
-                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-slate-600">{item.description}</p>
-                <Button className="mt-5 self-start px-6" onClick={() => {
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
                   if (item.id === 'my-routine' && !firebaseUser) void signIn();
                   else setActivePage(item.id);
-                }}>
-                  {item.id === 'my-routine' && !firebaseUser ? 'Sign in to create' : item.action}
-                </Button>
-              </article>
+                }}
+                className={`group flex items-center gap-4 rounded-[1.75rem] p-5 text-left shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${TINTS[i % TINTS.length]}`}
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-blue-700 shadow-soft">
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-base font-extrabold tracking-tight text-slate-900">{item.title}</span>
+                  <span className="mt-0.5 block text-sm leading-snug text-slate-600">
+                    {item.id === 'my-routine' && !firebaseUser ? 'Sign in to create yours' : item.description}
+                  </span>
+                </span>
+                <ChevronRight className="h-5 w-5 shrink-0 text-slate-500 transition group-hover:translate-x-0.5" aria-hidden="true" />
+              </button>
             );
           })}
-          <article className="flex flex-col rounded-[2rem] border border-dashed border-slate-200 bg-slate-50 p-6" aria-disabled="true">
+          <article className="flex items-center gap-4 rounded-[1.75rem] border border-dashed border-slate-300 bg-white/60 p-5" aria-disabled="true">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-soft">
               <CalendarDays className="h-6 w-6" aria-hidden="true" />
             </span>
-            <h3 className="mt-5 flex flex-wrap items-center gap-2 text-lg font-bold text-slate-700">
-              Marketplace, Resources, Services <Badge variant="warning">Coming Soon</Badge>
-            </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
-              Student Marketplace, Study Resources, and Student Services are planned and not available yet.
-            </p>
+            <span className="min-w-0">
+              <h3 className="flex flex-wrap items-center gap-2 text-base font-extrabold tracking-tight text-slate-700">
+                Marketplace, Resources, Services <Badge variant="warning">Coming Soon</Badge>
+              </h3>
+              <p className="mt-0.5 text-sm leading-snug text-slate-500">
+                Student Marketplace, Study Resources, and Student Services are planned and not available yet.
+              </p>
+            </span>
           </article>
         </div>
       </section>
@@ -232,7 +265,8 @@ export function HomePage() {
       {/* Today and upcoming events as plain lists */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
-          <h2 className="text-xl font-bold tracking-tight text-slate-900">
+          <p className="section-label">Your Day</p>
+          <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900">
             Today&apos;s Classes
           </h2>
           <p className="mt-1 text-sm text-slate-500">

@@ -230,7 +230,8 @@ export function FreeRoomFinderPage() {
   return (
     <div className="space-y-8">
       <div className="page-heading">
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+        <p className="section-label">Campus Spaces</p>
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
           Free Room Finder
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
