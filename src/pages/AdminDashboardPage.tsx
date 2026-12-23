@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { isSuperAdmin } from '../lib/roles';
 import { ImportPanel } from '../components/admin/ImportPanel';
 import { findConflictingCalendarEvents, EVENT_CATEGORY_LABELS } from '../lib/calendar';
 import { ROUTINE_DAYS, ROUTINE_SLOTS, sortSectionLabels } from '../lib/routine';
@@ -41,7 +42,6 @@ import {
   fetchAllRoomRequests,
   resolveCalendarConflict,
   reviewRoomRequest,
-  setUserRoleByAdmin,
   syncSourceDocumentsToFirestore,
   toggleSemesterRoutinePublish,
   updateImportedRecordStatus,
@@ -102,8 +102,8 @@ export function AdminDashboardPage() {
     selectedSemesterId,
   } = useApp();
 
-  const isAdmin = userProfile?.role === 'admin';
-  const isPrivileged = userProfile?.role === 'admin' || userProfile?.role === 'room_manager';
+  const isAdmin = isSuperAdmin(firebaseUser);
+  const isPrivileged = isAdmin;
 
   const [tab, setTab] = useState<string>('overview');
   const [catalogFocus, setCatalogFocus] = useState<string>('departments');
@@ -265,7 +265,7 @@ export function AdminDashboardPage() {
         <CardHeader>
           <CardTitle>Administrative Sign-In Required</CardTitle>
           <CardDescription>
-            Sign in with an authorized administrator or room manager account to access the NUB Connect Console.
+            Admin access is restricted to the super admin. Students can sign in and use My Routine, Faculty, Free Rooms and Calendar.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -282,14 +282,14 @@ export function AdminDashboardPage() {
           <CardTitle>Access Restricted</CardTitle>
           <CardDescription>
             Your account ({firebaseUser.email}) has the <span className="font-mono">{userProfile?.role ?? 'student'}</span> role.
-            Only authorized administrators and room managers can access this workspace.
+            Admin access is restricted to the super admin. Your student account can still create a personalized routine from My Routine.
           </CardDescription>
         </CardHeader>
       </Card>
     );
   }
 
-  const actorRole: 'admin' | 'room_manager' = isAdmin ? 'admin' : 'room_manager';
+  const actorRole: 'admin' = 'admin';
 
   const handleSyncSourceDocs = async () => {
     if (!firebaseUser?.email) return;
@@ -1713,7 +1713,7 @@ export function AdminDashboardPage() {
               <CardHeader>
                 <CardTitle className="text-base">User Roles & Access Control</CardTitle>
                 <CardDescription>
-                  Assign student, room_manager, or admin permissions. Role documents sync automatically.
+                  Only the super admin manages this site. Student accounts cannot be promoted to admin.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -1729,37 +1729,9 @@ export function AdminDashboardPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <Shield className="h-4 w-4 text-slate-400" />
-                          <NativeSelect
-                            value={u.role}
-                            disabled={busyAction || u.uid === firebaseUser.uid}
-                            onChange={async (e) => {
-                              if (!firebaseUser?.email) return;
-                              const nextRole = e.target.value as UserRole;
-                              setBusyAction(true);
-                              try {
-                                await setUserRoleByAdmin({
-                                  targetUser: u,
-                                  newRole: nextRole,
-                                  actorUid: firebaseUser.uid,
-                                  actorEmail: firebaseUser.email,
-                                });
-                                await loadAdminData();
-                                setFeedback({ type: 'ok', text: `Updated ${u.email} to ${nextRole}.` });
-                              } catch (err) {
-                                setFeedback({
-                                  type: 'err',
-                                  text: err instanceof Error ? err.message : 'Unable to update role.',
-                                });
-                              } finally {
-                                setBusyAction(false);
-                              }
-                            }}
-                            className="w-40 h-9 text-xs"
-                          >
-                            <option value="student">student</option>
-                            <option value="room_manager">room_manager</option>
-                            <option value="admin">admin</option>
-                          </NativeSelect>
+                          <Badge variant="outline" className="uppercase">
+                            {u.email === 'mdismailpcc0@gmail.com' ? 'super admin' : 'student'}
+                          </Badge>
                         </div>
                       </div>
                     ))}

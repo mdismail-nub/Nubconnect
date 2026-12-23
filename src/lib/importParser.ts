@@ -349,6 +349,13 @@ class PreviewBuilder {
   private warningSet = new Set<string>();
   departmentId: string;
   departmentCode: string;
+  /**
+   * Strength of the signal that set the department: 0 = caller default,
+   * 1 = department-code mention, 2 = registration-package context,
+   * 3 = explicit "Department of ...". A stronger signal may replace a
+   * weaker one; an equal/weaker conflicting mention never flips it.
+   */
+  private departmentStrength = 0;
   semesterId: string;
   semesterName: string;
   private semesterDetected = false;
@@ -393,6 +400,45 @@ class PreviewBuilder {
     }
   }
 
+  /**
+   * Lock the department from the strongest signal seen so far. Later
+   * incidental mentions of other departments (a CSE registration package
+   * referencing EEE/BBA, cross-department course notes, ...) must never
+   * flip the context that the semester/sections/schedules are built under.
+   */
+  private setDepartment(code: string, strength: number, source: string): void {
+    const nextCode = code.toUpperCase();
+    if (nextCode === this.departmentCode) {
+      this.departmentStrength = Math.max(this.departmentStrength, strength);
+      return;
+    }
+    if (strength <= this.departmentStrength) {
+      if (this.departmentStrength > 0) {
+        this.warn(
+          `File also mentions department ${nextCode} (${source}), but the department was already locked to ${this.departmentCode} by an earlier, stronger signal. Keeping ${this.departmentCode}; check Data Verification if this file really belongs to ${nextCode}.`,
+        );
+      }
+      return;
+    }
+    const oldId = this.departmentId;
+    this.departmentCode = nextCode;
+    this.departmentId = nextCode.toLowerCase();
+    this.departmentStrength = strength;
+    // Records already built under the weaker signal move with the lock, so
+    // semester/sections/courses/rooms/schedules/faculty stay consistent.
+    const retag = (records: Iterable<{ departmentId?: string }>) => {
+      for (const record of records) {
+        if (record.departmentId === oldId) record.departmentId = this.departmentId;
+      }
+    };
+    retag(this.seen.semesters.values());
+    retag(this.seen.sections.values());
+    retag(this.seen.courses.values());
+    retag(this.seen.rooms.values());
+    retag(this.seen.schedules.values());
+    retag(this.seen.faculty.values());
+  }
+
   /** Learn department/semester/context from title text found in the file. */
   learnContext(text: string): void {
     const semester = detectSemesterLabel(text);
@@ -402,21 +448,27 @@ class PreviewBuilder {
       this.semesterId = slugify(semester);
     }
     const context = detectPackageContext(text);
-    if (context && !this.packageContext) this.packageContext = context;
+    if (context && !this.packageContext) {
+      this.packageContext = context;
+      // Program ID 41/42 packages are CSE packages; that context outranks a
+      // bare department-code mention but not an explicit department name.
+      this.setDepartment('CSE', 2, 'registration package context');
+      if (this.departmentCode === 'CSE') this.addDepartment('CSE', KNOWN_DEPARTMENTS.CSE);
+    }
     const deptMatch = /department of ([a-z &]+)/i.exec(text);
     if (deptMatch) {
       const name = `Department of ${deptMatch[1].trim().replace(/\s+/g, ' ')}`;
       const known = Object.entries(KNOWN_DEPARTMENTS).find(([, v]) => v.toLowerCase() === name.toLowerCase());
       if (known) {
-        this.departmentCode = known[0];
-        this.departmentId = known[0].toLowerCase();
-        this.addDepartment(known[0], known[1]);
+        this.setDepartment(known[0], 3, `"${known[1]}"`);
+        if (this.departmentCode === known[0]) this.addDepartment(known[0], known[1]);
       }
     }
     const codeMatch = /\b(CSE|EEE|BBA|ENG)\b/.exec(text.toUpperCase());
     if (codeMatch && /routine|registration|department|semester/i.test(text)) {
-      this.departmentCode = codeMatch[1];
-      this.departmentId = codeMatch[1].toLowerCase();
+      // A code mention only establishes the department when nothing
+      // stronger (or an earlier code) has locked it yet.
+      this.setDepartment(codeMatch[1], 1, 'department-code mention');
     }
   }
 

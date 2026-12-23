@@ -16,6 +16,7 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import type { ImportPreview } from '../lib/importParser';
+import { preserveExistingOwnership } from '../lib/importMerge';
 import { intervalsOverlap } from '../lib/validation';
 import type {
   AcademicEvent,
@@ -54,7 +55,8 @@ import {
   SECTIONS_SEED,
 } from '../data/routineSeed';
 
-export const BOOTSTRAP_ADMIN_EMAIL = 'mdismailpcc0@gmail.com';
+export { BOOTSTRAP_ADMIN_EMAIL } from '../lib/roles';
+import { resolveUserRole } from '../lib/roles';
 
 export interface PublicAcademicBundle {
   departments: Department[];
@@ -181,23 +183,16 @@ export async function syncOrCreateUserProfile(authUser: {
   const userRef = doc(db, 'users', authUser.uid);
   try {
     const snap = await getDoc(userRef);
-    const isBootstrap = authUser.emailVerified && authUser.email === BOOTSTRAP_ADMIN_EMAIL;
-
-    let resolvedRole: UserRole = isBootstrap ? 'admin' : 'student';
-    if (!isBootstrap) {
-      const [adminDoc, rmDoc] = await Promise.all([
-        getDoc(doc(db, 'admins', authUser.uid)),
-        getDoc(doc(db, 'room_managers', authUser.uid)),
-      ]);
-      if (adminDoc.exists()) resolvedRole = 'admin';
-      else if (rmDoc.exists()) resolvedRole = 'room_manager';
-    }
+    // Single super admin: role comes from verified identity only. Stored
+    // profile roles and legacy admins/room_managers docs are ignored, so a
+    // stale or tampered record can never promote a student.
+    const resolvedRole: UserRole = resolveUserRole(authUser);
 
     if (snap.exists()) {
       const existing = snap.data() as UserProfile;
       return {
         ...existing,
-        role: isBootstrap ? 'admin' : resolvedRole,
+        role: resolvedRole,
       };
     }
 
@@ -996,51 +991,6 @@ export async function updateRoutineReportStatus(params: {
   }
 }
 
-export async function setUserRoleByAdmin(params: {
-  targetUser: UserProfile;
-  newRole: UserRole;
-  actorUid: string;
-  actorEmail: string;
-}): Promise<void> {
-  try {
-    await updateDoc(doc(db, 'users', params.targetUser.uid), {
-      role: params.newRole,
-      updatedAt: serverTimestamp(),
-    });
-    if (params.newRole === 'admin') {
-      await setDoc(doc(db, 'admins', params.targetUser.uid), {
-        uid: params.targetUser.uid,
-        email: params.targetUser.email,
-        grantedBy: params.actorUid,
-        createdAt: serverTimestamp(),
-      });
-      await deleteDoc(doc(db, 'room_managers', params.targetUser.uid));
-    } else if (params.newRole === 'room_manager') {
-      await setDoc(doc(db, 'room_managers', params.targetUser.uid), {
-        uid: params.targetUser.uid,
-        email: params.targetUser.email,
-        grantedBy: params.actorUid,
-        createdAt: serverTimestamp(),
-      });
-      await deleteDoc(doc(db, 'admins', params.targetUser.uid));
-    } else {
-      await deleteDoc(doc(db, 'admins', params.targetUser.uid));
-      await deleteDoc(doc(db, 'room_managers', params.targetUser.uid));
-    }
-    await writeAuditLog({
-      actorUid: params.actorUid,
-      actorEmail: params.actorEmail,
-      actorRole: 'admin',
-      action: 'UPDATE_USER_ROLE',
-      entityType: 'user',
-      entityId: params.targetUser.uid,
-      summary: `Changed role of ${params.targetUser.email} to ${params.newRole}.`,
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, `users/${params.targetUser.uid}`);
-  }
-}
-
 function stripUndefined(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(stripUndefined);
   if (value && typeof value === 'object' && value.constructor === Object) {
@@ -1123,6 +1073,8 @@ export interface ImportApplyResult {
   created: number;
   updated: number;
   flagged: number;
+  /** Existing semester/section ownership kept over differing parsed values. */
+  warnings: string[];
   byCollection: Record<string, { created: number; updated: number }>;
 }
 
@@ -1216,18 +1168,30 @@ export async function applyImport(
       }
       push('departments', dept.id, data, existingDepartments);
     }
+    const mergeWarnings: string[] = [];
     for (const semester of preview.semesters) {
       const existing = existingSemesters.get(semester.id);
-      const data: DocData = { ...semester };
+      let data: DocData = { ...semester };
       if (existing) {
         delete data.isCurrent;
         if (existing.routinePublished === true) data.routinePublished = true;
         if (existing.isPublished === true) data.isPublished = true;
+        // An import never moves an existing semester to another department.
+        const protectedSemester = preserveExistingOwnership('semesters', semester.id, data, existing);
+        data = protectedSemester.data;
+        mergeWarnings.push(...protectedSemester.warnings);
       }
       push('semesters', semester.id, data, existingSemesters);
     }
     for (const section of preview.sections) {
-      push('sections', section.id, { ...section }, existingSections);
+      const existing = existingSections.get(section.id);
+      // An import never moves an existing section to another
+      // department/semester; differing parsed values become warnings.
+      const protectedSection = preserveExistingOwnership(
+        'sections', section.id, { ...section }, existing,
+      );
+      mergeWarnings.push(...protectedSection.warnings);
+      push('sections', section.id, protectedSection.data, existingSections);
     }
     for (const course of preview.courses) {
       const targetId = courseIdByCode.get(course.code.toUpperCase()) ?? course.id;
@@ -1349,7 +1313,10 @@ export async function applyImport(
       exists: false, // data_sources rules have no createdAt requirement
     });
 
-    const result: ImportApplyResult = { created: 0, updated: 0, flagged: preview.flagged.length, byCollection: {} };
+    const result: ImportApplyResult = {
+      created: 0, updated: 0, flagged: preview.flagged.length,
+      warnings: [...new Set(mergeWarnings)], byCollection: {},
+    };
     const CHUNK = 400;
     for (let i = 0; i < ops.length; i += CHUNK) {
       const batch = writeBatch(db);
@@ -1374,7 +1341,7 @@ export async function applyImport(
       action: 'IMPORT_UPLOAD',
       entityType: 'data_source',
       entityId: preview.dataSource.id,
-      summary: `Imported ${preview.kind} file "${preview.fileName}": ${result.created} created, ${result.updated} updated, ${result.flagged} flagged for review.`.slice(0, 400),
+      summary: `Imported ${preview.kind} file "${preview.fileName}": ${result.created} created, ${result.updated} updated, ${result.flagged} flagged for review${result.warnings.length ? `, ${result.warnings.length} ownership warning(s): ${result.warnings.join(' ')}` : ''}.`.slice(0, 400),
     });
     return result;
   } catch (error) {

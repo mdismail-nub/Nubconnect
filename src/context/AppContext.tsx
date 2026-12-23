@@ -8,6 +8,7 @@ import {
   type PublicAcademicBundle,
 } from '../services/firestoreService';
 import type { RoomRequest, UserProfile } from '../types/academic';
+import { isSuperAdmin } from '../lib/roles';
 
 export type ActivePage =
   | 'home'
@@ -99,7 +100,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [bundleError, setBundleError] = useState<string | null>(null);
   const [myRoomRequests, setMyRoomRequests] = useState<RoomRequest[]>([]);
 
-  const isPrivileged = userProfile?.role === 'admin' || userProfile?.role === 'room_manager';
+  const isPrivileged = isSuperAdmin(firebaseUser);
 
   const refreshBundle = useCallback(async () => {
     setLoadingBundle(true);

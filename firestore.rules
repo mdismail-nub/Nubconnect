@@ -33,18 +33,14 @@ service cloud.firestore {
       return isEmailVerified() && request.auth.token.email == 'mdismailpcc0@gmail.com';
     }
 
+    // Single super admin: identity only. Legacy admins/room_managers
+    // documents grant nothing.
     function isAdmin() {
-      return isEmailVerified() && (
-        isBootstrappedAdmin() ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isBootstrappedAdmin();
     }
 
     function isRoomManager() {
-      return isAdmin() || (
-        isEmailVerified() &&
-        exists(/databases/$(database)/documents/room_managers/$(request.auth.uid))
-      );
+      return isAdmin();
     }
 
     function isOptString(data, key, maxLen) {
@@ -467,17 +463,11 @@ service cloud.firestore {
     }
 
     match /admins/{userId} {
-      allow get: if isValidId(userId) && isEmailVerified() && (request.auth.uid == userId || isAdmin());
-      allow list: if isAdmin();
-      allow create, update: if isAdmin() && isValidId(userId) && incoming().keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt']) && incoming().uid == userId;
-      allow delete: if isAdmin() && isValidId(userId);
+      allow read, write: if false;
     }
 
     match /room_managers/{userId} {
-      allow get: if isValidId(userId) && isEmailVerified() && (request.auth.uid == userId || isAdmin());
-      allow list: if isAdmin();
-      allow create, update: if isAdmin() && isValidId(userId) && incoming().keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt']) && incoming().uid == userId;
-      allow delete: if isAdmin() && isValidId(userId);
+      allow read, write: if false;
     }
 
     match /room_requests/{requestId} {
