@@ -761,6 +761,7 @@ test('single super admin: only verified md email is admin', () => {
 });
 
 import { preserveExistingOwnership } from './importMerge';
+import { prepareSyncDoc, SYNC_FIELD_ALLOWLISTS } from './syncPrepare';
 
 test('import parser never flips department on later EEE/BBA mentions', () => {
   const preview = parsePdfLines([
@@ -823,4 +824,89 @@ test('import merge protection keeps existing semester/section ownership', () => 
     { id: 'sec-5a', departmentId: 'cse', semesterId: 'spring-2027' },
   );
   assert.equal(matching.warnings.length, 0);
+});
+
+test('prepareSyncDoc: existing doc keeps createdAt, seed departmentId wins, merge write', () => {
+  const ts = { sentinel: 'serverTimestamp' };
+  const existingCreatedAt = { seconds: 1700000000, nanoseconds: 0 };
+  const prepared = prepareSyncDoc(
+    'semesters',
+    { id: 'spring-2027', departmentId: 'cse', name: 'Spring 2027', code: 'SP27', isCurrent: true, isPublished: true, routinePublished: true },
+    { id: 'spring-2027', departmentId: 'eee', name: 'Spring 2027', code: 'SP27', isCurrent: true, isPublished: true, routinePublished: true, createdAt: existingCreatedAt, updatedAt: existingCreatedAt },
+    ts,
+  );
+  assert.equal(prepared.isNew, false);
+  assert.equal(prepared.merge, true);
+  assert.equal(prepared.data.departmentId, 'cse');
+  assert.equal(prepared.data.createdAt, existingCreatedAt);
+  assert.equal(prepared.data.updatedAt, ts);
+});
+
+test('prepareSyncDoc: disallowed existing fields force full replace and are dropped, admin edits preserved', () => {
+  const ts = { sentinel: 'serverTimestamp' };
+  const existingCreatedAt = { seconds: 1700000000, nanoseconds: 0 };
+  const prepared = prepareSyncDoc(
+    'faculty',
+    { id: 'fac-cse-mun', departmentId: 'cse', fullName: 'Moinuddin', initials: 'MUN', publicContactVisible: false, advisorContext: '', verificationStatus: 'verified', isActive: true, deskNumber: undefined },
+    {
+      id: 'fac-cse-mun', departmentId: 'eee', fullName: 'Moinuddin', initials: 'MUN',
+      publicContactVisible: false, advisorContext: '', verificationStatus: 'verified', isActive: true,
+      deskNumber: 'Room 512', photoUrl: 'https://example.com/mun.jpg',
+      importedFromFile: 'routine.xlsx', rawRow: 'junk',
+      createdAt: existingCreatedAt, updatedAt: existingCreatedAt,
+    },
+    ts,
+  );
+  assert.equal(prepared.isNew, false);
+  assert.equal(prepared.merge, false);
+  assert.equal('importedFromFile' in prepared.data, false);
+  assert.equal('rawRow' in prepared.data, false);
+  assert.equal(prepared.data.departmentId, 'cse');
+  assert.equal(prepared.data.deskNumber, 'Room 512');
+  assert.equal(prepared.data.photoUrl, 'https://example.com/mun.jpg');
+  assert.equal(prepared.data.createdAt, existingCreatedAt);
+  assert.equal(prepared.data.updatedAt, ts);
+  for (const key of Object.keys(prepared.data)) {
+    assert.ok(SYNC_FIELD_ALLOWLISTS.faculty.includes(key), `unexpected field ${key}`);
+  }
+});
+
+test('prepareSyncDoc: new doc gets createdAt+updatedAt, seed junk fields filtered', () => {
+  const ts = { sentinel: 'serverTimestamp' };
+  const prepared = prepareSyncDoc(
+    'sections',
+    { id: 'sec-5a', departmentId: 'cse', semesterId: 'spring-2027', label: '5A', isPublished: true, bogus: 1, createdAt: 'stale' },
+    undefined,
+    ts,
+  );
+  assert.equal(prepared.isNew, true);
+  assert.equal(prepared.merge, true);
+  assert.equal(prepared.data.createdAt, ts);
+  assert.equal(prepared.data.updatedAt, ts);
+  assert.equal('bogus' in prepared.data, false);
+});
+
+test('prepareSyncDoc: data_sources uses importedAt and never createdAt/updatedAt', () => {
+  const ts = { sentinel: 'serverTimestamp' };
+  const created = prepareSyncDoc(
+    'data_sources',
+    { id: 'src-1', title: 'Routine', fileName: 'routine.pdf', pageCount: 12 },
+    undefined,
+    ts,
+  );
+  assert.equal(created.data.importedAt, ts);
+  assert.equal('createdAt' in created.data, false);
+  assert.equal('updatedAt' in created.data, false);
+
+  const replaced = prepareSyncDoc(
+    'data_sources',
+    { id: 'src-1', title: 'Routine', fileName: 'routine.pdf', pageCount: 12 },
+    { id: 'src-1', title: 'Routine', fileName: 'routine.pdf', pageCount: 10, notes: 'keep me', extra: true },
+    ts,
+  );
+  assert.equal(replaced.merge, false);
+  assert.equal(replaced.data.notes, 'keep me');
+  assert.equal(replaced.data.pageCount, 12);
+  assert.equal('extra' in replaced.data, false);
+  assert.equal(replaced.data.importedAt, ts);
 });

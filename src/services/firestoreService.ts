@@ -17,6 +17,7 @@ import {
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import type { ImportPreview } from '../lib/importParser';
 import { preserveExistingOwnership } from '../lib/importMerge';
+import { prepareSyncDoc } from '../lib/syncPrepare';
 import { intervalsOverlap } from '../lib/validation';
 import type {
   AcademicEvent,
@@ -1004,48 +1005,52 @@ function stripUndefined(value: unknown): unknown {
 }
 
 export async function syncSourceDocumentsToFirestore(actorUid: string, actorEmail: string): Promise<number> {
-  const operations: Array<{ col: string; id: string; data: Record<string, unknown> }> = [];
-
-  for (const d of DATA_SOURCES_SEED) {
-    operations.push({ col: 'data_sources', id: d.id, data: { ...d, importedAt: serverTimestamp() } });
-  }
-  for (const d of DEPARTMENTS_SEED) {
-    operations.push({ col: 'departments', id: d.id, data: { ...d, createdAt: serverTimestamp(), updatedAt: serverTimestamp() } });
-  }
-  for (const s of SEMESTERS_SEED) {
-    operations.push({ col: 'semesters', id: s.id, data: { ...s, createdAt: serverTimestamp(), updatedAt: serverTimestamp() } });
-  }
-  for (const sec of SECTIONS_SEED) {
-    operations.push({ col: 'sections', id: sec.id, data: { ...sec, createdAt: serverTimestamp(), updatedAt: serverTimestamp() } });
-  }
-  for (const c of COURSES_SEED) {
-    operations.push({ col: 'courses', id: c.id, data: { ...c, createdAt: serverTimestamp(), updatedAt: serverTimestamp() } });
-  }
-  for (const f of FACULTY_PUBLIC_SEED) {
-    operations.push({ col: 'faculty', id: f.id, data: { ...f, createdAt: serverTimestamp(), updatedAt: serverTimestamp() } });
-  }
-  for (const fp of FACULTY_PRIVATE_SEED) {
-    operations.push({ col: 'faculty_private', id: fp.facultyId, data: { ...fp, createdAt: serverTimestamp(), updatedAt: serverTimestamp() } });
-  }
-  for (const r of ROOMS_SEED) {
-    operations.push({ col: 'rooms', id: r.id, data: { ...r, createdAt: serverTimestamp(), updatedAt: serverTimestamp() } });
-  }
-  for (const sched of CLASS_SCHEDULES_SEED) {
-    operations.push({ col: 'class_schedules', id: sched.id, data: { ...sched, createdAt: serverTimestamp(), updatedAt: serverTimestamp() } });
-  }
-  for (const ev of ACADEMIC_EVENTS_SEED) {
-    operations.push({ col: 'academic_events', id: ev.id, data: { ...ev, createdAt: serverTimestamp(), updatedAt: serverTimestamp() } });
-  }
-  for (const imp of IMPORTED_RECORDS_SEED) {
-    operations.push({ col: 'imported_records', id: imp.id, data: { ...imp, createdAt: serverTimestamp(), updatedAt: serverTimestamp() } });
-  }
+  const seedOps: Array<{ col: string; id: string; data: Record<string, unknown> }> = [
+    ...DATA_SOURCES_SEED.map((d) => ({ col: 'data_sources', id: d.id, data: { ...d } })),
+    ...DEPARTMENTS_SEED.map((d) => ({ col: 'departments', id: d.id, data: { ...d } })),
+    ...SEMESTERS_SEED.map((d) => ({ col: 'semesters', id: d.id, data: { ...d } })),
+    ...SECTIONS_SEED.map((d) => ({ col: 'sections', id: d.id, data: { ...d } })),
+    ...COURSES_SEED.map((d) => ({ col: 'courses', id: d.id, data: { ...d } })),
+    ...FACULTY_PUBLIC_SEED.map((d) => ({ col: 'faculty', id: d.id, data: { ...d } })),
+    ...FACULTY_PRIVATE_SEED.map((d) => ({ col: 'faculty_private', id: d.facultyId, data: { ...d } })),
+    ...ROOMS_SEED.map((d) => ({ col: 'rooms', id: d.id, data: { ...d } })),
+    ...CLASS_SCHEDULES_SEED.map((d) => ({ col: 'class_schedules', id: d.id, data: { ...d } })),
+    ...ACADEMIC_EVENTS_SEED.map((d) => ({ col: 'academic_events', id: d.id, data: { ...d } })),
+    ...IMPORTED_RECORDS_SEED.map((d) => ({ col: 'imported_records', id: d.id, data: { ...d } })),
+  ];
 
   try {
+    // Rules require createdAt unchanged on update and hasOnly field
+    // lists, so existence is checked first and each doc is prepared
+    // against its current state (see src/lib/syncPrepare.ts). Without
+    // this, re-sync over existing docs is denied wholesale.
+    const collections = [...new Set(seedOps.map((op) => op.col))];
+    const existingByCollection = new Map<string, Map<string, DocData>>(
+      await Promise.all(
+        collections.map(async (col) => [col, await fetchCollectionMap(col, 5000)] as const),
+      ),
+    );
+
+    const operations = seedOps.map((op) => ({
+      col: op.col,
+      id: op.id,
+      prepared: prepareSyncDoc(
+        op.col,
+        op.data,
+        existingByCollection.get(op.col)?.get(op.id),
+        serverTimestamp(),
+      ),
+    }));
+
     const CHUNK = 400;
     for (let i = 0; i < operations.length; i += CHUNK) {
       const batch = writeBatch(db);
       for (const op of operations.slice(i, i + CHUNK)) {
-        batch.set(doc(db, op.col, op.id), stripUndefined(op.data) as Record<string, unknown>, { merge: true });
+        batch.set(
+          doc(db, op.col, op.id),
+          stripUndefined(op.prepared.data) as Record<string, unknown>,
+          { merge: op.prepared.merge },
+        );
       }
       await batch.commit();
     }
