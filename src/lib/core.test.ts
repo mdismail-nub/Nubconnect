@@ -743,3 +743,84 @@ test('import parser reads a generated .xlsx file end to end', async () => {
   assert.equal(preview.stats.units, 1);
   assert.equal(preview.dataSource.pageCount, 1);
 });
+
+import { isSuperAdmin, resolveUserRole, BOOTSTRAP_ADMIN_EMAIL } from './roles';
+
+test('single super admin: only verified md email is admin', () => {
+  assert.equal(isSuperAdmin({ email: BOOTSTRAP_ADMIN_EMAIL, emailVerified: true }), true);
+  assert.equal(resolveUserRole({ email: BOOTSTRAP_ADMIN_EMAIL, emailVerified: true }), 'admin');
+  // Another account is a student even if a stored profile claims admin:
+  // role resolution never reads the stored role.
+  assert.equal(isSuperAdmin({ email: 'student@example.com', emailVerified: true }), false);
+  assert.equal(resolveUserRole({ email: 'student@example.com', emailVerified: true }), 'student');
+  // Unverified super-admin email is not admin.
+  assert.equal(isSuperAdmin({ email: BOOTSTRAP_ADMIN_EMAIL, emailVerified: false }), false);
+  assert.equal(resolveUserRole({ email: BOOTSTRAP_ADMIN_EMAIL, emailVerified: false }), 'student');
+  assert.equal(resolveUserRole(null), 'student');
+  assert.equal(resolveUserRole(undefined), 'student');
+});
+
+import { preserveExistingOwnership } from './importMerge';
+
+test('import parser never flips department on later EEE/BBA mentions', () => {
+  const preview = parsePdfLines([
+    { text: 'Northern University Bangladesh', page: 1 },
+    { text: 'Department of Computer Science and Engineering', page: 1 },
+    { text: 'CSE Registration Package Spring 2027', page: 1 },
+    { text: 'Class Routine Spring 2027', page: 1 },
+    { text: 'Saturday', page: 1 },
+    { text: '9:30 AM - 10:50 AM CSE2215 5A Room 402 MUN', page: 1 },
+    // Incidental cross-department mentions, as in a real package: these
+    // previously flipped the context to eee/bba mid-parse.
+    { text: 'EEE students follow the EEE registration package for their semester courses', page: 2 },
+    { text: 'BBA department routine is published separately for the semester', page: 2 },
+    { text: 'Department of Electrical and Electronic Engineering', page: 2 },
+    { text: 'Sunday', page: 2 },
+    { text: '11:00 AM - 12:20 PM CSE2111 3D Room 402 SHK', page: 2 },
+  ], { ...importOpts, kind: 'registration', fileName: 'registration-package.pdf' }, 2);
+
+  assert.equal(preview.schedules.length, 2);
+  assert.equal(preview.semesters.length, 1);
+  assert.equal(preview.semesters[0].id, 'spring-2027');
+  assert.equal(preview.semesters[0].departmentId, 'cse');
+  assert.ok(preview.sections.length > 0);
+  assert.ok(preview.sections.every((s) => s.departmentId === 'cse'));
+  assert.ok(preview.schedules.every((s) => s.departmentId === 'cse'));
+  assert.deepEqual(preview.departments.map((d) => d.id), ['cse']);
+  // Conflicting mentions are surfaced, naming both departments.
+  assert.ok(preview.warnings.some((w) => w.includes('EEE') && w.includes('CSE')));
+  assert.ok(preview.warnings.some((w) => w.includes('BBA') && w.includes('CSE')));
+});
+
+test('import merge protection keeps existing semester/section ownership', () => {
+  const semester = preserveExistingOwnership(
+    'semesters', 'spring-2027',
+    { id: 'spring-2027', departmentId: 'eee', name: 'Spring 2027' },
+    { id: 'spring-2027', departmentId: 'cse', name: 'Spring 2027' },
+  );
+  assert.equal(semester.data.departmentId, 'cse');
+  assert.equal(semester.warnings.length, 1);
+  assert.ok(semester.warnings[0].includes('eee') && semester.warnings[0].includes('cse'));
+
+  const section = preserveExistingOwnership(
+    'sections', 'sec-5a',
+    { id: 'sec-5a', departmentId: 'eee', semesterId: 'fall-2027' },
+    { id: 'sec-5a', departmentId: 'cse', semesterId: 'spring-2027' },
+  );
+  assert.equal(section.data.departmentId, 'cse');
+  assert.equal(section.data.semesterId, 'spring-2027');
+  assert.equal(section.warnings.length, 2);
+
+  // New documents and matching values pass through untouched.
+  const created = preserveExistingOwnership(
+    'semesters', 'fall-2027', { id: 'fall-2027', departmentId: 'eee' }, undefined,
+  );
+  assert.equal(created.data.departmentId, 'eee');
+  assert.equal(created.warnings.length, 0);
+  const matching = preserveExistingOwnership(
+    'sections', 'sec-5a',
+    { id: 'sec-5a', departmentId: 'cse', semesterId: 'spring-2027' },
+    { id: 'sec-5a', departmentId: 'cse', semesterId: 'spring-2027' },
+  );
+  assert.equal(matching.warnings.length, 0);
+});

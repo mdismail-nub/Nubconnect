@@ -325,6 +325,11 @@ export function ImportPanel({
               </span>
             </p>
           ))}
+          {results.flatMap(({ fileName, result }) => result.warnings.map((warning) => (
+            <p key={`${fileName}-${warning}`} className="text-amber-800">
+              <strong>{fileName}:</strong> {warning}
+            </p>
+          )))}
           {results.some((r) => r.result.flagged > 0) && (
             <Button size="sm" variant="outline" onClick={onReviewFlagged}>
               <CalendarDays className="h-4 w-4" aria-hidden="true" />

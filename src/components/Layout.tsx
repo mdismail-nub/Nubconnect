@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, CalendarRange, DoorOpen, Loader2, Menu, ShieldCheck, User, X } from 'lucide-react';
 import { useApp, type ActivePage } from '../context/AppContext';
+import { isSuperAdmin } from '../lib/roles';
 import { updateOwnProfile } from '../services/firestoreService';
 import { Brand, BrandMark, Wordmark } from './Brand';
 import {
@@ -54,7 +55,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   }, [authError, firebaseUser]);
 
   const departments = bundle?.departments ?? [];
-  const isPrivileged = userProfile?.role === 'admin' || userProfile?.role === 'room_manager';
+  const isPrivileged = isSuperAdmin(firebaseUser);
 
   const openProfileDialog = () => {
     setDisplayNameDraft(userProfile?.displayName ?? firebaseUser?.displayName ?? '');
