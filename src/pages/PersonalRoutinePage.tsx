@@ -228,7 +228,7 @@ export function PersonalRoutinePage() {
           <CardDescription>
             Northern University Bangladesh follows an open-credit system, so your timetable may
             mix courses from several semesters. Sign in with Google, pick the courses you actually
-            take, and NUB Connect builds one weekly routine — with conflict warnings if two classes
+            take, and NUB Help builds one weekly routine — with conflict warnings if two classes
             overlap.
           </CardDescription>
         </CardHeader>

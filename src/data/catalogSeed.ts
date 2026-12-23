@@ -39,7 +39,7 @@ export const DEPARTMENTS_SEED: Department[] = [
     shortName: 'EEE',
     status: 'upcoming',
     isActive: false,
-    description: 'Department onboarding scheduled for a future NUB Connect release.',
+    description: 'Department onboarding scheduled for a future NUB Help release.',
   },
   {
     id: 'bba',
@@ -48,7 +48,7 @@ export const DEPARTMENTS_SEED: Department[] = [
     shortName: 'BBA',
     status: 'upcoming',
     isActive: false,
-    description: 'Department onboarding scheduled for a future NUB Connect release.',
+    description: 'Department onboarding scheduled for a future NUB Help release.',
   },
   {
     id: 'eng',
@@ -57,7 +57,7 @@ export const DEPARTMENTS_SEED: Department[] = [
     shortName: 'English',
     status: 'upcoming',
     isActive: false,
-    description: 'Department onboarding scheduled for a future NUB Connect release.',
+    description: 'Department onboarding scheduled for a future NUB Help release.',
   },
 ];
 

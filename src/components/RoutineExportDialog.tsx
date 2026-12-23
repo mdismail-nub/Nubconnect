@@ -105,7 +105,7 @@ export function RoutineExportDialog({
           jpeg.bytes,
           jpeg.width,
           jpeg.height,
-          `NUB Connect Class Routine — ${info.subtitle}`,
+          `NUB Help Class Routine — ${info.subtitle}`,
         );
         downloadBlob(
           new Blob([pdf.buffer as ArrayBuffer], { type: 'application/pdf' }),

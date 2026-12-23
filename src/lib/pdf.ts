@@ -64,7 +64,7 @@ export function buildImagePdf(
   push(`<< /Length ${content.length} >>\nstream\n${content}endstream\nendobj\n`);
 
   beginObject(6);
-  push(`<< /Title (${safeTitle}) /Creator (NUB Connect) >>\nendobj\n`);
+  push(`<< /Title (${safeTitle}) /Creator (NUB Help) >>\nendobj\n`);
 
   const xrefStart = length;
   push('xref\n0 7\n');
